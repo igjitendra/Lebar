@@ -32,15 +32,19 @@ class _HomeShellState extends State<HomeShell>
   }
 
   Future<void> _checkStartupUpdate() async {
-    final outcome = await AppUpdateService.checkForUpdate();
-    if (!mounted) return;
-    if (outcome.status == UpdateCheckStatus.available &&
-        outcome.release != null) {
-      await UpdateDialog.show(
-        context,
-        installed: outcome.installed,
-        release: outcome.release!,
-      );
+    try {
+      final outcome = await AppUpdateService.checkForUpdate();
+      if (!mounted) return;
+      if (outcome.status == UpdateCheckStatus.available &&
+          outcome.release != null) {
+        await UpdateDialog.show(
+          context,
+          installed: outcome.installed,
+          release: outcome.release!,
+        );
+      }
+    } catch (_) {
+      // Ignore transient startup check errors so offline launch stays clean.
     }
   }
 

@@ -87,9 +87,9 @@ jobs:
       - name: Run tests
         run: flutter test --timeout 60s -r expanded
 
-      - name: Build split APKs
+      - name: Build release APK
         run: |
-          flutter build apk --release --split-per-abi \
+          flutter build apk --release \
             --build-name="${APP_VERSION_NAME}" \
             --build-number="${APP_VERSION_CODE}"
 
@@ -97,18 +97,16 @@ jobs:
         if: always()
         run: rm -f android/app/release-keystore.jks android/key.properties
 
-      - name: Rename APKs
+      - name: Rename APK
         run: |
           cd build/app/outputs/flutter-apk
-          mv app-arm64-v8a-release.apk   LebarBook-arm64-v8a.apk
-          mv app-armeabi-v7a-release.apk LebarBook-armeabi-v7a.apk
-          mv app-x86_64-release.apk      LebarBook-x86_64.apk
+          mv app-release.apk LebarBook.apk
 
-      - name: Upload APK artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lebar-book-apks
-          path: build/app/outputs/flutter-apk/LebarBook-*.apk
+          name: lebar-book-apk
+          path: build/app/outputs/flutter-apk/LebarBook.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -132,10 +130,10 @@ jobs:
           } > "$NOTES_FILE"
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook-*.apk --clobber
+            gh release upload "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook.apk --clobber
             gh release edit "$RELEASE_TAG" --notes-file "$NOTES_FILE" --latest
           else
-            gh release create "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook-*.apk \
+            gh release create "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook.apk \
               --title "Lebar Book ${RELEASE_TAG}" \
               --notes-file "$NOTES_FILE" \
               --latest

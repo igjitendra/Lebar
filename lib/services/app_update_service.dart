@@ -83,8 +83,8 @@ class AppUpdateService {
             ? abisRaw.map((e) => e.toString()).toList()
             : const <String>['arm64-v8a'];
         return InstalledAppInfo(
-          versionName: (raw['versionName'] as String?) ?? '1.0.1',
-          versionCode: (raw['versionCode'] as int?) ?? 1,
+          versionName: (raw['versionName'] as String?) ?? '1.0.2',
+          versionCode: (raw['versionCode'] as int?) ?? 3,
           packageName:
               (raw['packageName'] as String?) ?? 'com.procsctools.lebarbook',
           supportedAbis: abis,
@@ -96,8 +96,8 @@ class AppUpdateService {
       // Ignore platform errors and return fallback below.
     }
     return const InstalledAppInfo(
-      versionName: '1.0.1',
-      versionCode: 1,
+      versionName: '1.0.2',
+      versionCode: 3,
       packageName: 'com.procsctools.lebarbook',
       supportedAbis: <String>['arm64-v8a', 'armeabi-v7a'],
     );
@@ -262,6 +262,9 @@ class AppUpdateService {
         status: UpdateCheckStatus.upToDate,
         installed: installed,
       );
+    }
+    if (!force) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
     }
     if (!force && _startupCheckedThisSession) {
       return UpdateCheckOutcome(

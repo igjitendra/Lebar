@@ -88,6 +88,18 @@ void main() {
 
       final fallback = AppUpdateService.pickBestApkAsset(assets, ['mips64']);
       expect(fallback?.name, 'LebarBook-armeabi-v7a.apk');
+
+      final single = AppUpdateService.pickBestApkAsset(
+        const [
+          {
+            'name': 'LebarBook.apk',
+            'browser_download_url': 'https://example.com/LebarBook.apk',
+            'size': 28000000,
+          },
+        ],
+        const ['arm64-v8a'],
+      );
+      expect(single?.name, 'LebarBook.apk');
     });
 
     test('parseLatestReleaseJson parses release notes and ignores drafts', () {

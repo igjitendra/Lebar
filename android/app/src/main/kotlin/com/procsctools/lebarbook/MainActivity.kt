@@ -76,43 +76,55 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getAppInfo" -> {
-                        val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            packageManager.getPackageInfo(
-                                packageName,
-                                PackageManager.PackageInfoFlags.of(0),
+                        try {
+                            val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                packageManager.getPackageInfo(
+                                    packageName,
+                                    PackageManager.PackageInfoFlags.of(0),
+                                )
+                            } else {
+                                @Suppress("DEPRECATION")
+                                packageManager.getPackageInfo(packageName, 0)
+                            }
+                            result.success(
+                                mapOf(
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.2"),
+                                    "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
+                                    "packageName" to packageName,
+                                    "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
+                                ),
                             )
-                        } else {
-                            @Suppress("DEPRECATION")
-                            packageManager.getPackageInfo(packageName, 0)
+                        } catch (e: Exception) {
+                            result.error("APP_INFO_FAILED", e.message, null)
                         }
-                        result.success(
-                            mapOf(
-                                "versionName" to (pkgInfo.versionName ?: "1.0.0"),
-                                "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
-                                "packageName" to packageName,
-                                "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
-                            ),
-                        )
                     }
                     "canRequestPackageInstalls" -> {
-                        val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            packageManager.canRequestPackageInstalls()
-                        } else {
-                            true
+                        val allowed = try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                packageManager.canRequestPackageInstalls()
+                            } else {
+                                true
+                            }
+                        } catch (_: Exception) {
+                            false
                         }
                         result.success(allowed)
                     }
                     "openInstallPermissionSettings" -> {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            val intent = Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:$packageName"),
-                            ).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:$packageName"),
+                                ).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
                             }
-                            startActivity(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("SETTINGS_FAILED", e.message, null)
                         }
-                        result.success(true)
                     }
                     "installApk" -> {
                         val path = call.argument<String>("path")
