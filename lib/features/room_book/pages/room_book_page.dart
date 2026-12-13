@@ -89,16 +89,16 @@ class _RoomBookPageState extends State<RoomBookPage> {
                       scale: 0.92,
                       onTap: () => ArchivedRoomsSheet.show(context),
                       child: Container(
-                        width: 38,
-                        height: 38,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: tokens.cardBorder),
                         ),
                         child: Icon(
                           LucideIcons.history,
-                          size: 18,
+                          size: 20,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -278,16 +278,16 @@ class _RoomBookPageState extends State<RoomBookPage> {
                       scale: 0.92,
                       onTap: () => ArchivedRoomsSheet.show(context),
                       child: Container(
-                        width: 38,
-                        height: 38,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: tokens.cardBorder),
                         ),
                         child: Icon(
                           LucideIcons.history,
-                          size: 18,
+                          size: 20,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -299,16 +299,16 @@ class _RoomBookPageState extends State<RoomBookPage> {
                     scale: 0.92,
                     onTap: () => ManageRoomSheet.show(context, room),
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
                         color: scheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(13),
                         border: Border.all(color: tokens.cardBorder),
                       ),
                       child: Icon(
                         LucideIcons.users,
-                        size: 18,
+                        size: 20,
                         color: scheme.primary,
                       ),
                     ),
@@ -378,8 +378,8 @@ class _RoomBookPageState extends State<RoomBookPage> {
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
+                                  horizontal: 11,
+                                  vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
                                   color: innerSurface,
@@ -391,14 +391,14 @@ class _RoomBookPageState extends State<RoomBookPage> {
                                   children: [
                                     Icon(
                                       LucideIcons.users,
-                                      size: 13,
+                                      size: 16,
                                       color: tokens.proof,
                                     ),
-                                    const SizedBox(width: 5),
+                                    const SizedBox(width: 6),
                                     Text(
                                       '${AppFormatters.formatInr(summary.perPersonAverage)} / ${strings.hindi ? 'व्यक्ति' : 'ea'}',
                                       style: const TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w800,
                                         fontFeatures: [
                                           FontFeature.tabularFigures(),
@@ -466,12 +466,12 @@ class _RoomBookPageState extends State<RoomBookPage> {
                                         .round();
                                 return Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
+                                    horizontal: 10,
+                                    vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
                                     color: innerSurface,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(11),
                                     border: Border.all(
                                       color: tint.withValues(alpha: 0.35),
                                     ),
@@ -481,14 +481,14 @@ class _RoomBookPageState extends State<RoomBookPage> {
                                     children: [
                                       Icon(
                                         _iconFor(item.key),
-                                        size: 12,
+                                        size: 15.5,
                                         color: tint,
                                       ),
-                                      const SizedBox(width: 4),
+                                      const SizedBox(width: 6),
                                       Text(
                                         '${strings.categoryLabel(item.key)} ${AppFormatters.formatInr(item.value, decimalIfNeeded: false)} ($pct%)',
                                         style: const TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 11.5,
                                           fontWeight: FontWeight.w700,
                                           fontFeatures: [
                                             FontFeature.tabularFigures(),
@@ -543,7 +543,7 @@ class _RoomBookPageState extends State<RoomBookPage> {
               if (summary.memberBalances.isNotEmpty) ...[
                 Row(
                   children: [
-                    Icon(LucideIcons.users, size: 15, color: tokens.muted),
+                    Icon(LucideIcons.users, size: 18, color: tokens.muted),
                     const SizedBox(width: 6),
                     Text(
                       strings.memberBalances,
@@ -633,7 +633,7 @@ class _RoomBookPageState extends State<RoomBookPage> {
               ],
               Row(
                 children: [
-                  Icon(LucideIcons.receipt, size: 15, color: tokens.muted),
+                  Icon(LucideIcons.receipt, size: 18, color: tokens.muted),
                   const SizedBox(width: 6),
                   Text(
                     '${strings.expensesFeedTitle} (${expenses.length})',
@@ -738,7 +738,7 @@ class _CategoryFilterPill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: Express.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7.5),
         decoration: BoxDecoration(
           color: selected
               ? tint.withValues(alpha: 0.16)
@@ -754,15 +754,15 @@ class _CategoryFilterPill extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                size: 12,
+                size: 15.5,
                 color: selected ? tint : context.tokens.muted,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
                 color: selected ? tint : context.tokens.muted,
               ),
@@ -829,19 +829,19 @@ class _ExpenseTile extends StatelessWidget {
     final date = AppDateUtils.parseDayKey(expense.dateKey);
 
     return ExpressCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       haptic: true,
       onTap: onEdit,
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: tint.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(icon, size: 18, color: tint),
+            child: Icon(icon, size: 21, color: tint),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -881,7 +881,7 @@ class _ExpenseTile extends StatelessWidget {
                   ),
                 );
               },
-              icon: Icon(LucideIcons.camera, size: 17, color: tokens.proof),
+              icon: Icon(LucideIcons.camera, size: 19, color: tokens.proof),
               visualDensity: VisualDensity.compact,
             ),
           Column(
@@ -898,10 +898,10 @@ class _ExpenseTile extends StatelessWidget {
               GestureDetector(
                 onTap: onDelete,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 3),
+                  padding: const EdgeInsets.only(top: 5, left: 6, bottom: 2),
                   child: Icon(
                     LucideIcons.trash2,
-                    size: 14,
+                    size: 17,
                     color: tokens.muted,
                   ),
                 ),

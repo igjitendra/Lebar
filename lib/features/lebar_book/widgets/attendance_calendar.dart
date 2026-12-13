@@ -151,7 +151,7 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 18.5,
+                          fontSize: 19,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.3,
                         ),
@@ -177,7 +177,7 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                     maxLines: 1,
                     overflow: TextOverflow.clip,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: tokens.muted,
@@ -210,7 +210,7 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                   children: [
                     for (var row = 0; row < weeks; row++)
                       SizedBox(
-                        height: 46,
+                        height: 50,
                         child: CustomPaint(
                           painter: _StreakWeekPainter(
                             kinds: kinds.sublist(row * 7, row * 7 + 7),
@@ -276,18 +276,18 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                   onTap: widget.onJumpToday,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
+                      horizontal: 11,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(11),
                       border: Border.all(color: tokens.cardBorder),
                     ),
                     child: Text(
                       strings.today,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                         color: scheme.onSurface,
                       ),
@@ -305,26 +305,26 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                     onTap: widget.onBulkMarkTap,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
+                        horizontal: 11,
+                        vertical: 7,
                       ),
                       decoration: BoxDecoration(
                         color: scheme.primary.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(11),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             LucideIcons.calendarDays,
-                            size: 13,
+                            size: 16,
                             color: scheme.primary,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           Text(
                             strings.hindi ? 'एक साथ' : 'Bulk',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                               color: scheme.primary,
                             ),
@@ -369,14 +369,14 @@ class _CircleNavButton extends StatelessWidget {
       scale: 0.9,
       onTap: onTap,
       child: Container(
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
           shape: BoxShape.circle,
           border: Border.all(color: context.tokens.cardBorder),
         ),
-        child: Icon(icon, size: 18, color: scheme.onSurface),
+        child: Icon(icon, size: 20, color: scheme.onSurface),
       ),
     );
   }
@@ -620,7 +620,7 @@ class _StreakDayCell extends StatelessWidget {
               Text(
                 '${date.day}',
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14.5,
                   height: 1.05,
                   fontWeight: kind.isStreakKept || isToday
                       ? FontWeight.w900
@@ -635,11 +635,11 @@ class _StreakDayCell extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.clip,
                   style: TextStyle(
-                    fontSize: 8.8,
-                    height: 1.05,
+                    fontSize: 9.5,
+                    height: 1.08,
                     fontWeight: FontWeight.w800,
                     color: solidFillColor != null
-                        ? textInk.withValues(alpha: 0.9)
+                        ? textInk.withValues(alpha: 0.92)
                         : textInk,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

@@ -109,7 +109,7 @@ class SettlementCard extends StatelessWidget {
             children: [
               Icon(
                 LucideIcons.handshake,
-                size: 19,
+                size: 21,
                 color: context.colors.primary,
               ),
               const SizedBox(width: 8),
@@ -117,7 +117,7 @@ class SettlementCard extends StatelessWidget {
                 child: Text(
                   strings.settlementTitle,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -130,13 +130,13 @@ class SettlementCard extends StatelessWidget {
                   summary: summary,
                   strings: strings,
                 ),
-                icon: const Icon(LucideIcons.image, size: 18),
+                icon: const Icon(LucideIcons.image, size: 20),
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 tooltip: strings.whatsappShareHisab,
                 onPressed: _shareWhatsAppText,
-                icon: const Icon(LucideIcons.share2, size: 18),
+                icon: const Icon(LucideIcons.share2, size: 20),
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -163,7 +163,7 @@ class SettlementCard extends StatelessWidget {
                         children: [
                           Icon(
                             LucideIcons.circleCheckBig,
-                            size: 18,
+                            size: 20,
                             color: tokens.present,
                           ),
                           const SizedBox(width: 8),
@@ -295,17 +295,17 @@ class SettlementCard extends StatelessWidget {
                   InputChip(
                     avatar: Icon(
                       LucideIcons.circleCheckBig,
-                      size: 14,
+                      size: 16,
                       color: tokens.present,
                     ),
                     label: Text(
                       '${nameById[rec.fromMemberId] ?? '?'} ➔ ${nameById[rec.toMemberId] ?? '?'} ${AppFormatters.formatInr(rec.amount)}',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    deleteIcon: const Icon(LucideIcons.undo2, size: 13),
+                    deleteIcon: const Icon(LucideIcons.undo2, size: 16),
                     deleteButtonTooltipMessage: strings.undoLabel,
                     onDeleted: () {
                       HapticFeedback.selectionClick();
@@ -321,7 +321,7 @@ class SettlementCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _shareWhatsAppText,
-                  icon: const Icon(LucideIcons.send, size: 15),
+                  icon: const Icon(LucideIcons.send, size: 17),
                   label: Text(
                     strings.whatsappShareHisab,
                     maxLines: 1,
@@ -334,7 +334,7 @@ class SettlementCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
                   onPressed: () => _confirmArchive(context),
-                  icon: const Icon(LucideIcons.archive, size: 15),
+                  icon: const Icon(LucideIcons.archive, size: 17),
                   label: Text(
                     strings.closeAndArchiveMonth,
                     style: const TextStyle(fontSize: 12.5),

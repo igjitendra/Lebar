@@ -358,7 +358,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                   ),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.wallet, size: 15, color: scheme.primary),
+                      Icon(LucideIcons.wallet, size: 17, color: scheme.primary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -689,7 +689,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                 ),
                                 child: const Icon(
                                   LucideIcons.x,
-                                  size: 13,
+                                  size: 15,
                                   color: Colors.white,
                                 ),
                               ),
@@ -805,10 +805,10 @@ class _StatusChip extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 14,
+              size: 17,
               color: selected ? color : context.tokens.muted,
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
@@ -816,7 +816,7 @@ class _StatusChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: selected ? color : context.colors.onSurface,
                 ),

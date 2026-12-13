@@ -33,14 +33,14 @@ class SettingsIconButton extends StatelessWidget {
       child: Tooltip(
         message: strings.settingsTitle,
         child: Container(
-          width: 38,
-          height: 38,
+          width: 42,
+          height: 42,
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(color: tokens.cardBorder),
           ),
-          child: Icon(LucideIcons.settings, size: 18, color: scheme.onSurface),
+          child: Icon(LucideIcons.settings, size: 20, color: scheme.onSurface),
         ),
       ),
     );
@@ -64,8 +64,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.2',
-    versionCode: 3,
+    versionName: '1.0.3',
+    versionCode: 4,
     packageName: 'com.procsctools.lebarbook',
     supportedAbis: <String>[],
   );
@@ -283,14 +283,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: [
                             Icon(
                               LucideIcons.languages,
-                              size: 16,
+                              size: 18,
                               color: scheme.primary,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               strings.languageLabel,
                               style: const TextStyle(
-                                fontSize: 14,
+                                fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -312,14 +312,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: [
                             Icon(
                               Icons.brightness_6_rounded,
-                              size: 16,
+                              size: 18,
                               color: tokens.proof,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               strings.themeLabel,
                               style: const TextStyle(
-                                fontSize: 14,
+                                fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -351,7 +351,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           children: [
                             Icon(
                               Icons.palette_rounded,
-                              size: 16,
+                              size: 18,
                               color: tokens.halfDay,
                             ),
                             const SizedBox(width: 8),
@@ -480,7 +480,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     );
                                   }
                                 },
-                                icon: const Icon(LucideIcons.clock, size: 15),
+                                icon: const Icon(LucideIcons.clock, size: 17),
                                 label: Text(
                                   _formatTimeOfDay(
                                     settings.reminderHour,
@@ -572,15 +572,15 @@ class _SectionLabel extends StatelessWidget {
     final color = context.tokens.muted;
     return Row(
       children: [
-        Icon(icon, size: 14, color: color),
-        const SizedBox(width: 6),
+        Icon(icon, size: 17, color: color),
+        const SizedBox(width: 7),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 13.5,
               fontWeight: FontWeight.w800,
               color: color,
             ),

@@ -88,7 +88,7 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.2"),
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.3"),
                                     "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                     "packageName" to packageName,
                                     "supportedAbis" to Build.SUPPORTED_ABIS.toList(),

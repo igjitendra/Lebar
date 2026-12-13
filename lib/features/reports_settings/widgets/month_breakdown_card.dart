@@ -52,15 +52,15 @@ class MonthBreakdownCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(LucideIcons.calculator, size: 14, color: tokens.muted),
-            const SizedBox(width: 6),
+            Icon(LucideIcons.calculator, size: 17, color: tokens.muted),
+            const SizedBox(width: 7),
             Expanded(
               child: Text(
                 strings.monthBreakdownTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: tokens.muted,
                 ),
@@ -68,10 +68,10 @@ class MonthBreakdownCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: scheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: tokens.cardBorder),
               ),
               child: Row(
@@ -83,8 +83,8 @@ class MonthBreakdownCard extends StatelessWidget {
                       onShiftMonth(-1);
                     },
                     child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(LucideIcons.chevronLeft, size: 15),
+                      padding: EdgeInsets.all(6),
+                      child: Icon(LucideIcons.chevronLeft, size: 18),
                     ),
                   ),
                   Padding(
@@ -92,8 +92,8 @@ class MonthBreakdownCard extends StatelessWidget {
                     child: Text(
                       monthLabel,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -103,8 +103,8 @@ class MonthBreakdownCard extends StatelessWidget {
                       onShiftMonth(1);
                     },
                     child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(LucideIcons.chevronRight, size: 15),
+                      padding: EdgeInsets.all(6),
+                      child: Icon(LucideIcons.chevronRight, size: 18),
                     ),
                   ),
                 ],

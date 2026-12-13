@@ -113,21 +113,21 @@ class ExpressGroupTile extends StatelessWidget {
     final tokens = context.tokens;
 
     return ExpressCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       onTap: busy ? null : onTap,
       haptic: onTap != null,
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(icon, size: 19, color: accent),
+            child: Icon(icon, size: 21, color: accent),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,16 +135,16 @@ class ExpressGroupTile extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: 3),
                     child: Text(
                       subtitle!,
-                      style: TextStyle(fontSize: 12, color: tokens.muted),
+                      style: TextStyle(fontSize: 12.5, color: tokens.muted),
                     ),
                   ),
               ],
@@ -153,13 +153,13 @@ class ExpressGroupTile extends StatelessWidget {
           const SizedBox(width: 8),
           if (busy)
             const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
             )
           else
             trailing ??
-                Icon(LucideIcons.chevronRight, size: 18, color: tokens.muted),
+                Icon(LucideIcons.chevronRight, size: 20, color: tokens.muted),
         ],
       ),
     );
@@ -188,15 +188,15 @@ class MiniStatTile extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 13, color: tint),
-            const SizedBox(width: 4),
+            Icon(icon, size: 16, color: tint),
+            const SizedBox(width: 5),
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   value,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 17.5,
                     fontWeight: FontWeight.w800,
                     color: context.colors.onSurface,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -206,15 +206,15 @@ class MiniStatTile extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 4),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
             color: context.tokens.muted,
           ),
         ),

@@ -365,7 +365,7 @@ class _TopProgressBar extends StatelessWidget {
             ),
           const SizedBox(width: 4),
           ActionChip(
-            avatar: const Icon(LucideIcons.languages, size: 14),
+            avatar: const Icon(LucideIcons.languages, size: 17),
             label: Text(
               languageCode == 'hi' ? 'EN' : 'हिंदी',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),

@@ -116,7 +116,7 @@ class ContractorTeamSheet extends StatelessWidget {
                         vertical: 8,
                       ),
                     ),
-                    icon: const Icon(LucideIcons.userPlus, size: 15),
+                    icon: const Icon(LucideIcons.userPlus, size: 17),
                     label: Text(
                       strings.addWorkerLabel,
                       style: const TextStyle(fontSize: 12.5),
@@ -347,13 +347,18 @@ class ContractorTeamSheet extends StatelessWidget {
                                                     context,
                                                     existing: w,
                                                   ),
-                                              child: Icon(
-                                                LucideIcons.pencil,
-                                                size: 13,
-                                                color: tokens.muted,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  4,
+                                                ),
+                                                child: Icon(
+                                                  LucideIcons.pencil,
+                                                  size: 17,
+                                                  color: tokens.muted,
+                                                ),
                                               ),
                                             ),
-                                            const SizedBox(width: 10),
+                                            const SizedBox(width: 8),
                                             GestureDetector(
                                               onTap: () {
                                                 attendance.selectWorker(
@@ -361,10 +366,15 @@ class ContractorTeamSheet extends StatelessWidget {
                                                 );
                                                 Navigator.of(context).pop();
                                               },
-                                              child: Icon(
-                                                LucideIcons.calendarDays,
-                                                size: 14,
-                                                color: scheme.primary,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  4,
+                                                ),
+                                                child: Icon(
+                                                  LucideIcons.calendarDays,
+                                                  size: 18,
+                                                  color: scheme.primary,
+                                                ),
                                               ),
                                             ),
                                           ],

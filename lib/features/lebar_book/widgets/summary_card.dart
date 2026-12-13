@@ -56,116 +56,126 @@ class LebarSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${strings.netPayable} • $monthLabel',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: tokens.muted,
-                      ),
+                child: Text(
+                  '${strings.netPayable} • $monthLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.muted,
+                  ),
+                ),
+              ),
+              if (onShareTap != null) ...[
+                const SizedBox(width: 8),
+                ExpressSquish(
+                  haptic: true,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onShareTap!();
+                  },
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: innerSurface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: tokens.cardBorder),
                     ),
-                    const SizedBox(height: 3),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: AnimatedNumberText(
-                        value: net,
-                        formatter: (v) => AppFormatters.formatInr(v),
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.7,
-                          color: netColor,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
+                    child: Icon(
+                      LucideIcons.share2,
+                      size: 18,
+                      color: scheme.primary,
                     ),
-                  ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedNumberText(
+                    value: net,
+                    formatter: (v) => AppFormatters.formatInr(v),
+                    style: TextStyle(
+                      fontSize: 33,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.7,
+                      color: netColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (onShareTap != null) ...[
-                        ExpressSquish(
-                          haptic: true,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onShareTap!();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: innerSurface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: tokens.cardBorder),
-                            ),
-                            child: Icon(
-                              LucideIcons.share2,
-                              size: 16,
-                              color: scheme.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         child: Text(
                           summary.paidHolidays > 0
                               ? '${summary.presentDays}P • ${summary.paidHolidays}PH • ${summary.halfDays}HD • ${summary.absentDays}A'
                               : '${summary.presentDays}P • ${summary.halfDays}HD • ${summary.absentDays}A',
+                          maxLines: 1,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: scheme.primary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  if (summary.proofPhotoCount > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            LucideIcons.camera,
-                            size: 11.5,
-                            color: tokens.proof,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${summary.proofPhotoCount} ${strings.proofCountBadge}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                    ),
+                    if (summary.proofPhotoCount > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              LucideIcons.camera,
+                              size: 15,
                               color: tokens.proof,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                '${summary.proofPhotoCount} ${strings.proofCountBadge}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.proof,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -374,10 +384,10 @@ class _LedgerStatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: tokens.cardBorder),
       ),
       child: Column(
@@ -385,15 +395,15 @@ class _LedgerStatBox extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 13, color: tint),
-              const SizedBox(width: 5),
+              Icon(icon, size: 16, color: tint),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: tokens.muted,
                   ),
@@ -401,14 +411,14 @@ class _LedgerStatBox extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
               style: const TextStyle(
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: FontWeight.w900,
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
@@ -420,7 +430,7 @@ class _LedgerStatBox extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: tokens.muted,
               fontFeatures: const [FontFeature.tabularFigures()],

@@ -225,7 +225,7 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                           children: [
                             Icon(
                               LucideIcons.users,
-                              size: 14,
+                              size: 17,
                               color: scheme.primary,
                             ),
                             const SizedBox(width: 5),
@@ -305,15 +305,15 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(LucideIcons.share2, size: 14, color: tokens.muted),
-                  const SizedBox(width: 6),
+                  Icon(LucideIcons.share2, size: 17, color: tokens.muted),
+                  const SizedBox(width: 7),
                   Expanded(
                     child: Text(
                       strings.exportSectionTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: tokens.muted,
                       ),
@@ -334,7 +334,7 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                           ? strings.pdfGenerating
                           : selectedMonthLabel,
                       busy: _busyPdf,
-                      trailing: const Icon(LucideIcons.share2, size: 18),
+                      trailing: const Icon(LucideIcons.share2, size: 19),
                       onTap: _exportContractorPdf,
                     ),
                     ExpressGroupTile(

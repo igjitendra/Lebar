@@ -240,10 +240,10 @@ class _AttendanceHeatmapCardState extends State<AttendanceHeatmapCard> {
                         children: [
                           Icon(
                             LucideIcons.calendarCheck,
-                            size: 13.5,
+                            size: 16.5,
                             color: scheme.primary,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 7),
                           Expanded(
                             child: Text(
                               selectedEntry == null
@@ -252,7 +252,7 @@ class _AttendanceHeatmapCardState extends State<AttendanceHeatmapCard> {
                                         '${selectedEntry.otHours > 0 ? ' • +${AppFormatters.formatHours(selectedEntry.otHours)} OT' : ''}'
                                         '${selectedEntry.advanceAmount > 0 ? ' • -${AppFormatters.formatInr(selectedEntry.advanceAmount)}' : ''}',
                               style: const TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

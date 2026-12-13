@@ -101,14 +101,14 @@ class _FloatingNavBarState extends State<FloatingNavBar>
     final dark = Theme.of(context).brightness == Brightness.dark;
     final count = widget.items.length;
     final screenW = MediaQuery.sizeOf(context).width;
-    final maxBarWidth = (screenW - 28).clamp(240.0, 440.0);
+    final maxBarWidth = (screenW - 24).clamp(260.0, 440.0);
     const pad = 5.0;
 
     return AnimatedBuilder(
       animation: Listenable.merge([_lens, _fold]),
       builder: (context, _) {
         final fold = Express.settle.transform(_fold.value);
-        final height = 54.0 - (10.0 * fold);
+        final height = 58.0 - (10.0 * fold);
         final slotWidth = ((maxBarWidth - pad * 2 - 2) / count).clamp(
           72.0,
           140.0,
@@ -223,13 +223,13 @@ class _NavPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(item.icon, size: 18 - (fold * 1), color: tint),
-                const SizedBox(width: 5),
+                Icon(item.icon, size: 20 - (fold * 1.5), color: tint),
+                const SizedBox(width: 6),
                 Text(
                   item.label,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 12.5 - (fold * 0.8),
+                    fontSize: 13.0 - (fold * 0.8),
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     color: tint,
                   ),

@@ -154,15 +154,15 @@ class _LebarBookPageState extends State<LebarBookPage> {
                     child: Tooltip(
                       message: strings.teamContractorTitle,
                       child: Container(
-                        height: 38,
+                        height: 42,
                         padding: EdgeInsets.symmetric(
-                          horizontal: workers.isEmpty ? 10 : 11,
+                          horizontal: workers.isEmpty ? 11 : 12,
                         ),
                         decoration: BoxDecoration(
                           color: activeWorker != null
                               ? scheme.primary.withValues(alpha: 0.14)
                               : scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(
                             color: activeWorker != null
                                 ? scheme.primary
@@ -174,7 +174,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                           children: [
                             Icon(
                               LucideIcons.users,
-                              size: 17,
+                              size: 20,
                               color: activeWorker != null
                                   ? scheme.primary
                                   : scheme.onSurface,
@@ -184,7 +184,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                               Text(
                                 '${workers.length}',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w800,
                                   color: activeWorker != null
                                       ? scheme.primary
@@ -211,14 +211,14 @@ class _LebarBookPageState extends State<LebarBookPage> {
                         onTap: () => ContractorTeamSheet.show(context),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
+                            horizontal: 12,
+                            vertical: 9,
                           ),
                           decoration: BoxDecoration(
                             color: activeWorker != null
                                 ? scheme.primary.withValues(alpha: 0.14)
                                 : scheme.surfaceContainer,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(13),
                             border: Border.all(
                               color: activeWorker != null
                                   ? scheme.primary.withValues(alpha: 0.45)
@@ -232,17 +232,17 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                 activeWorker != null
                                     ? LucideIcons.hammer
                                     : LucideIcons.userRound,
-                                size: 13.5,
+                                size: 16,
                                 color: scheme.primary,
                               ),
-                              const SizedBox(width: 5),
+                              const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   activeWorker?.name ?? strings.myLedgerLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     color: activeWorker != null
                                         ? scheme.primary
@@ -250,10 +250,10 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 4),
                               Icon(
                                 LucideIcons.chevronDown,
-                                size: 13,
+                                size: 15,
                                 color: tokens.muted,
                               ),
                             ],
@@ -269,12 +269,12 @@ class _LebarBookPageState extends State<LebarBookPage> {
                       onTap: () => SalarySetupSheet.show(context),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 7,
+                          horizontal: 12,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: tokens.cardBorder),
                         ),
                         child: Row(
@@ -286,17 +286,17 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                 children: [
                                   Icon(
                                     LucideIcons.wallet,
-                                    size: 13.5,
+                                    size: 16,
                                     color: scheme.primary,
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 7),
                                   Flexible(
                                     child: Text(
                                       '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • OT $otRateDisplay',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         fontFeatures: [
                                           FontFeature.tabularFigures(),
@@ -310,7 +310,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                             const SizedBox(width: 6),
                             Icon(
                               LucideIcons.pencil,
-                              size: 11.5,
+                              size: 15,
                               color: tokens.muted,
                             ),
                           ],
@@ -324,7 +324,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
               Entrance(
                 index: 0,
                 child: ExpressCard(
-                  padding: const EdgeInsets.all(13),
+                  padding: const EdgeInsets.all(15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -408,12 +408,12 @@ class _LebarBookPageState extends State<LebarBookPage> {
                             ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
+                                horizontal: 12,
+                                vertical: 7,
                               ),
                               decoration: BoxDecoration(
                                 color: scheme.primary.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(11),
                                 border: Border.all(
                                   color: scheme.primary.withValues(alpha: 0.3),
                                 ),
@@ -423,14 +423,14 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                 children: [
                                   Icon(
                                     LucideIcons.slidersHorizontal,
-                                    size: 13,
+                                    size: 16,
                                     color: scheme.primary,
                                   ),
-                                  const SizedBox(width: 5),
+                                  const SizedBox(width: 6),
                                   Text(
                                     strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
                                     style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                       color: scheme.primary,
                                     ),
@@ -642,7 +642,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                 children: [
                   Icon(
                     LucideIcons.calendarCheck,
-                    size: 16,
+                    size: 18,
                     color: tokens.muted,
                   ),
                   const SizedBox(width: 6),
@@ -752,21 +752,21 @@ class _QuickActionChip extends StatelessWidget {
       scale: 0.94,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: tint.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: tint.withValues(alpha: 0.25)),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: tint.withValues(alpha: 0.28)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12.5, color: tint),
-            const SizedBox(width: 5),
+            Icon(icon, size: 15.5, color: tint),
+            const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
                 color: tint,
               ),
@@ -798,7 +798,7 @@ class _FilterPill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: Express.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7.5),
         decoration: BoxDecoration(
           color: selected
               ? scheme.primary.withValues(alpha: 0.16)
@@ -811,7 +811,7 @@ class _FilterPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: FontWeight.w800,
             color: selected ? scheme.primary : context.tokens.muted,
           ),
@@ -842,12 +842,12 @@ class _QuickStatusBtn extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: Express.fast,
-        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
         decoration: BoxDecoration(
           color: selected
               ? color.withValues(alpha: 0.22)
               : context.colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: selected ? color : context.tokens.cardBorder,
             width: selected ? 1.8 : 1,
@@ -862,25 +862,25 @@ class _QuickStatusBtn extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (selected) ...[
-                    Icon(LucideIcons.circleCheckBig, size: 13, color: color),
-                    const SizedBox(width: 3),
+                    Icon(LucideIcons.circleCheckBig, size: 16, color: color),
+                    const SizedBox(width: 4),
                   ],
                   Text(
                     label,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w900,
                       color: color,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 1),
+              const SizedBox(height: 2),
               Text(
                 sublabel,
                 maxLines: 1,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: selected ? color : context.colors.onSurface,
                 ),
@@ -919,23 +919,23 @@ class _EntryLogTile extends StatelessWidget {
     };
 
     return ExpressCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       haptic: true,
       onTap: onTap,
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Text(
               entry.status.shortCode,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w900,
                 color: statusColor,
               ),

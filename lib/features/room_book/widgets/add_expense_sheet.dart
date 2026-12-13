@@ -175,7 +175,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     ),
                   ),
                   ActionChip(
-                    avatar: const Icon(LucideIcons.calendar, size: 15),
+                    avatar: const Icon(LucideIcons.calendar, size: 17),
                     label: Text(
                       AppDateUtils.formatShortDate(_date, hindi: strings.hindi),
                     ),

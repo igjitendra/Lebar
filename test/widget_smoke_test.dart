@@ -231,7 +231,7 @@ void main() {
       expect(checkUpdatesFinder, findsOneWidget);
 
       final footerFinder = find.text(
-        'Lebar Book v1.0.2 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+        'Lebar Book v1.0.3 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
       );
       await tester.scrollUntilVisible(
         footerFinder,
