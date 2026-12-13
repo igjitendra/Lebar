@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/app/lebar_app.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
+import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:provider/provider.dart';
@@ -103,9 +105,18 @@ void main() {
     await tester.tap(find.text('रिपोर्ट'));
     await tester.pumpAndSettle();
     expect(find.text('रिपोर्ट और सेटिंग्स'), findsOneWidget);
-    expect(
-      find.text('Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त'),
-      findsOneWidget,
+
+    final footerFinder = find.text(
+      'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
     );
+    await tester.scrollUntilVisible(
+      footerFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(ReportsSettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(footerFinder, findsOneWidget);
   });
 }

@@ -115,7 +115,10 @@ class LebarBookPage extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Row(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
                                   '${strings.today} • ${AppDateUtils.formatDayMonth(today, hindi: strings.hindi)}',
@@ -124,36 +127,31 @@ class LebarBookPage extends StatelessWidget {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          (todayEntry == null
-                                                  ? tokens.halfDay
-                                                  : tokens.present)
-                                              .withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      todayEntry == null
-                                          ? strings.pendingTodayBadge
-                                          : strings.statusText(
-                                              todayEntry.status,
-                                            ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: todayEntry == null
-                                            ? tokens.halfDay
-                                            : tokens.present,
-                                      ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        (todayEntry == null
+                                                ? tokens.halfDay
+                                                : tokens.present)
+                                            .withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    todayEntry == null
+                                        ? strings.pendingTodayBadge
+                                        : strings.statusText(todayEntry.status),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: todayEntry == null
+                                          ? tokens.halfDay
+                                          : tokens.present,
                                     ),
                                   ),
                                 ),

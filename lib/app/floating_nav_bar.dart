@@ -109,10 +109,12 @@ class _FloatingNavBarState extends State<FloatingNavBar>
       builder: (context, _) {
         final fold = Express.settle.transform(_fold.value);
         final height = 54.0 - (10.0 * fold);
-        final slotWidth = ((maxBarWidth - pad * 2) / count).clamp(76.0, 140.0);
-        final barWidth = slotWidth * count + pad * 2;
+        final slotWidth = ((maxBarWidth - pad * 2 - 2) / count).clamp(
+          72.0,
+          140.0,
+        );
+        final barWidth = slotWidth * count + pad * 2 + 2;
         final lensPos = _lens.value.clamp(0.0, (count - 1).toDouble());
-        final lensLeft = pad + lensPos * slotWidth;
 
         return Container(
           width: barWidth,
@@ -136,42 +138,51 @@ class _FloatingNavBarState extends State<FloatingNavBar>
               ),
             ],
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: lensLeft - pad,
-                top: 0,
-                bottom: 0,
-                width: slotWidth,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    borderRadius: BorderRadius.circular((height - pad * 2) / 2),
-                  ),
-                ),
-              ),
-              Row(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final cellW = box.maxWidth / count;
+              final lensLeft = lensPos * cellW;
+              return Stack(
                 children: [
-                  for (var i = 0; i < count; i++)
-                    SizedBox(
-                      width: slotWidth,
-                      height: height - pad * 2,
-                      child: _NavPill(
-                        item: widget.items[i],
-                        selected: i == widget.selectedIndex,
-                        near: (1 - (lensPos - i).abs()).clamp(0.0, 1.0),
-                        fold: fold,
-                        activeFg: scheme.onPrimary,
-                        inactiveColor: context.tokens.muted,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          widget.onSelect(i);
-                        },
+                  Positioned(
+                    left: lensLeft,
+                    top: 0,
+                    bottom: 0,
+                    width: cellW,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        borderRadius: BorderRadius.circular(
+                          (height - pad * 2) / 2,
+                        ),
                       ),
                     ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < count; i++)
+                        Expanded(
+                          child: SizedBox(
+                            height: box.maxHeight,
+                            child: _NavPill(
+                              item: widget.items[i],
+                              selected: i == widget.selectedIndex,
+                              near: (1 - (lensPos - i).abs()).clamp(0.0, 1.0),
+                              fold: fold,
+                              activeFg: scheme.onPrimary,
+                              inactiveColor: context.tokens.muted,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                widget.onSelect(i);
+                              },
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         );
       },

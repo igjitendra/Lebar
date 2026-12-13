@@ -217,31 +217,41 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                     ),
                                   ],
                                 ),
-                                child: AnimatedSwitcher(
-                                  duration: Express.fast,
-                                  child: Row(
-                                    key: ValueKey(_page == _lastPage),
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        _page == _lastPage
-                                            ? strings.startApp
-                                            : strings.next,
-                                        style: TextStyle(
-                                          fontSize: 15.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: context.colors.onPrimary,
-                                        ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: AnimatedSwitcher(
+                                    duration: Express.fast,
+                                    child: FittedBox(
+                                      key: ValueKey(_page == _lastPage),
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            _page == _lastPage
+                                                ? strings.startApp
+                                                : strings.next,
+                                            style: TextStyle(
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: context.colors.onPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            _page == _lastPage
+                                                ? LucideIcons.check
+                                                : LucideIcons.arrowRight,
+                                            size: 18,
+                                            color: context.colors.onPrimary,
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 8),
-                                      Icon(
-                                        _page == _lastPage
-                                            ? LucideIcons.check
-                                            : LucideIcons.arrowRight,
-                                        size: 18,
-                                        color: context.colors.onPrimary,
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
