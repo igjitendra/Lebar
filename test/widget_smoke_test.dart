@@ -10,6 +10,7 @@ import 'package:lebar_book/features/reports_settings/pages/reports_settings_page
 import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
+import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -138,6 +139,18 @@ void main() {
       await tester.tap(find.text('रूम बुक'));
       await tester.pumpAndSettle();
       expect(find.text('Noida Room 62'), findsOneWidget);
+      expect(find.text('राशन ₹1,000 (100%)'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Atta Dal'),
+        220,
+        scrollable: find.descendant(
+          of: find.byType(RoomBookPage),
+          matching: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          ),
+        ),
+      );
       expect(find.text('Atta Dal'), findsOneWidget);
       expect(find.text('राशन (1)'), findsOneWidget);
 
