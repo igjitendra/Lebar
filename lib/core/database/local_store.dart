@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
@@ -11,6 +12,7 @@ class LocalStore {
 
   static const settingsBoxName = 'settingsBox';
   static const attendanceBoxName = 'attendanceBox';
+  static const workersBoxName = 'workersBox';
   static const roomGroupsBoxName = 'roomGroupsBox';
   static const roomMembersBoxName = 'roomMembersBox';
   static const roomExpensesBoxName = 'roomExpensesBox';
@@ -18,6 +20,7 @@ class LocalStore {
 
   static late Box<dynamic> _settings;
   static late Box<dynamic> _attendance;
+  static late Box<dynamic> _workers;
   static late Box<dynamic> _roomGroups;
   static late Box<dynamic> _roomMembers;
   static late Box<dynamic> _roomExpenses;
@@ -31,6 +34,7 @@ class LocalStore {
     }
     _settings = await Hive.openBox<dynamic>(settingsBoxName);
     _attendance = await Hive.openBox<dynamic>(attendanceBoxName);
+    _workers = await Hive.openBox<dynamic>(workersBoxName);
     _roomGroups = await Hive.openBox<dynamic>(roomGroupsBoxName);
     _roomMembers = await Hive.openBox<dynamic>(roomMembersBoxName);
     _roomExpenses = await Hive.openBox<dynamic>(roomExpensesBoxName);
@@ -54,15 +58,16 @@ class LocalStore {
       if (key is String) key: _settings.get(key),
   };
 
-  // Attendance Box (Key: yyyy-MM-dd)
+  // Attendance Box (Key: yyyy-MM-dd for self, or <workerId>::yyyy-MM-dd)
   static Map<String, AttendanceEntry> readAttendance() {
     final map = <String, AttendanceEntry>{};
-    for (final raw in _attendance.values) {
+    for (final key in _attendance.keys) {
+      final raw = _attendance.get(key);
       if (raw is! Map) continue;
       try {
         final entry = AttendanceEntry.fromMap(Map<String, dynamic>.from(raw));
         if (entry.dateKey.isNotEmpty) {
-          map[entry.dateKey] = entry;
+          map[key.toString()] = entry;
         }
       } catch (e) {
         debugPrint('Skipped unreadable attendance entry: $e');
@@ -71,11 +76,35 @@ class LocalStore {
     return map;
   }
 
-  static Future<void> writeAttendance(AttendanceEntry entry) =>
-      _attendance.put(entry.dateKey, entry.toMap());
+  static Future<void> writeAttendance(
+    AttendanceEntry entry, {
+    String? storageKey,
+  }) => _attendance.put(storageKey ?? entry.dateKey, entry.toMap());
 
-  static Future<void> removeAttendance(String dateKey) =>
-      _attendance.delete(dateKey);
+  static Future<void> removeAttendance(String storageKey) =>
+      _attendance.delete(storageKey);
+
+  // Workers Box (Contractor Mode)
+  static List<WorkerProfile> readWorkers() {
+    final list = <WorkerProfile>[];
+    for (final raw in _workers.values) {
+      if (raw is! Map) continue;
+      try {
+        final worker = WorkerProfile.fromMap(Map<String, dynamic>.from(raw));
+        if (worker.workerId.isNotEmpty) list.add(worker);
+      } catch (e) {
+        debugPrint('Skipped unreadable worker profile: $e');
+      }
+    }
+    list.sort((a, b) => a.createdAtMs.compareTo(b.createdAtMs));
+    return list;
+  }
+
+  static Future<void> writeWorker(WorkerProfile worker) =>
+      _workers.put(worker.workerId, worker.toMap());
+
+  static Future<void> removeWorker(String workerId) =>
+      _workers.delete(workerId);
 
   // Room Groups Box
   static List<RoomGroup> readRoomGroups() {
@@ -170,17 +199,24 @@ class LocalStore {
       _roomSettlements.delete(settlementId);
 
   // Full Backup Export / Restore
-  static Map<String, Object?> exportBackupPayload() => {
-    'app': 'lebar_book',
-    'version': 1,
-    'exportedAt': DateTime.now().toIso8601String(),
-    'settings': exportSettingsMap(),
-    'attendance': readAttendance().values.map((e) => e.toMap()).toList(),
-    'roomGroups': readRoomGroups().map((r) => r.toMap()).toList(),
-    'roomMembers': readRoomMembers().map((m) => m.toMap()).toList(),
-    'roomExpenses': readRoomExpenses().map((e) => e.toMap()).toList(),
-    'roomSettlements': readRoomSettlements().map((s) => s.toMap()).toList(),
-  };
+  static Map<String, Object?> exportBackupPayload() {
+    final attendanceMap = readAttendance();
+    return {
+      'app': 'lebar_book',
+      'version': 2,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'settings': exportSettingsMap(),
+      'workers': readWorkers().map((w) => w.toMap()).toList(),
+      'attendance': [
+        for (final pair in attendanceMap.entries)
+          {'storageKey': pair.key, ...pair.value.toMap()},
+      ],
+      'roomGroups': readRoomGroups().map((r) => r.toMap()).toList(),
+      'roomMembers': readRoomMembers().map((m) => m.toMap()).toList(),
+      'roomExpenses': readRoomExpenses().map((e) => e.toMap()).toList(),
+      'roomSettlements': readRoomSettlements().map((s) => s.toMap()).toList(),
+    };
+  }
 
   static Future<void> restoreBackupPayload(Map<String, dynamic> payload) async {
     if (payload['app'] != 'lebar_book') {
@@ -188,6 +224,7 @@ class LocalStore {
     }
 
     await _attendance.clear();
+    await _workers.clear();
     await _roomGroups.clear();
     await _roomMembers.clear();
     await _roomExpenses.clear();
@@ -203,13 +240,27 @@ class LocalStore {
       }
     }
 
+    final workers = payload['workers'];
+    if (workers is List) {
+      for (final raw in workers) {
+        if (raw is Map) {
+          final item = WorkerProfile.fromMap(Map<String, dynamic>.from(raw));
+          if (item.workerId.isNotEmpty) {
+            await writeWorker(item);
+          }
+        }
+      }
+    }
+
     final attendance = payload['attendance'];
     if (attendance is List) {
       for (final raw in attendance) {
         if (raw is Map) {
-          final item = AttendanceEntry.fromMap(Map<String, dynamic>.from(raw));
-          if (item.dateKey.isNotEmpty) {
-            await writeAttendance(item);
+          final map = Map<String, dynamic>.from(raw);
+          final item = AttendanceEntry.fromMap(map);
+          final storageKey = (map['storageKey'] as String?) ?? item.dateKey;
+          if (item.dateKey.isNotEmpty && storageKey.isNotEmpty) {
+            await writeAttendance(item, storageKey: storageKey);
           }
         }
       }

@@ -129,7 +129,9 @@ class LebarSummaryCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          '${summary.presentDays}P • ${summary.halfDays}HD • ${summary.absentDays}A',
+                          summary.paidHolidays > 0
+                              ? '${summary.presentDays}P • ${summary.paidHolidays}PH • ${summary.halfDays}HD • ${summary.absentDays}A'
+                              : '${summary.presentDays}P • ${summary.halfDays}HD • ${summary.absentDays}A',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
@@ -292,14 +294,19 @@ class _AttendanceProgressStrip extends StatelessWidget {
         ? summary.targetDays.toDouble()
         : 26.0;
     final pFrac = (summary.presentDays / target).clamp(0.0, 1.0);
-    final hdFrac = ((summary.halfDays * 0.5) / target).clamp(0.0, 1.0 - pFrac);
+    final phFrac = (summary.paidHolidays / target).clamp(0.0, 1.0 - pFrac);
+    final hdFrac = ((summary.halfDays * 0.5) / target).clamp(
+      0.0,
+      1.0 - pFrac - phFrac,
+    );
     final aFrac = (summary.absentDays / target).clamp(
       0.0,
-      1.0 - pFrac - hdFrac,
+      1.0 - pFrac - phFrac - hdFrac,
     );
-    final rest = (1.0 - pFrac - hdFrac - aFrac).clamp(0.0, 1.0);
+    final rest = (1.0 - pFrac - phFrac - hdFrac - aFrac).clamp(0.0, 1.0);
 
     final pFlex = (pFrac * 1000).round();
+    final phFlex = (phFrac * 1000).round();
     final hdFlex = (hdFrac * 1000).round();
     final aFlex = (aFrac * 1000).round();
     final restFlex = (rest * 1000).round();
@@ -314,6 +321,11 @@ class _AttendanceProgressStrip extends StatelessWidget {
               Expanded(
                 flex: pFlex,
                 child: Container(color: tokens.present),
+              ),
+            if (phFlex > 0)
+              Expanded(
+                flex: phFlex,
+                child: Container(color: tokens.holiday),
               ),
             if (hdFlex > 0)
               Expanded(

@@ -19,6 +19,7 @@ class AttendanceCalendar extends StatefulWidget {
     required this.onShiftMonth,
     required this.onJumpToday,
     required this.onTapDay,
+    this.onBulkMarkTap,
   });
 
   final DateTime month;
@@ -28,6 +29,7 @@ class AttendanceCalendar extends StatefulWidget {
   final ValueChanged<int> onShiftMonth;
   final VoidCallback onJumpToday;
   final ValueChanged<DateTime> onTapDay;
+  final VoidCallback? onBulkMarkTap;
 
   @override
   State<AttendanceCalendar> createState() => _AttendanceCalendarState();
@@ -72,8 +74,10 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
                     month.month,
                     hindi: strings.hindi,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 16.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -86,13 +90,55 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
                   },
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: 8,
+                      vertical: 5,
                     ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(strings.today),
+                  child: Text(
+                    strings.today,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              if (widget.onBulkMarkTap != null)
+                Tooltip(
+                  message: strings.bulkMarkTitle,
+                  child: ExpressSquish(
+                    haptic: true,
+                    scale: 0.94,
+                    onTap: widget.onBulkMarkTap,
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.colors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            LucideIcons.calendarDays,
+                            size: 13.5,
+                            color: context.colors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            strings.hindi ? 'एक साथ' : 'Bulk',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: context.colors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               IconButton(
                 onPressed: () => _shift(-1),
@@ -187,27 +233,12 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
             runSpacing: 6,
             alignment: WrapAlignment.center,
             children: [
-              _LegendDot(
-                color: tokens.present,
-                label: strings.hindi ? 'हाजिर (P)' : 'Present (P)',
-              ),
-              _LegendDot(
-                color: tokens.halfDay,
-                label: strings.hindi ? 'आधा (HD)' : 'Half (HD)',
-              ),
-              _LegendDot(
-                color: tokens.absent,
-                label: strings.hindi ? 'छुट्टी (A)' : 'Absent (A)',
-              ),
-              _LegendDot(
-                color: tokens.proof,
-                label: strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
-              ),
-              _LegendDot(
-                color: tokens.halfDay,
-                isSquare: true,
-                label: strings.advance,
-              ),
+              _LegendDot(color: tokens.present, label: 'P'),
+              _LegendDot(color: tokens.halfDay, label: 'HD'),
+              _LegendDot(color: tokens.holiday, label: 'PH'),
+              _LegendDot(color: tokens.absent, label: 'A'),
+              _LegendDot(color: tokens.proof, label: 'OT/📷'),
+              _LegendDot(color: tokens.halfDay, isSquare: true, label: '₹'),
             ],
           ),
         ],
@@ -244,6 +275,7 @@ class _DayCell extends StatelessWidget {
     if (entry != null) {
       statusColor = switch (entry!.status) {
         AttendanceStatus.present => tokens.present,
+        AttendanceStatus.paidHoliday => tokens.holiday,
         AttendanceStatus.halfDay => tokens.halfDay,
         AttendanceStatus.absent => tokens.absent,
       };

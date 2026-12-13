@@ -56,12 +56,21 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
     super.initState();
     final e = widget.existing;
     final settings = context.read<SettingsController>();
+    final attendance = context.read<AttendanceController>();
     final defaultDaily = (e != null && e.dailyRateSnapshot > 0)
         ? e.dailyRateSnapshot
-        : settings.effectiveDailyRateFor(widget.date.year, widget.date.month);
+        : attendance.effectiveDailyRateForActive(
+            widget.date.year,
+            widget.date.month,
+            settings,
+          );
     final defaultOt = (e != null && e.otRateSnapshot > 0)
         ? e.otRateSnapshot
-        : settings.effectiveOtRateFor(widget.date.year, widget.date.month);
+        : attendance.effectiveOtRateForActive(
+            widget.date.year,
+            widget.date.month,
+            settings,
+          );
 
     _status = e?.status ?? AttendanceStatus.present;
     _otCtrl = TextEditingController(
@@ -101,7 +110,9 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
     HapticFeedback.selectionClick();
     setState(() {
       _otCtrl.text = _trimNum(hours.clamp(0, 24));
-      if (hours > 0 && _status == AttendanceStatus.absent) {
+      if (hours > 0 &&
+          (_status == AttendanceStatus.absent ||
+              _status == AttendanceStatus.paidHoliday)) {
         _status = AttendanceStatus.present;
       }
     });
@@ -173,6 +184,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final attendance = context.watch<AttendanceController>();
     final strings = settings.strings;
     final tokens = context.tokens;
     final scheme = context.colors;
@@ -182,12 +194,21 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
         '${AppDateUtils.weekdayShort(widget.date, hindi: strings.hindi)}';
 
     final existing = widget.existing;
+    final rates = attendance.activeRates(settings);
     final fallbackDaily = (existing != null && existing.dailyRateSnapshot > 0)
         ? existing.dailyRateSnapshot
-        : settings.effectiveDailyRateFor(widget.date.year, widget.date.month);
+        : attendance.effectiveDailyRateForActive(
+            widget.date.year,
+            widget.date.month,
+            settings,
+          );
     final fallbackOt = (existing != null && existing.otRateSnapshot > 0)
         ? existing.otRateSnapshot
-        : settings.effectiveOtRateFor(widget.date.year, widget.date.month);
+        : attendance.effectiveOtRateForActive(
+            widget.date.year,
+            widget.date.month,
+            settings,
+          );
 
     final activeDaily = _editDayRates
         ? (double.tryParse(_customDailyCtrl.text.trim()) ?? fallbackDaily)
@@ -212,8 +233,8 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
       otRate: activeOtRate,
     );
 
-    final halfShift = ((settings.shiftHours / 2) * 2).round() / 2.0;
-    final fullShift = settings.shiftHours;
+    final halfShift = ((rates.shiftHours / 2) * 2).round() / 2.0;
+    final fullShift = rates.shiftHours;
 
     return SafeArea(
       top: false,
@@ -264,6 +285,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                 children: [
                   Expanded(
                     child: _StatusChip(
+                      icon: LucideIcons.circleCheckBig,
                       label: strings.present,
                       color: tokens.present,
                       selected: _status == AttendanceStatus.present,
@@ -274,6 +296,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _StatusChip(
+                      icon: LucideIcons.clock,
                       label: strings.halfDay,
                       color: tokens.halfDay,
                       selected: _status == AttendanceStatus.halfDay,
@@ -281,9 +304,29 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                           setState(() => _status = AttendanceStatus.halfDay),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatusChip(
+                      icon: LucideIcons.calendarCheck,
+                      label: strings.paidHoliday,
+                      color: tokens.holiday,
+                      selected: _status == AttendanceStatus.paidHoliday,
+                      onTap: () {
+                        setState(() {
+                          _status = AttendanceStatus.paidHoliday;
+                          _otCtrl.text = '0';
+                        });
+                      },
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _StatusChip(
+                      icon: LucideIcons.x,
                       label: strings.absent,
                       color: tokens.absent,
                       selected: _status == AttendanceStatus.absent,
@@ -423,14 +466,14 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                 spacing: 7,
                 runSpacing: 7,
                 children: [
-                  for (final hrs in [
+                  for (final hrs in <double>{
                     0.0,
                     1.0,
                     2.0,
                     3.0,
                     halfShift,
                     fullShift,
-                  ].toSet())
+                  })
                     ChoiceChip(
                       label: Text(
                         hrs == 0
@@ -726,12 +769,14 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
 
 class _StatusChip extends StatelessWidget {
   const _StatusChip({
+    required this.icon,
     required this.label,
     required this.color,
     required this.selected,
     required this.onTap,
   });
 
+  final IconData icon;
   final String label;
   final Color color;
   final bool selected;
@@ -744,7 +789,7 @@ class _StatusChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: Express.fast,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
         decoration: BoxDecoration(
           color: selected
               ? color.withValues(alpha: 0.2)
@@ -755,16 +800,29 @@ class _StatusChip extends StatelessWidget {
             width: selected ? 1.8 : 1,
           ),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-            color: selected ? color : context.colors.onSurface,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: selected ? color : context.tokens.muted,
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? color : context.colors.onSurface,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

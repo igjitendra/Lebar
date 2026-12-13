@@ -163,6 +163,7 @@ class PdfReportService {
             ),
             headers: const [
               'Present (P)',
+              'Paid Off (PH)',
               'Half Day (HD)',
               'Absent (A)',
               'Total Days',
@@ -171,6 +172,7 @@ class PdfReportService {
             data: [
               [
                 '${summary.presentDays}',
+                '${summary.paidHolidays}',
                 '${summary.halfDays}',
                 '${summary.absentDays}',
                 summary.equivalentDays.toStringAsFixed(1),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
@@ -90,5 +91,20 @@ void main() {
       dateKey: '2026-12-14',
     );
     expect(RoomSettlementRecord.fromMap(settlement.toMap()).amount, 210);
+
+    const worker = WorkerProfile(
+      workerId: 'w1',
+      name: 'Ramesh',
+      role: 'Mason',
+      wageType: WageType.daily,
+      baseRate: 750,
+      otRateMode: OtRateMode.double2x,
+      shiftHours: 8,
+    );
+    final decodedWorker = WorkerProfile.fromMap(worker.toMap());
+    expect(decodedWorker.name, 'Ramesh');
+    expect(decodedWorker.baseRate, 750);
+    expect(decodedWorker.otRateMode, OtRateMode.double2x);
+    expect(AttendanceStatus.fromName('PH'), AttendanceStatus.paidHoliday);
   });
 }

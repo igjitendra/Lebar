@@ -40,23 +40,22 @@ class AppStrings {
       hindi ? 'आपका डिजिटल हाजिरी रजिस्टर' : 'YOUR OFFLINE WORK LEDGER';
   String get welcomeTitle => hindi ? 'लेबर बुक' : 'Lebar Book';
   String get welcomeSubtitle => hindi
-      ? 'फैक्ट्री, कंस्ट्रक्शन साइट और रूममेट्स के खर्चों का पक्का हिसाब — बिना इंटरनेट के।'
-      : 'Track site attendance, overtime, photo proofs & room expenses 100% offline.';
+      ? 'हाजिरी, ओवरटाइम और रूम खर्च का पक्का हिसाब।'
+      : 'Attendance, overtime, proofs & room expenses.';
   String get onbFreeTitle =>
       hindi ? '100% फ्री, कोई सब्सक्रिप्शन नहीं' : '100% Free, No Subscription';
-  String get onbFreeBody => hindi
-      ? 'सभी फीचर्स बिना किसी मंथली चार्ज या विज्ञापन के।'
-      : 'Every feature unlocked with zero ads or monthly fees.';
+  String get onbFreeBody =>
+      hindi ? 'बिना किसी चार्ज या विज्ञापन के' : 'Zero fees, zero ads';
   String get onbOfflineTitle =>
       hindi ? '100% ऑफ़लाइन और प्राइवेट' : '100% Offline & Private';
   String get onbOfflineBody => hindi
-      ? 'बिना नेटवर्क वाली साइट पर भी चले, डेटा सिर्फ आपके फोन में।'
-      : 'Works at zero-network sites. All records stay on your phone.';
+      ? 'बिना इंटरनेट भी चले, सारा डेटा फोन में'
+      : 'Works offline, saved on phone';
   String get onbBackupTitle =>
-      hindi ? 'आसान बैकअप और PDF शेयर' : 'Easy Backup & PDF Share';
+      hindi ? 'बैकअप और PDF शेयर' : 'Backup & PDF Share';
   String get onbBackupBody => hindi
-      ? 'ठेकेदार को WhatsApp पर प्रूफ के साथ पक्की रिपोर्ट भेजें।'
-      : 'Share timestamped proof PDFs with contractors on WhatsApp.';
+      ? 'ठेकेदार को WhatsApp पर प्रूफ रिपोर्ट भेजें'
+      : 'Share timestamped PDFs on WhatsApp';
 
   String onbStepLabel(int step, int total) =>
       hindi ? 'स्टेप $step / $total' : 'STEP $step OF $total';
@@ -65,21 +64,20 @@ class AppStrings {
       ? 'हाजिरी, OT और पक्का फोटो प्रूफ'
       : '1-Tap Attendance & Photo Proof';
   String get onbStep1Body => hindi
-      ? 'बस 1 टैप में P, HD या A लगाएँ। फोटो खींचते ही तारीख और समय अपने आप छप जाएगा — महीने के अंत में कोई बहस नहीं।'
-      : 'Mark P, HD or A in one tap. Camera proofs stamp date & time automatically so there are zero disputes at payday.';
+      ? '1 टैप में हाजिरी लगाएँ — फोटो पर तारीख व समय खुद छपता है।'
+      : '1-tap attendance with auto date-time photo proofs.';
 
   String get onbStep2Title => hindi
       ? 'रूम का राशन और किराया, बराबर हिसाब'
       : 'Smart Room Expense Auto-Split';
   String get onbStep2Body => hindi
-      ? 'कौन गांव गया, किसने सब्ज़ी ली — सब ऑटोमैटिक बंटेगा। अंत में साफ दिखेगा किसको कितना देना है।'
-      : 'Exclude roommates who went home and split ration, rent & bills fairly. See exact transfers in one tap.';
+      ? 'राशन-किराया ऑटो बंटे — कौन किसको देगा तुरंत जानें।'
+      : 'Split ration & rent fairly, settle in 1 tap.';
 
   String get onbStep3Title =>
       hindi ? 'अपनी दिहाड़ी या सैलरी सेट करें' : 'Set Your Wage & OT Rate';
-  String get onbStep3Body => hindi
-      ? 'बाद में आप इसे कभी भी रिपोर्ट टैब से बदल सकते हैं।'
-      : 'You can update your rate anytime later in Reports & Settings.';
+  String get onbStep3Body =>
+      hindi ? 'सेटिंग्स से कभी भी बदलें।' : 'Update anytime in Settings.';
 
   String get chooseLanguage => hindi ? 'भाषा चुनें' : 'Choose Language';
   String get yourNameLabel =>
@@ -152,8 +150,24 @@ class AppStrings {
   String get advanceKharchi =>
       hindi ? 'खर्ची / एडवांस (₹)' : 'Kharchi / Advance (₹)';
   String get present => hindi ? 'हाजिर (P)' : 'Present (P)';
+  String get paidHoliday => hindi ? 'पेड छुट्टी (PH)' : 'Paid Off (PH)';
+  String get paidHolidayShort => hindi ? 'पेड ऑफ' : 'Paid Off';
   String get halfDay => hindi ? 'आधा दिन (HD)' : 'Half Day (HD)';
   String get absent => hindi ? 'छुट्टी (A)' : 'Absent (A)';
+  String get bulkMarkTitle => hindi ? 'एक साथ हाजिरी' : 'Bulk Mark';
+  String get onlyUnmarkedLabel =>
+      hindi ? 'केवल खाली दिन भरें' : 'Only empty days';
+  String get last7DaysLabel => hindi ? 'पिछले 7 दिन' : 'Last 7d';
+  String get monthTillTodayLabel => hindi ? '1 से आज तक' : '1st–Today';
+  String get teamContractorTitle =>
+      hindi ? 'ठेकेदार टीम रजिस्टर' : 'Contractor Team';
+  String get myLedgerLabel => hindi ? 'मेरी बुक' : 'My Book';
+  String get addWorkerLabel => hindi ? 'मजदूर जोड़ें' : 'Add Worker';
+  String get editWorkerLabel => hindi ? 'मजदूर बदलें' : 'Edit Worker';
+  String get workerNameHint => hindi ? 'जैसे: रमेश कुमार' : 'e.g. Ramesh Kumar';
+  String get workerRoleHint =>
+      hindi ? 'काम (जैसे: राजमिस्त्री)' : 'Role (e.g. Mason / Helper)';
+  String get totalPayrollLabel => hindi ? 'कुल टीम पगार' : 'Team Payroll';
   String get quickMarkToday =>
       hindi ? 'आज की हाजिरी लगाएँ' : 'Mark Today\'s Attendance';
   String get pendingTodayBadge => hindi ? 'बाकी' : 'Pending';
@@ -191,13 +205,14 @@ class AppStrings {
       hindi ? 'फोटो सेव नहीं हो पाई' : 'Could not save photo';
   String get monthLogTitle => hindi ? 'इस महीने का रिकॉर्ड' : 'This Month Log';
   String get noEntriesYet => hindi
-      ? 'इस महीने अभी कोई हाजिरी दर्ज नहीं है। ऊपर P / HD / A दबाकर आज से शुरुआत करें।'
-      : 'No attendance marked this month yet. Tap Today or any date above.';
+      ? 'अभी कोई हाजिरी नहीं है — ऊपर P / HD / PH दबाएँ।'
+      : 'No entries yet — tap P, HD or PH above.';
   String get clearEntry => hindi ? 'रिकॉर्ड हटाएँ' : 'Clear This Day';
   String get proofCountBadge => hindi ? 'प्रूफ' : 'Proof';
 
   String statusText(AttendanceStatus status) => switch (status) {
     AttendanceStatus.present => present,
+    AttendanceStatus.paidHoliday => paidHoliday,
     AttendanceStatus.halfDay => halfDay,
     AttendanceStatus.absent => absent,
   };
@@ -305,8 +320,10 @@ class AppStrings {
       : (selected == total ? 'Split all ($total)' : 'Split $selected/$total');
 
   // Reports & Settings Tab
+  String get settingsTitle => hindi ? 'सेटिंग्स' : 'Settings';
   String get reportsTitle =>
       hindi ? 'रिपोर्ट और सेटिंग्स' : 'Reports & Settings';
+  String get reportsPageTitle => hindi ? 'रिपोर्ट' : 'Reports';
   String get chartTitle => hindi
       ? 'पिछले 6 महीनों की कमाई बनाम खर्च'
       : '6-Month Earnings vs Room Expense';
@@ -335,6 +352,16 @@ class AppStrings {
   String get themeDark => hindi ? 'डार्क' : 'Dark';
   String get themeLight => hindi ? 'लाइट' : 'Light';
   String get accentColorLabel => hindi ? 'ऐप रंग' : 'Accent Color';
+  String get reminderTitle =>
+      hindi ? 'शाम हाजिरी रिमाइंडर' : 'Daily Attendance Reminder';
+  String get reminderSub =>
+      hindi ? 'बिना इंटरनेट ऑफ़लाइन अलर्ट' : 'Offline evening alert';
+  String get reminderNotifTitle =>
+      hindi ? 'लेबर बुक • आज की हाजिरी' : 'Lebar Book • Daily Check-in';
+  String get reminderNotifBody => hindi
+      ? 'आज की हाजिरी, OT और खर्ची दर्ज करना न भूलें।'
+      : 'Don\'t forget to mark today\'s attendance, OT & expenses.';
+  String get testAlertLabel => hindi ? 'टेस्ट' : 'Test';
   String get appLockLabel =>
       hindi ? 'फिंगरप्रिंट / पिन लॉक' : 'Fingerprint / PIN Lock';
   String get appLockSub => hindi

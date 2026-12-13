@@ -6,6 +6,7 @@ import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/services/reminder_service.dart';
 
 class SettingsController extends ChangeNotifier {
   SettingsController() {
@@ -26,6 +27,9 @@ class SettingsController extends ChangeNotifier {
   String _pinHash = '';
   bool _onboardingDone = false;
   int _weekStart = DateTime.monday;
+  bool _reminderEnabled = false;
+  int _reminderHour = 20;
+  int _reminderMinute = 0;
 
   String get userName => _userName;
   WageType get wageType => _wageType;
@@ -48,6 +52,9 @@ class SettingsController extends ChangeNotifier {
   bool get hasPin => _pinHash.isNotEmpty;
   bool get onboardingDone => _onboardingDone;
   int get weekStart => _weekStart;
+  bool get reminderEnabled => _reminderEnabled;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
 
   double effectiveDailyRateFor(int year, int month) =>
       SalaryCalculator.effectiveDailyRate(
@@ -89,6 +96,9 @@ class SettingsController extends ChangeNotifier {
     _pinHash = LocalStore.setting('pinHash', '');
     _onboardingDone = LocalStore.setting('onboardingDone', false);
     _weekStart = LocalStore.setting('weekStart', DateTime.monday);
+    _reminderEnabled = LocalStore.setting('reminderEnabled', false);
+    _reminderHour = LocalStore.setting('reminderHour', 20);
+    _reminderMinute = LocalStore.setting('reminderMinute', 0);
     notifyListeners();
   }
 
@@ -184,6 +194,38 @@ class SettingsController extends ChangeNotifier {
     await LocalStore.writeSetting('pinHash', _pinHash);
     notifyListeners();
   }
+
+  Future<void> setReminder({
+    required bool enabled,
+    int? hour,
+    int? minute,
+  }) async {
+    _reminderEnabled = enabled;
+    if (hour != null) _reminderHour = hour.clamp(0, 23);
+    if (minute != null) _reminderMinute = minute.clamp(0, 59);
+    await Future.wait([
+      LocalStore.writeSetting('reminderEnabled', _reminderEnabled),
+      LocalStore.writeSetting('reminderHour', _reminderHour),
+      LocalStore.writeSetting('reminderMinute', _reminderMinute),
+    ]);
+    final s = strings;
+    if (_reminderEnabled) {
+      await ReminderService.scheduleDaily(
+        hour: _reminderHour,
+        minute: _reminderMinute,
+        title: s.reminderNotifTitle,
+        body: s.reminderNotifBody,
+      );
+    } else {
+      await ReminderService.cancelDaily();
+    }
+    notifyListeners();
+  }
+
+  Future<void> sendTestReminder() => ReminderService.showTest(
+    title: strings.reminderNotifTitle,
+    body: strings.reminderNotifBody,
+  );
 
   bool verifyPin(String pin) =>
       _pinHash.isNotEmpty && _hashPin(pin) == _pinHash;

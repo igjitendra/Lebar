@@ -7,7 +7,9 @@ import 'package:lebar_book/app/lebar_app.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
+import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:provider/provider.dart';
 
@@ -35,102 +37,135 @@ void main() {
     }
   });
 
-  testWidgets('4-step onboarding flows into 3-tab HomeShell cleanly', (
-    tester,
-  ) async {
-    // Compact 360dp phone size catches tight horizontal overflows reliably.
-    tester.view.physicalSize = const Size(900, 1950);
-    tester.view.devicePixelRatio = 2.5;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    '4-step onboarding flows into upgraded 3 tabs, Room Pro & SettingsPage',
+    (tester) async {
+      // Compact 360dp phone size catches tight horizontal overflows reliably.
+      tester.view.physicalSize = const Size(900, 1950);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
 
-    late SettingsController settings;
-    await tester.runAsync(() async {
-      settings = SettingsController();
-    });
+      late SettingsController settings;
+      late RoomController rooms;
+      await tester.runAsync(() async {
+        settings = SettingsController();
+        rooms = RoomController();
+        final room = await rooms.createRoom(
+          roomName: 'Noida Room 62',
+          initialMembers: const [
+            (name: 'Rahul', phone: ''),
+            (name: 'Amit', phone: ''),
+          ],
+        );
+        final memberIds = rooms.membersForRoom(room.roomId);
+        await rooms.saveExpense(
+          roomId: room.roomId,
+          date: DateTime(2026, 12, 10),
+          itemName: 'Atta Dal',
+          category: ExpenseCategory.ration,
+          amount: 1000,
+          paidById: memberIds.first.memberId,
+          splitMemberIds: memberIds.map((m) => m.memberId).toList(),
+        );
+      });
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<SettingsController>.value(value: settings),
-          ChangeNotifierProvider(create: (_) => AttendanceController()),
-          ChangeNotifierProvider(create: (_) => RoomController()),
-        ],
-        child: const LebarApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<SettingsController>.value(value: settings),
+            ChangeNotifierProvider(create: (_) => AttendanceController()),
+            ChangeNotifierProvider<RoomController>.value(value: rooms),
+          ],
+          child: const LebarApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Onboarding Screen 1: Welcome & Promises
-    expect(find.text('लेबर बुक'), findsOneWidget);
-    expect(find.text('100% फ्री, कोई सब्सक्रिप्शन नहीं'), findsOneWidget);
+      // Onboarding Screen 1 -> 4
+      expect(find.text('लेबर बुक'), findsOneWidget);
+      expect(find.text('100% फ्री, कोई सब्सक्रिप्शन नहीं'), findsOneWidget);
 
-    await tester.tap(find.text('आगे बढ़ें'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('आगे बढ़ें'));
+      await tester.pumpAndSettle();
+      expect(find.text('हाजिरी, OT और पक्का फोटो प्रूफ'), findsOneWidget);
 
-    // Onboarding Screen 2: Attendance & Photo Proof Preview
-    expect(find.text('हाजिरी, OT और पक्का फोटो प्रूफ'), findsOneWidget);
+      await tester.tap(find.text('आगे बढ़ें'));
+      await tester.pumpAndSettle();
+      expect(find.text('रूम का राशन और किराया, बराबर हिसाब'), findsOneWidget);
 
-    await tester.tap(find.text('आगे बढ़ें'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('आगे बढ़ें'));
+      await tester.pumpAndSettle();
+      expect(find.text('अपनी दिहाड़ी या सैलरी सेट करें'), findsOneWidget);
+      expect(find.textContaining('₹16,600'), findsOneWidget);
 
-    // Onboarding Screen 3: Room Split Preview
-    expect(find.text('रूम का राशन और किराया, बराबर हिसाब'), findsOneWidget);
+      await tester.tap(find.text('लेबर बुक शुरू करें'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('आगे बढ़ें'));
-    await tester.pumpAndSettle();
+      // HomeShell shows all 3 tabs + Bulk Mark + Paid Off + Top Settings Icon.
+      expect(find.text('लेबर बुक'), findsWidgets);
+      expect(find.text('रूम बुक'), findsOneWidget);
+      expect(find.text('रिपोर्ट'), findsOneWidget);
+      expect(find.text('एक साथ'), findsOneWidget);
+      expect(find.text('पेड ऑफ'), findsOneWidget);
 
-    // Onboarding Screen 4: Salary Setup + Live Example
-    expect(find.text('अपनी दिहाड़ी या सैलरी सेट करें'), findsOneWidget);
-    expect(find.textContaining('₹16,600'), findsOneWidget);
+      // Open Bulk Mark Sheet & verify 360dp layout cleanly.
+      await tester.tap(find.text('एक साथ'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 से आज तक'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 40));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('लेबर बुक शुरू करें'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 250)),
-    );
-    await tester.pumpAndSettle();
+      // Quick-mark today Present + +2h OT on Home Page -> ₹600 + ₹200 = ₹800.
+      await tester.tap(find.text('हाजिर'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('+2h OT'), findsOneWidget);
 
-    // HomeShell shows all 3 tabs.
-    expect(find.text('लेबर बुक'), findsWidgets);
-    expect(find.text('रूम बुक'), findsOneWidget);
-    expect(find.text('रिपोर्ट'), findsOneWidget);
+      await tester.tap(find.text('+2h OT'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('₹800'), findsWidgets);
 
-    // Quick-mark today Present + +2h OT on Home Page -> ₹600 + ₹200 = ₹800.
-    await tester.tap(find.text('हाजिर'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('+2h OT'), findsOneWidget);
+      // Switch to Room Book tab & verify Hero breakdown + category filter.
+      await tester.tap(find.text('रूम बुक'));
+      await tester.pumpAndSettle();
+      expect(find.text('Noida Room 62'), findsOneWidget);
+      expect(find.text('Atta Dal'), findsOneWidget);
+      expect(find.text('राशन (1)'), findsOneWidget);
 
-    await tester.tap(find.text('+2h OT'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.textContaining('₹800'), findsWidgets);
+      // Switch to Reports tab & open Top Settings Page.
+      await tester.tap(find.text('रिपोर्ट'));
+      await tester.pumpAndSettle();
+      expect(find.text('पिछले 6 महीनों की कमाई बनाम खर्च'), findsOneWidget);
 
-    // Switch to Room Book tab.
-    await tester.tap(find.text('रूम बुक'));
-    await tester.pumpAndSettle();
-    expect(find.text('अपना पहला रूम बुक बनाएँ'), findsOneWidget);
-    expect(find.text('1. रूम और रूममेट्स जोड़ें'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ReportsSettingsPage),
+          matching: find.byType(SettingsIconButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('शाम हाजिरी रिमाइंडर'), findsOneWidget);
 
-    // Switch to Reports tab.
-    await tester.tap(find.text('रिपोर्ट'));
-    await tester.pumpAndSettle();
-    expect(find.text('रिपोर्ट और सेटिंग्स'), findsOneWidget);
-
-    final footerFinder = find.text(
-      'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
-    );
-    await tester.scrollUntilVisible(
-      footerFinder,
-      250,
-      scrollable: find.descendant(
-        of: find.byType(ReportsSettingsPage),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(footerFinder, findsOneWidget);
-  });
+      final footerFinder = find.text(
+        'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+      );
+      await tester.scrollUntilVisible(
+        footerFinder,
+        250,
+        scrollable: find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(footerFinder, findsOneWidget);
+    },
+  );
 }

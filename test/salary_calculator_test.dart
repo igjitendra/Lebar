@@ -213,5 +213,36 @@ void main() {
         expect(summary.grossEarnings, summary.basePay + summary.otPay);
       },
     );
+
+    test(
+      'paid holiday (PH) adds full base pay without regular shift hours',
+      () {
+        final summary = SalaryCalculator.summarizeMonth(
+          year: 2026,
+          month: 12,
+          entries: const [
+            AttendanceEntry(
+              dateKey: '2026-12-01',
+              status: AttendanceStatus.present,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-06',
+              status: AttendanceStatus.paidHoliday,
+            ),
+          ],
+          fallbackWageType: WageType.daily,
+          fallbackBaseRate: 700,
+          fallbackOtRate: 100,
+          monthlyBasis: MonthlyBasis.fixed26,
+          shiftHours: 8,
+        );
+
+        expect(summary.presentDays, 1);
+        expect(summary.paidHolidays, 1);
+        expect(summary.equivalentDays, 2.0);
+        expect(summary.basePay, 1400.0);
+        expect(summary.totalRegularHours, 8.0);
+      },
+    );
   });
 }

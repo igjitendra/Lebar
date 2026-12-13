@@ -3,14 +3,29 @@ import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:uuid/uuid.dart';
+
+typedef _ResolvedRates = ({
+  WageType wageType,
+  double baseRate,
+  double otRatePerHour,
+  MonthlyBasis monthlyBasis,
+  OtRateMode otRateMode,
+  double shiftHours,
+});
 
 class AttendanceController extends ChangeNotifier {
   AttendanceController() {
     load();
   }
 
+  static const _uuid = Uuid();
+
   Map<String, AttendanceEntry> _entries = {};
+  List<WorkerProfile> _workers = [];
+  String _activeWorkerId = ''; // '' = Self
   DateTime _selectedMonth = DateTime(
     DateTime.now().year,
     DateTime.now().month,
@@ -18,12 +33,108 @@ class AttendanceController extends ChangeNotifier {
   );
 
   DateTime get selectedMonth => _selectedMonth;
-  List<AttendanceEntry> get allEntries => _entries.values.toList();
+  List<WorkerProfile> get workers => List.unmodifiable(_workers);
+  String get activeWorkerId => _activeWorkerId;
+  bool get isSelfLedger => _activeWorkerId.isEmpty;
+
+  WorkerProfile? get activeWorker {
+    if (_activeWorkerId.isEmpty) return null;
+    for (final w in _workers) {
+      if (w.workerId == _activeWorkerId) return w;
+    }
+    return null;
+  }
+
+  List<AttendanceEntry> get allEntries => entriesForLedger(_activeWorkerId);
+
+  static String _storageKey(String workerId, String dateKey) =>
+      workerId.isEmpty ? dateKey : '$workerId::$dateKey';
+
+  static String _workerIdFromStorageKey(String storageKey) {
+    final sep = storageKey.indexOf('::');
+    return sep < 0 ? '' : storageKey.substring(0, sep);
+  }
+
+  List<AttendanceEntry> entriesForLedger(String workerId) => [
+    for (final e in _entries.entries)
+      if (_workerIdFromStorageKey(e.key) == workerId) e.value,
+  ];
 
   void load() {
     _entries = LocalStore.readAttendance();
+    _workers = LocalStore.readWorkers();
+    _activeWorkerId = LocalStore.setting('activeWorkerId', '');
+    if (activeWorker == null) _activeWorkerId = '';
     notifyListeners();
   }
+
+  Future<void> selectWorker(String workerId) async {
+    if (_activeWorkerId == workerId) return;
+    _activeWorkerId = workerId;
+    await LocalStore.writeSetting('activeWorkerId', workerId);
+    notifyListeners();
+  }
+
+  _ResolvedRates _ratesFor(String workerId, SettingsController settings) {
+    if (workerId.isNotEmpty) {
+      for (final w in _workers) {
+        if (w.workerId == workerId) {
+          return (
+            wageType: w.wageType,
+            baseRate: w.baseRate,
+            otRatePerHour: w.otRatePerHour,
+            monthlyBasis: w.monthlyBasis,
+            otRateMode: w.otRateMode,
+            shiftHours: w.shiftHours,
+          );
+        }
+      }
+    }
+    return (
+      wageType: settings.wageType,
+      baseRate: settings.baseRate,
+      otRatePerHour: settings.otRatePerHour,
+      monthlyBasis: settings.monthlyBasis,
+      otRateMode: settings.otRateMode,
+      shiftHours: settings.shiftHours,
+    );
+  }
+
+  double effectiveDailyRateForActive(
+    int year,
+    int month,
+    SettingsController settings,
+  ) {
+    final r = _ratesFor(_activeWorkerId, settings);
+    return SalaryCalculator.effectiveDailyRate(
+      wageType: r.wageType,
+      baseRate: r.baseRate,
+      monthlyBasis: r.monthlyBasis,
+      year: year,
+      month: month,
+    );
+  }
+
+  double effectiveOtRateForActive(
+    int year,
+    int month,
+    SettingsController settings,
+  ) {
+    final r = _ratesFor(_activeWorkerId, settings);
+    return SalaryCalculator.effectiveOtRate(
+      wageType: r.wageType,
+      baseRate: r.baseRate,
+      monthlyBasis: r.monthlyBasis,
+      otRateMode: r.otRateMode,
+      customOtRate: r.otRatePerHour,
+      shiftHours: r.shiftHours,
+      year: year,
+      month: month,
+    );
+  }
+
+  _ResolvedRates activeRates(SettingsController settings) =>
+      _ratesFor(_activeWorkerId, settings);
 
   void shiftMonth(int delta) {
     _selectedMonth = DateTime(
@@ -40,14 +151,23 @@ class AttendanceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  AttendanceEntry? entryForDate(DateTime date) =>
-      _entries[AppDateUtils.dayKey(date)];
+  AttendanceEntry? entryForDate(DateTime date, {String? workerId}) {
+    final wId = workerId ?? _activeWorkerId;
+    return _entries[_storageKey(wId, AppDateUtils.dayKey(date))];
+  }
 
-  List<AttendanceEntry> entriesForMonth(int year, int month) {
+  List<AttendanceEntry> entriesForMonth(
+    int year,
+    int month, {
+    String? workerId,
+  }) {
+    final wId = workerId ?? _activeWorkerId;
     final prefix =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
     final list =
-        _entries.values.where((e) => e.dateKey.startsWith(prefix)).toList()
+        entriesForLedger(wId)
+            .where((e) => e.dateKey.startsWith(prefix))
+            .toList()
           ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
     return list;
   }
@@ -55,55 +175,91 @@ class AttendanceController extends ChangeNotifier {
   MonthlySalarySummary summarizeMonth(
     int year,
     int month,
-    SettingsController settings,
-  ) => SalaryCalculator.summarizeMonth(
-    year: year,
-    month: month,
-    entries: _entries.values,
-    fallbackWageType: settings.wageType,
-    fallbackBaseRate: settings.baseRate,
-    fallbackOtRate: settings.otRatePerHour,
-    monthlyBasis: settings.monthlyBasis,
-    otRateMode: settings.otRateMode,
-    shiftHours: settings.shiftHours,
-  );
+    SettingsController settings, {
+    String? workerId,
+  }) {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
+    return SalaryCalculator.summarizeMonth(
+      year: year,
+      month: month,
+      entries: entriesForLedger(wId),
+      fallbackWageType: r.wageType,
+      fallbackBaseRate: r.baseRate,
+      fallbackOtRate: r.otRatePerHour,
+      monthlyBasis: r.monthlyBasis,
+      otRateMode: r.otRateMode,
+      shiftHours: r.shiftHours,
+    );
+  }
 
   DailyEarningsBreakdown breakdownForEntry(
     AttendanceEntry entry,
+    SettingsController settings, {
+    String? workerId,
+  }) {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
+    return SalaryCalculator.breakdownForEntry(
+      entry: entry,
+      fallbackWageType: r.wageType,
+      fallbackBaseRate: r.baseRate,
+      fallbackOtRate: r.otRatePerHour,
+      monthlyBasis: r.monthlyBasis,
+      otRateMode: r.otRateMode,
+      shiftHours: r.shiftHours,
+    );
+  }
+
+  double teamPayrollNetForMonth(
+    int year,
+    int month,
     SettingsController settings,
-  ) => SalaryCalculator.breakdownForEntry(
-    entry: entry,
-    fallbackWageType: settings.wageType,
-    fallbackBaseRate: settings.baseRate,
-    fallbackOtRate: settings.otRatePerHour,
-    monthlyBasis: settings.monthlyBasis,
-    otRateMode: settings.otRateMode,
-    shiftHours: settings.shiftHours,
-  );
+  ) {
+    var total = 0.0;
+    for (final w in _workers) {
+      total += summarizeMonth(
+        year,
+        month,
+        settings,
+        workerId: w.workerId,
+      ).netPayable;
+    }
+    return (total * 100).round() / 100.0;
+  }
 
   Future<void> quickMarkToday(
     AttendanceStatus status,
-    SettingsController settings,
-  ) async {
+    SettingsController settings, {
+    String? workerId,
+  }) async {
+    final wId = workerId ?? _activeWorkerId;
     final today = AppDateUtils.dateOnly(DateTime.now());
-    final existing = entryForDate(today);
+    final existing = entryForDate(today, workerId: wId);
     await saveEntry(
       date: today,
       status: status,
-      otHours: status == AttendanceStatus.absent ? 0 : (existing?.otHours ?? 0),
+      otHours:
+          (status == AttendanceStatus.absent ||
+              status == AttendanceStatus.paidHoliday)
+          ? 0
+          : (existing?.otHours ?? 0),
       advanceAmount: existing?.advanceAmount ?? 0,
       note: existing?.note ?? '',
       photoPaths: existing?.photoPaths ?? const [],
       settings: settings,
+      workerId: wId,
     );
   }
 
   Future<void> quickAddTodayOt(
     double deltaHours,
-    SettingsController settings,
-  ) async {
+    SettingsController settings, {
+    String? workerId,
+  }) async {
+    final wId = workerId ?? _activeWorkerId;
     final today = AppDateUtils.dateOnly(DateTime.now());
-    final existing = entryForDate(today);
+    final existing = entryForDate(today, workerId: wId);
     final status =
         existing == null || existing.status == AttendanceStatus.absent
         ? AttendanceStatus.present
@@ -117,6 +273,7 @@ class AttendanceController extends ChangeNotifier {
       note: existing?.note ?? '',
       photoPaths: existing?.photoPaths ?? const [],
       settings: settings,
+      workerId: wId,
     );
   }
 
@@ -130,28 +287,47 @@ class AttendanceController extends ChangeNotifier {
     required SettingsController settings,
     double? customDailyRate,
     double? customOtRate,
+    String? workerId,
   }) async {
-    final key = AppDateUtils.dayKey(date);
-    final existing = _entries[key];
+    final wId = workerId ?? _activeWorkerId;
+    final dateKey = AppDateUtils.dayKey(date);
+    final storageKey = _storageKey(wId, dateKey);
+    final existing = _entries[storageKey];
+    final r = _ratesFor(wId, settings);
 
     final dailySnapshot = customDailyRate != null
         ? (customDailyRate < 0 ? 0.0 : customDailyRate)
         : (existing != null && existing.dailyRateSnapshot > 0
               ? existing.dailyRateSnapshot
-              : settings.effectiveDailyRateFor(date.year, date.month));
+              : SalaryCalculator.effectiveDailyRate(
+                  wageType: r.wageType,
+                  baseRate: r.baseRate,
+                  monthlyBasis: r.monthlyBasis,
+                  year: date.year,
+                  month: date.month,
+                ));
 
     final otSnapshot = customOtRate != null
         ? (customOtRate < 0 ? 0.0 : customOtRate)
         : (existing != null && existing.otRateSnapshot > 0
               ? existing.otRateSnapshot
-              : settings.effectiveOtRateFor(date.year, date.month));
+              : SalaryCalculator.effectiveOtRate(
+                  wageType: r.wageType,
+                  baseRate: r.baseRate,
+                  monthlyBasis: r.monthlyBasis,
+                  otRateMode: r.otRateMode,
+                  customOtRate: r.otRatePerHour,
+                  shiftHours: r.shiftHours,
+                  year: date.year,
+                  month: date.month,
+                ));
 
     final wageSnapshot = existing != null
         ? existing.wageTypeSnapshot
-        : settings.wageType;
+        : r.wageType;
 
     final entry = AttendanceEntry(
-      dateKey: key,
+      dateKey: dateKey,
       status: status,
       otHours: otHours < 0 ? 0 : otHours,
       advanceAmount: advanceAmount < 0 ? 0 : advanceAmount,
@@ -163,33 +339,118 @@ class AttendanceController extends ChangeNotifier {
       updatedAtMs: DateTime.now().millisecondsSinceEpoch,
     );
 
-    _entries[key] = entry;
-    await LocalStore.writeAttendance(entry);
+    _entries[storageKey] = entry;
+    await LocalStore.writeAttendance(entry, storageKey: storageKey);
     notifyListeners();
+  }
+
+  Future<int> bulkMarkDates({
+    required Iterable<DateTime> dates,
+    required AttendanceStatus status,
+    double otHours = 0,
+    bool onlyUnmarked = true,
+    required SettingsController settings,
+    String? workerId,
+  }) async {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
+    var savedCount = 0;
+
+    for (final rawDate in dates) {
+      final date = AppDateUtils.dateOnly(rawDate);
+      final dateKey = AppDateUtils.dayKey(date);
+      final storageKey = _storageKey(wId, dateKey);
+      final existing = _entries[storageKey];
+      if (onlyUnmarked && existing != null) continue;
+
+      final dailySnap = SalaryCalculator.effectiveDailyRate(
+        wageType: r.wageType,
+        baseRate: r.baseRate,
+        monthlyBasis: r.monthlyBasis,
+        year: date.year,
+        month: date.month,
+      );
+      final otSnap = SalaryCalculator.effectiveOtRate(
+        wageType: r.wageType,
+        baseRate: r.baseRate,
+        monthlyBasis: r.monthlyBasis,
+        otRateMode: r.otRateMode,
+        customOtRate: r.otRatePerHour,
+        shiftHours: r.shiftHours,
+        year: date.year,
+        month: date.month,
+      );
+
+      final cleanOt =
+          (status == AttendanceStatus.absent ||
+              status == AttendanceStatus.paidHoliday)
+          ? 0.0
+          : (otHours < 0 ? 0.0 : otHours);
+
+      final entry = AttendanceEntry(
+        dateKey: dateKey,
+        status: status,
+        otHours: cleanOt,
+        advanceAmount: existing?.advanceAmount ?? 0,
+        note: existing?.note ?? '',
+        photoPaths: existing?.photoPaths ?? const [],
+        dailyRateSnapshot: dailySnap,
+        otRateSnapshot: otSnap,
+        wageTypeSnapshot: r.wageType,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      );
+
+      _entries[storageKey] = entry;
+      await LocalStore.writeAttendance(entry, storageKey: storageKey);
+      savedCount++;
+    }
+
+    if (savedCount > 0) notifyListeners();
+    return savedCount;
   }
 
   Future<int> reapplyRatesForMonth(
     int year,
     int month,
-    SettingsController settings,
-  ) async {
+    SettingsController settings, {
+    String? workerId,
+  }) async {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
     final prefix =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
-    final newDaily = settings.effectiveDailyRateFor(year, month);
-    final newOt = settings.effectiveOtRateFor(year, month);
+    final newDaily = SalaryCalculator.effectiveDailyRate(
+      wageType: r.wageType,
+      baseRate: r.baseRate,
+      monthlyBasis: r.monthlyBasis,
+      year: year,
+      month: month,
+    );
+    final newOt = SalaryCalculator.effectiveOtRate(
+      wageType: r.wageType,
+      baseRate: r.baseRate,
+      monthlyBasis: r.monthlyBasis,
+      otRateMode: r.otRateMode,
+      customOtRate: r.otRatePerHour,
+      shiftHours: r.shiftHours,
+      year: year,
+      month: month,
+    );
     var updatedCount = 0;
 
-    for (final key in _entries.keys.toList()) {
-      if (!key.startsWith(prefix)) continue;
-      final old = _entries[key]!;
+    for (final storageKey in _entries.keys.toList()) {
+      if (_workerIdFromStorageKey(storageKey) != wId) continue;
+      final old = _entries[storageKey]!;
+      if (!old.dateKey.startsWith(prefix)) continue;
+
       final updated = old.copyWith(
         dailyRateSnapshot: newDaily,
         otRateSnapshot: newOt,
-        wageTypeSnapshot: settings.wageType,
+        wageTypeSnapshot: r.wageType,
         updatedAtMs: DateTime.now().millisecondsSinceEpoch,
       );
-      _entries[key] = updated;
-      await LocalStore.writeAttendance(updated);
+      _entries[storageKey] = updated;
+      await LocalStore.writeAttendance(updated, storageKey: storageKey);
       updatedCount++;
     }
 
@@ -197,10 +458,67 @@ class AttendanceController extends ChangeNotifier {
     return updatedCount;
   }
 
-  Future<void> deleteEntry(DateTime date) async {
-    final key = AppDateUtils.dayKey(date);
-    _entries.remove(key);
-    await LocalStore.removeAttendance(key);
+  Future<void> deleteEntry(DateTime date, {String? workerId}) async {
+    final wId = workerId ?? _activeWorkerId;
+    final storageKey = _storageKey(wId, AppDateUtils.dayKey(date));
+    _entries.remove(storageKey);
+    await LocalStore.removeAttendance(storageKey);
+    notifyListeners();
+  }
+
+  // Contractor Worker Management
+  Future<WorkerProfile> addWorker({
+    required String name,
+    String role = '',
+    String phone = '',
+    WageType wageType = WageType.daily,
+    double baseRate = 600,
+    double otRatePerHour = 100,
+    MonthlyBasis monthlyBasis = MonthlyBasis.fixed26,
+    OtRateMode otRateMode = OtRateMode.fixedHourly,
+    double shiftHours = 8.0,
+  }) async {
+    final worker = WorkerProfile(
+      workerId: 'w_${_uuid.v4().substring(0, 8)}',
+      name: name.trim(),
+      role: role.trim(),
+      phone: phone.trim(),
+      wageType: wageType,
+      baseRate: baseRate < 0 ? 0 : baseRate,
+      otRatePerHour: otRatePerHour < 0 ? 0 : otRatePerHour,
+      monthlyBasis: monthlyBasis,
+      otRateMode: otRateMode,
+      shiftHours: shiftHours > 0 ? shiftHours : 8.0,
+      createdAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    _workers.add(worker);
+    await LocalStore.writeWorker(worker);
+    notifyListeners();
+    return worker;
+  }
+
+  Future<void> updateWorker(WorkerProfile updated) async {
+    final idx = _workers.indexWhere((w) => w.workerId == updated.workerId);
+    if (idx < 0) return;
+    _workers[idx] = updated;
+    await LocalStore.writeWorker(updated);
+    notifyListeners();
+  }
+
+  Future<void> deleteWorker(String workerId) async {
+    _workers.removeWhere((w) => w.workerId == workerId);
+    await LocalStore.removeWorker(workerId);
+
+    for (final key in _entries.keys.toList()) {
+      if (_workerIdFromStorageKey(key) == workerId) {
+        _entries.remove(key);
+        await LocalStore.removeAttendance(key);
+      }
+    }
+    if (_activeWorkerId == workerId) {
+      _activeWorkerId = '';
+      await LocalStore.writeSetting('activeWorkerId', '');
+    }
     notifyListeners();
   }
 }

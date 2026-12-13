@@ -6,6 +6,7 @@ import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/core/widgets/photo_viewer_page.dart';
+import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
@@ -17,8 +18,41 @@ import 'package:lebar_book/features/room_book/widgets/settlement_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-class RoomBookPage extends StatelessWidget {
+class RoomBookPage extends StatefulWidget {
   const RoomBookPage({super.key});
+
+  @override
+  State<RoomBookPage> createState() => _RoomBookPageState();
+}
+
+class _RoomBookPageState extends State<RoomBookPage> {
+  ExpenseCategory? _selectedCategory;
+
+  static IconData _iconFor(ExpenseCategory cat) => switch (cat) {
+    ExpenseCategory.ration => LucideIcons.shoppingBag,
+    ExpenseCategory.vegetables => LucideIcons.carrot,
+    ExpenseCategory.gas => LucideIcons.flame,
+    ExpenseCategory.electricity => LucideIcons.zap,
+    ExpenseCategory.rent => LucideIcons.house,
+    ExpenseCategory.milk => LucideIcons.milk,
+    ExpenseCategory.water => LucideIcons.droplet,
+    ExpenseCategory.other => LucideIcons.receipt,
+  };
+
+  static Color _colorFor(
+    ExpenseCategory cat,
+    ColorScheme scheme,
+    AppTokens tokens,
+  ) => switch (cat) {
+    ExpenseCategory.ration => scheme.primary,
+    ExpenseCategory.vegetables => tokens.present,
+    ExpenseCategory.gas => tokens.halfDay,
+    ExpenseCategory.electricity => tokens.proof,
+    ExpenseCategory.rent => tokens.absent,
+    ExpenseCategory.milk => tokens.holiday,
+    ExpenseCategory.water => const Color(0xFF0EA5E9),
+    ExpenseCategory.other => tokens.muted,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -26,74 +60,94 @@ class RoomBookPage extends StatelessWidget {
     final strings = settings.strings;
     final roomCtrl = context.watch<RoomController>();
     final tokens = context.tokens;
+    final scheme = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final room = roomCtrl.activeRoom;
 
     if (room == null) {
       return SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
                       strings.tabRoomBook,
                       style: const TextStyle(
-                        fontSize: 26,
+                        fontSize: 25,
                         fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ),
-                  if (roomCtrl.archivedRooms.isNotEmpty)
-                    IconButton(
-                      onPressed: () => ArchivedRoomsSheet.show(context),
-                      icon: const Icon(LucideIcons.history),
+                  if (roomCtrl.archivedRooms.isNotEmpty) ...[
+                    ExpressSquish(
+                      haptic: true,
+                      scale: 0.92,
+                      onTap: () => ArchivedRoomsSheet.show(context),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: tokens.cardBorder),
+                        ),
+                        child: Icon(
+                          LucideIcons.history,
+                          size: 18,
+                          color: scheme.onSurface,
+                        ),
+                      ),
                     ),
+                    const SizedBox(width: 8),
+                  ],
+                  const SettingsIconButton(),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               Entrance(
                 index: 0,
                 child: ExpressCard(
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
                       Container(
-                        width: 68,
-                        height: 68,
+                        width: 64,
+                        height: 64,
                         decoration: BoxDecoration(
-                          color: context.colors.primary.withValues(alpha: 0.14),
+                          color: scheme.primary.withValues(alpha: 0.14),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           LucideIcons.house,
-                          size: 32,
-                          color: context.colors.primary,
+                          size: 30,
+                          color: scheme.primary,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       Text(
                         strings.noRoomYetTitle,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 19,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         strings.noRoomYetSubtitle,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13.5, color: tokens.muted),
+                        style: TextStyle(fontSize: 13, color: tokens.muted),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: context.colors.surfaceContainerHigh,
+                          color: scheme.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
@@ -102,7 +156,7 @@ class RoomBookPage extends StatelessWidget {
                             _GuideStep(
                               icon: LucideIcons.users,
                               text: strings.roomGuideStep1,
-                              color: context.colors.primary,
+                              color: scheme.primary,
                             ),
                             const SizedBox(height: 8),
                             _GuideStep(
@@ -119,7 +173,7 @@ class RoomBookPage extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
                       ExpressSquish(
                         haptic: true,
                         onTap: () => CreateRoomSheet.show(context),
@@ -149,6 +203,31 @@ class RoomBookPage extends StatelessWidget {
     final expenses = roomCtrl.expensesForRoom(room.roomId);
     final summary = roomCtrl.summaryForRoom(room.roomId);
 
+    // Category spend aggregation (active expenses only)
+    final catTotals = <ExpenseCategory, double>{};
+    final catCounts = <ExpenseCategory, int>{};
+    for (final e in expenses) {
+      if (e.isSettled || e.amount <= 0) continue;
+      catTotals[e.category] = (catTotals[e.category] ?? 0) + e.amount;
+      catCounts[e.category] = (catCounts[e.category] ?? 0) + 1;
+    }
+    final sortedCategories = catTotals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    final activeFilter =
+        _selectedCategory != null && catTotals.containsKey(_selectedCategory)
+        ? _selectedCategory
+        : null;
+    final filteredExpenses = activeFilter == null
+        ? expenses
+        : expenses.where((e) => e.category == activeFilter).toList();
+
+    final heroSurface = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? 0.15 : 0.08),
+      scheme.surfaceContainer,
+    );
+    final innerSurface = scheme.surface.withValues(alpha: dark ? 0.45 : 0.72);
+
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -171,18 +250,18 @@ class RoomBookPage extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 23,
+                                    fontSize: 22,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: -0.4,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(LucideIcons.chevronDown, size: 18),
+                              const Icon(LucideIcons.chevronDown, size: 17),
                             ],
                           ),
                           Text(
-                            '${members.length} ${strings.membersLabel} • ${strings.inviteCode}: ${room.roomCode}',
+                            '${members.length} ${strings.membersLabel} • ${room.roomCode}',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -193,47 +272,236 @@ class RoomBookPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (roomCtrl.archivedRooms.isNotEmpty)
-                    IconButton(
-                      onPressed: () => ArchivedRoomsSheet.show(context),
-                      icon: const Icon(LucideIcons.history, size: 20),
+                  if (roomCtrl.archivedRooms.isNotEmpty) ...[
+                    ExpressSquish(
+                      haptic: true,
+                      scale: 0.92,
+                      onTap: () => ArchivedRoomsSheet.show(context),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: tokens.cardBorder),
+                        ),
+                        child: Icon(
+                          LucideIcons.history,
+                          size: 18,
+                          color: scheme.onSurface,
+                        ),
+                      ),
                     ),
-                  IconButton.filledTonal(
-                    onPressed: () => ManageRoomSheet.show(context, room),
-                    icon: const Icon(LucideIcons.users, size: 19),
+                    const SizedBox(width: 7),
+                  ],
+                  ExpressSquish(
+                    haptic: true,
+                    scale: 0.92,
+                    onTap: () => ManageRoomSheet.show(context, room),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tokens.cardBorder),
+                      ),
+                      child: Icon(
+                        LucideIcons.users,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                    ),
                   ),
+                  const SizedBox(width: 7),
+                  const SettingsIconButton(),
                 ],
               ),
               const SizedBox(height: 12),
               Entrance(
                 index: 0,
-                child: ExpressCard(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 8,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  decoration: BoxDecoration(
+                    color: heroSurface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: scheme.primary.withValues(
+                        alpha: dark ? 0.34 : 0.25,
+                      ),
+                      width: 1.2,
+                    ),
                   ),
-                  child: MiniStatRow(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MiniStatTile(
-                        icon: LucideIcons.wallet,
-                        value: AppFormatters.formatInr(summary.totalSpend),
-                        label: strings.totalSpend,
-                        tint: context.colors.primary,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  strings.totalSpend,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: tokens.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: AnimatedNumberText(
+                                    value: summary.totalSpend,
+                                    formatter: (v) =>
+                                        AppFormatters.formatInr(v),
+                                    style: TextStyle(
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.6,
+                                      color: scheme.primary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: innerSurface,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: tokens.cardBorder),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      LucideIcons.users,
+                                      size: 13,
+                                      color: tokens.proof,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${AppFormatters.formatInr(summary.perPersonAverage)} / ${strings.hindi ? 'व्यक्ति' : 'ea'}',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${summary.expenseCount} ${strings.expenseCount}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      MiniStatTile(
-                        icon: LucideIcons.users,
-                        value: AppFormatters.formatInr(
-                          summary.perPersonAverage,
+                      if (sortedCategories.isNotEmpty &&
+                          summary.totalSpend > 0) ...[
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: SizedBox(
+                            height: 6,
+                            child: Row(
+                              children: [
+                                for (final item in sortedCategories)
+                                  Expanded(
+                                    flex:
+                                        ((item.value / summary.totalSpend) *
+                                                1000)
+                                            .round()
+                                            .clamp(1, 1000),
+                                    child: Container(
+                                      color: _colorFor(
+                                        item.key,
+                                        scheme,
+                                        tokens,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                        label: strings.perPersonAvg,
-                        tint: tokens.proof,
-                      ),
-                      MiniStatTile(
-                        icon: LucideIcons.receipt,
-                        value: '${summary.expenseCount}',
-                        label: strings.expenseCount,
-                        tint: tokens.halfDay,
-                      ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final item in sortedCategories.take(4))
+                              () {
+                                final tint = _colorFor(
+                                  item.key,
+                                  scheme,
+                                  tokens,
+                                );
+                                final pct =
+                                    ((item.value / summary.totalSpend) * 100)
+                                        .round();
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: innerSurface,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: tint.withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _iconFor(item.key),
+                                        size: 12,
+                                        color: tint,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${strings.categoryLabel(item.key)} ${AppFormatters.formatInr(item.value, decimalIfNeeded: false)} ($pct%)',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }(),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -273,12 +541,18 @@ class RoomBookPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (summary.memberBalances.isNotEmpty) ...[
-                Text(
-                  strings.memberBalances,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Icon(LucideIcons.users, size: 15, color: tokens.muted),
+                    const SizedBox(width: 6),
+                    Text(
+                      strings.memberBalances,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
@@ -299,37 +573,55 @@ class RoomBookPage extends StatelessWidget {
                           : (neg ? strings.toPay : strings.settledZero);
                       return ExpressCard(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
+                          horizontal: 13,
+                          vertical: 9,
                         ),
                         radius: 16,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              mb.member.name,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
+                            CircleAvatar(
+                              radius: 15,
+                              backgroundColor: color.withValues(alpha: 0.16),
+                              child: Text(
+                                mb.member.name.isNotEmpty
+                                    ? mb.member.name[0].toUpperCase()
+                                    : '?',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: color,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${AppFormatters.formatInr(mb.paidAmount)} / ${AppFormatters.formatInr(mb.shareAmount)}',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                color: tokens.muted,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${AppFormatters.formatInr(mb.netBalance, showPlus: true)} • $statusTag',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: color,
-                              ),
+                            const SizedBox(width: 9),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  mb.member.name,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '${AppFormatters.formatInr(mb.paidAmount)} / ${AppFormatters.formatInr(mb.shareAmount)}',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: tokens.muted,
+                                  ),
+                                ),
+                                Text(
+                                  '${AppFormatters.formatInr(mb.netBalance, showPlus: true)} • $statusTag',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: color,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -339,15 +631,52 @@ class RoomBookPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
               ],
-              Text(
-                '${strings.expensesFeedTitle} (${expenses.length})',
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  Icon(LucideIcons.receipt, size: 15, color: tokens.muted),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${strings.expensesFeedTitle} (${expenses.length})',
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              if (expenses.isEmpty)
+              if (sortedCategories.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _CategoryFilterPill(
+                        label: '${strings.filterAll} (${expenses.length})',
+                        selected: activeFilter == null,
+                        tint: scheme.primary,
+                        onTap: () => setState(() => _selectedCategory = null),
+                      ),
+                      for (final item in sortedCategories) ...[
+                        const SizedBox(width: 6),
+                        _CategoryFilterPill(
+                          icon: _iconFor(item.key),
+                          label:
+                              '${strings.categoryLabel(item.key)} (${catCounts[item.key] ?? 0})',
+                          selected: activeFilter == item.key,
+                          tint: _colorFor(item.key, scheme, tokens),
+                          onTap: () => setState(
+                            () => _selectedCategory = activeFilter == item.key
+                                ? null
+                                : item.key,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              if (filteredExpenses.isEmpty)
                 ExpressCard(
                   padding: const EdgeInsets.all(20),
                   child: Text(
@@ -357,32 +686,90 @@ class RoomBookPage extends StatelessWidget {
                   ),
                 )
               else
-                for (var i = 0; i < expenses.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Entrance(
-                      index: i,
-                      child: _ExpenseTile(
-                        expense: expenses[i],
-                        paidByName:
-                            memberById[expenses[i].paidById]?.name ?? '?',
+                ExpressGroup(
+                  children: [
+                    for (final expense in filteredExpenses)
+                      _ExpenseTile(
+                        expense: expense,
+                        icon: _iconFor(expense.category),
+                        tint: _colorFor(expense.category, scheme, tokens),
+                        paidByName: memberById[expense.paidById]?.name ?? '?',
                         totalMembers: members.length,
                         strings: strings,
                         onEdit: () => AddExpenseSheet.show(
                           context,
                           roomId: room.roomId,
                           members: members,
-                          existing: expenses[i],
+                          existing: expense,
                         ),
                         onDelete: () =>
-                            roomCtrl.deleteExpense(expenses[i].expenseId),
+                            roomCtrl.deleteExpense(expense.expenseId),
                       ),
-                    ),
-                  ),
+                  ],
+                ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CategoryFilterPill extends StatelessWidget {
+  const _CategoryFilterPill({
+    this.icon,
+    required this.label,
+    required this.selected,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final IconData? icon;
+  final String label;
+  final bool selected;
+  final Color tint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpressSquish(
+      haptic: true,
+      scale: 0.95,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Express.fast,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? tint.withValues(alpha: 0.16)
+              : context.colors.surfaceContainer,
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: selected ? tint : context.tokens.cardBorder,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 12,
+                color: selected ? tint : context.tokens.muted,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: selected ? tint : context.tokens.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -418,6 +805,8 @@ class _GuideStep extends StatelessWidget {
 class _ExpenseTile extends StatelessWidget {
   const _ExpenseTile({
     required this.expense,
+    required this.icon,
+    required this.tint,
     required this.paidByName,
     required this.totalMembers,
     required this.strings,
@@ -426,22 +815,13 @@ class _ExpenseTile extends StatelessWidget {
   });
 
   final RoomExpense expense;
+  final IconData icon;
+  final Color tint;
   final String paidByName;
   final int totalMembers;
   final AppStrings strings;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
-
-  IconData _iconFor(ExpenseCategory cat) => switch (cat) {
-    ExpenseCategory.ration => LucideIcons.shoppingBag,
-    ExpenseCategory.vegetables => LucideIcons.carrot,
-    ExpenseCategory.gas => LucideIcons.flame,
-    ExpenseCategory.electricity => LucideIcons.zap,
-    ExpenseCategory.rent => LucideIcons.house,
-    ExpenseCategory.milk => LucideIcons.milk,
-    ExpenseCategory.water => LucideIcons.droplet,
-    ExpenseCategory.other => LucideIcons.receipt,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -450,7 +830,6 @@ class _ExpenseTile extends StatelessWidget {
 
     return ExpressCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      radius: 18,
       haptic: true,
       onTap: onEdit,
       child: Row(
@@ -459,14 +838,10 @@ class _ExpenseTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: context.colors.primary.withValues(alpha: 0.14),
+              color: tint.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              _iconFor(expense.category),
-              size: 19,
-              color: context.colors.primary,
-            ),
+            child: Icon(icon, size: 18, color: tint),
           ),
           const SizedBox(width: 12),
           Expanded(

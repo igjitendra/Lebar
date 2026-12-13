@@ -27,6 +27,7 @@ class MonthlySalarySummary {
     required this.year,
     required this.month,
     required this.presentDays,
+    this.paidHolidays = 0,
     required this.halfDays,
     required this.absentDays,
     required this.totalOtHours,
@@ -43,6 +44,7 @@ class MonthlySalarySummary {
   final int year;
   final int month;
   final int presentDays;
+  final int paidHolidays;
   final int halfDays;
   final int absentDays;
   final double totalOtHours;
@@ -55,9 +57,9 @@ class MonthlySalarySummary {
   final int targetDays;
   final double shiftHours;
 
-  int get markedDaysCount => presentDays + halfDays + absentDays;
+  int get markedDaysCount => presentDays + paidHolidays + halfDays + absentDays;
 
-  double get equivalentDays => presentDays + (halfDays * 0.5);
+  double get equivalentDays => presentDays + paidHolidays + (halfDays * 0.5);
 
   double get grossEarnings => ((basePay + otPay) * 100).round() / 100.0;
 
@@ -71,7 +73,7 @@ class MonthlySalarySummary {
   double get otSharePercent =>
       grossEarnings > 0 ? (otPay / grossEarnings) * 100.0 : 0.0;
 
-  double get totalRegularHours => equivalentDays * shiftHours;
+  double get totalRegularHours => (presentDays + (halfDays * 0.5)) * shiftHours;
 
   double get totalWorkedHours => totalRegularHours + totalOtHours;
 
@@ -273,6 +275,7 @@ class SalaryCalculator {
     );
 
     var presentDays = 0;
+    var paidHolidays = 0;
     var halfDays = 0;
     var absentDays = 0;
     var totalOtHours = 0.0;
@@ -287,6 +290,8 @@ class SalaryCalculator {
       switch (entry.status) {
         case AttendanceStatus.present:
           presentDays++;
+        case AttendanceStatus.paidHoliday:
+          paidHolidays++;
         case AttendanceStatus.halfDay:
           halfDays++;
         case AttendanceStatus.absent:
@@ -315,6 +320,7 @@ class SalaryCalculator {
       year: year,
       month: month,
       presentDays: presentDays,
+      paidHolidays: paidHolidays,
       halfDays: halfDays,
       absentDays: absentDays,
       totalOtHours: (totalOtHours * 100).round() / 100.0,

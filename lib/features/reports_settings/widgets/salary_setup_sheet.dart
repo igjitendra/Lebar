@@ -40,17 +40,22 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
   void initState() {
     super.initState();
     final settings = context.read<SettingsController>();
-    _nameCtrl = TextEditingController(text: settings.userName);
+    final attendance = context.read<AttendanceController>();
+    final worker = attendance.activeWorker;
+
+    _nameCtrl = TextEditingController(text: worker?.name ?? settings.userName);
     _baseRateCtrl = TextEditingController(
-      text: settings.baseRate.toStringAsFixed(0),
+      text: (worker?.baseRate ?? settings.baseRate).toStringAsFixed(0),
     );
     _otRateCtrl = TextEditingController(
-      text: settings.otRatePerHour.toStringAsFixed(0),
+      text: (worker?.otRatePerHour ?? settings.otRatePerHour).toStringAsFixed(
+        0,
+      ),
     );
-    _wageType = settings.wageType;
-    _monthlyBasis = settings.monthlyBasis;
-    _otMode = settings.otRateMode;
-    _shiftHours = settings.shiftHours;
+    _wageType = worker?.wageType ?? settings.wageType;
+    _monthlyBasis = worker?.monthlyBasis ?? settings.monthlyBasis;
+    _otMode = worker?.otRateMode ?? settings.otRateMode;
+    _shiftHours = worker?.shiftHours ?? settings.shiftHours;
   }
 
   @override
@@ -65,20 +70,39 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
     final settings = context.read<SettingsController>();
     final attendance = context.read<AttendanceController>();
     final strings = settings.strings;
+    final worker = attendance.activeWorker;
 
-    final base =
-        double.tryParse(_baseRateCtrl.text.trim()) ?? settings.baseRate;
-    final ot =
-        double.tryParse(_otRateCtrl.text.trim()) ?? settings.otRatePerHour;
-    await settings.updateSalaryProfile(
-      userName: _nameCtrl.text,
-      wageType: _wageType,
-      baseRate: base < 0 ? 0 : base,
-      otRatePerHour: ot < 0 ? 0 : ot,
-      monthlyBasis: _monthlyBasis,
-      otRateMode: _otMode,
-      shiftHours: _shiftHours,
-    );
+    final fallbackBase = worker?.baseRate ?? settings.baseRate;
+    final fallbackOt = worker?.otRatePerHour ?? settings.otRatePerHour;
+    final base = double.tryParse(_baseRateCtrl.text.trim()) ?? fallbackBase;
+    final ot = double.tryParse(_otRateCtrl.text.trim()) ?? fallbackOt;
+    final cleanBase = base < 0 ? 0.0 : base;
+    final cleanOt = ot < 0 ? 0.0 : ot;
+
+    if (worker != null) {
+      final cleanName = _nameCtrl.text.trim();
+      await attendance.updateWorker(
+        worker.copyWith(
+          name: cleanName.isNotEmpty ? cleanName : worker.name,
+          wageType: _wageType,
+          baseRate: cleanBase,
+          otRatePerHour: cleanOt,
+          monthlyBasis: _monthlyBasis,
+          otRateMode: _otMode,
+          shiftHours: _shiftHours,
+        ),
+      );
+    } else {
+      await settings.updateSalaryProfile(
+        userName: _nameCtrl.text,
+        wageType: _wageType,
+        baseRate: cleanBase,
+        otRatePerHour: cleanOt,
+        monthlyBasis: _monthlyBasis,
+        otRateMode: _otMode,
+        shiftHours: _shiftHours,
+      );
+    }
 
     final selMonth = attendance.selectedMonth;
     var updated = 0;

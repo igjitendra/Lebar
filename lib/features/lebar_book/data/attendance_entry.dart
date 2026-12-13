@@ -1,7 +1,8 @@
 enum AttendanceStatus {
   present('P'),
   halfDay('HD'),
-  absent('A');
+  absent('A'),
+  paidHoliday('PH');
 
   const AttendanceStatus(this.shortCode);
 
@@ -9,6 +10,7 @@ enum AttendanceStatus {
 
   double get dayWeight => switch (this) {
     AttendanceStatus.present => 1.0,
+    AttendanceStatus.paidHoliday => 1.0,
     AttendanceStatus.halfDay => 0.5,
     AttendanceStatus.absent => 0.0,
   };
@@ -17,6 +19,7 @@ enum AttendanceStatus {
     'present' || 'P' => AttendanceStatus.present,
     'halfDay' || 'HD' => AttendanceStatus.halfDay,
     'absent' || 'A' => AttendanceStatus.absent,
+    'paidHoliday' || 'PH' => AttendanceStatus.paidHoliday,
     _ => AttendanceStatus.present,
   };
 }

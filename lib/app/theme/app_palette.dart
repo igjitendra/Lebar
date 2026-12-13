@@ -22,6 +22,7 @@ class AppPalette {
   static const halfDayAmber = Color(0xFFF59E0B);
   static const absentRed = Color(0xFFEF4444);
   static const proofBlue = Color(0xFF3B82F6);
+  static const holidayCyan = Color(0xFF06B6D4);
 
   // Dark / Light surface palette inspired by Streak
   static const darkBackground = Color(0xFF0D0D0D);

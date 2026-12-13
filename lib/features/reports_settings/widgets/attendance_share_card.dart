@@ -150,8 +150,9 @@ class _AttendanceShareCardDialogState extends State<AttendanceShareCardDialog> {
                         children: [
                           _LineRow(
                             label: s.daysWorked,
-                            value:
-                                '${sum.equivalentDays.toStringAsFixed(1)} (${sum.presentDays}P / ${sum.halfDays}HD / ${sum.absentDays}A)',
+                            value: sum.paidHolidays > 0
+                                ? '${sum.equivalentDays.toStringAsFixed(1)} (${sum.presentDays}P / ${sum.paidHolidays}PH / ${sum.halfDays}HD / ${sum.absentDays}A)'
+                                : '${sum.equivalentDays.toStringAsFixed(1)} (${sum.presentDays}P / ${sum.halfDays}HD / ${sum.absentDays}A)',
                           ),
                           const SizedBox(height: 6),
                           _LineRow(
