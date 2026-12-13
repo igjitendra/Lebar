@@ -11,6 +11,7 @@ import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -115,7 +116,7 @@ void main() {
       await tester.tap(find.text('एक साथ'));
       await tester.pumpAndSettle();
       expect(find.text('1 से आज तक'), findsOneWidget);
-      await tester.tapAt(const Offset(20, 40));
+      await tester.tap(find.byIcon(LucideIcons.x));
       await tester.pumpAndSettle();
 
       // Quick-mark today Present + +2h OT on Home Page -> ₹600 + ₹200 = ₹800.

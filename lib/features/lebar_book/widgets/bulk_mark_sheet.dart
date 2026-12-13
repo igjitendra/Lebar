@@ -139,10 +139,15 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                     child: Text(
                       '${strings.bulkMarkTitle} • ${AppDateUtils.formatMonthYear(widget.month.year, widget.month.month, hindi: strings.hindi)}',
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 17.5,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(LucideIcons.x, size: 19),
+                    visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
@@ -174,7 +179,7 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                   crossAxisCount: 7,
                   mainAxisSpacing: 5,
                   crossAxisSpacing: 5,
-                  childAspectRatio: 1.05,
+                  childAspectRatio: 1.25,
                 ),
                 itemBuilder: (context, idx) {
                   final day = idx + 1;

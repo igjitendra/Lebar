@@ -7,7 +7,7 @@ import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:uuid/uuid.dart';
 
-typedef _ResolvedRates = ({
+typedef ResolvedRates = ({
   WageType wageType,
   double baseRate,
   double otRatePerHour,
@@ -75,7 +75,7 @@ class AttendanceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  _ResolvedRates _ratesFor(String workerId, SettingsController settings) {
+  ResolvedRates _ratesFor(String workerId, SettingsController settings) {
     if (workerId.isNotEmpty) {
       for (final w in _workers) {
         if (w.workerId == workerId) {
@@ -133,7 +133,7 @@ class AttendanceController extends ChangeNotifier {
     );
   }
 
-  _ResolvedRates activeRates(SettingsController settings) =>
+  ResolvedRates activeRates(SettingsController settings) =>
       _ratesFor(_activeWorkerId, settings);
 
   void shiftMonth(int delta) {
