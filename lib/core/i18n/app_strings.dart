@@ -324,9 +324,20 @@ class AppStrings {
   String get reportsTitle =>
       hindi ? 'रिपोर्ट और सेटिंग्स' : 'Reports & Settings';
   String get reportsPageTitle => hindi ? 'रिपोर्ट' : 'Reports';
-  String get chartTitle => hindi
-      ? 'पिछले 6 महीनों की कमाई बनाम खर्च'
-      : '6-Month Earnings vs Room Expense';
+  String get consistencyLabel => hindi ? 'हाजिरी दर' : 'Attendance';
+  String get currentStreakLabel => hindi ? 'लगातार काम' : 'Streak';
+  String get bestStreakLabel => hindi ? 'सर्वश्रेष्ठ' : 'Best';
+  String get heatmapTitle => hindi ? 'हाजिरी हीटमैप' : 'Activity Heatmap';
+  String get netSavingsLabel => hindi ? 'बचत (नेट)' : 'Net Saved';
+  String get avgPerDayLabel => hindi ? 'औसत / दिन' : 'Avg / Day';
+  String get regularHoursLabel => hindi ? 'नियमित घं' : 'Shift Hrs';
+  String get monthBreakdownTitle =>
+      hindi ? 'महीने का पूरा लेखा' : 'Month Breakdown';
+  String get period1M => hindi ? '1 माह' : '1M';
+  String get period3M => hindi ? '3 माह' : '3M';
+  String get period6M => hindi ? '6 माह' : '6M';
+  String get period1Y => hindi ? '1 साल' : '1Y';
+  String get chartTitle => hindi ? 'कमाई बनाम खर्च' : 'Cashflow Trend';
   String get chartLegendEarnings => hindi ? 'कमाई' : 'Earnings';
   String get chartLegendExpense => hindi ? 'रूम खर्च' : 'Room Spend';
   String get chartLegendAdvance => hindi ? 'एडवांस' : 'Advance';

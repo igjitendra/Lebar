@@ -154,11 +154,17 @@ void main() {
       expect(find.text('Atta Dal'), findsOneWidget);
       expect(find.text('राशन (1)'), findsOneWidget);
 
-      // Switch to Reports tab & open Top Settings Page.
+      // Switch to Reports tab (Streak Analytics) & switch period to 1Y.
       await tester.tap(find.text('रिपोर्ट'));
       await tester.pumpAndSettle();
-      expect(find.text('पिछले 6 महीनों की कमाई बनाम खर्च'), findsOneWidget);
+      expect(find.text('हाजिरी दर'), findsOneWidget);
+      expect(find.text('हाजिरी हीटमैप'), findsOneWidget);
 
+      await tester.tap(find.text('1 साल'));
+      await tester.pumpAndSettle();
+      expect(find.text('कमाई बनाम खर्च'), findsOneWidget);
+
+      // Open Settings via top SettingsIconButton and verify footer & no overflow.
       await tester.tap(
         find.descendant(
           of: find.byType(ReportsSettingsPage),
@@ -180,6 +186,21 @@ void main() {
         ),
       );
       expect(footerFinder, findsOneWidget);
+
+      // Return to Reports & scroll to Month Breakdown section.
+      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('महीने का पूरा लेखा'),
+        220,
+        scrollable: find.descendant(
+          of: find.byType(ReportsSettingsPage),
+          matching: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          ),
+        ),
+      );
+      expect(find.text('महीने का पूरा लेखा'), findsOneWidget);
     },
   );
 }

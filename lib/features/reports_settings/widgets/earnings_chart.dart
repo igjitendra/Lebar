@@ -9,8 +9,9 @@ import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class EarningsChartCard extends StatelessWidget {
+class EarningsChartCard extends StatefulWidget {
   const EarningsChartCard({
     super.key,
     required this.points,
@@ -21,29 +22,82 @@ class EarningsChartCard extends StatelessWidget {
   final AppStrings strings;
 
   @override
+  State<EarningsChartCard> createState() => _EarningsChartCardState();
+}
+
+class _EarningsChartCardState extends State<EarningsChartCard> {
+  bool _showAdvance = false;
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final scheme = context.colors;
+    final strings = widget.strings;
+    final points = widget.points;
     final earningsColor = tokens.present;
-    final expenseColor = tokens.proof;
+    final expenseColor = _showAdvance ? tokens.halfDay : tokens.proof;
 
     var maxVal = 1000.0;
-    var sixMonthEarn = 0.0;
-    var sixMonthSpend = 0.0;
+    var periodEarn = 0.0;
+    var periodSecond = 0.0;
     for (final p in points) {
-      sixMonthEarn += p.grossEarnings;
-      sixMonthSpend += p.roomExpense;
-      maxVal = math.max(maxVal, math.max(p.grossEarnings, p.roomExpense));
+      final second = _showAdvance ? p.advanceAmount : p.roomExpense;
+      periodEarn += p.grossEarnings;
+      periodSecond += second;
+      maxVal = math.max(maxVal, math.max(p.grossEarnings, second));
     }
     final topY = (maxVal * 1.2).ceilToDouble();
+    final barW = points.length > 8 ? 5.5 : 10.0;
 
     return ExpressCard(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            strings.chartTitle,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          Row(
+            children: [
+              Icon(LucideIcons.chartColumn, size: 16, color: scheme.primary),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  strings.chartTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              ExpressSquish(
+                haptic: true,
+                scale: 0.94,
+                onTap: () => setState(() => _showAdvance = !_showAdvance),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: expenseColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(
+                      color: expenseColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    _showAdvance
+                        ? strings.chartLegendAdvance
+                        : strings.chartLegendExpense,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: expenseColor,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -53,18 +107,18 @@ class EarningsChartCard extends StatelessWidget {
               _LegendItem(
                 color: earningsColor,
                 label:
-                    '${strings.chartLegendEarnings}: ${AppFormatters.formatInr(sixMonthEarn, decimalIfNeeded: false)}',
+                    '${strings.chartLegendEarnings}: ${AppFormatters.formatInr(periodEarn, decimalIfNeeded: false)}',
               ),
               _LegendItem(
                 color: expenseColor,
                 label:
-                    '${strings.chartLegendExpense}: ${AppFormatters.formatInr(sixMonthSpend, decimalIfNeeded: false)}',
+                    '${_showAdvance ? strings.chartLegendAdvance : strings.chartLegendExpense}: ${AppFormatters.formatInr(periodSecond, decimalIfNeeded: false)}',
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           SizedBox(
-            height: 185,
+            height: 180,
             child: BarChart(
               duration: Express.normal,
               curve: Express.settle,
@@ -85,7 +139,9 @@ class EarningsChartCard extends StatelessWidget {
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final label = rodIndex == 0
                           ? strings.chartLegendEarnings
-                          : strings.chartLegendExpense;
+                          : (_showAdvance
+                                ? strings.chartLegendAdvance
+                                : strings.chartLegendExpense);
                       return BarTooltipItem(
                         '$label\n${AppFormatters.formatInr(rod.toY, decimalIfNeeded: false)}',
                         const TextStyle(
@@ -107,7 +163,7 @@ class EarningsChartCard extends StatelessWidget {
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 44,
+                      reservedSize: 40,
                       interval: topY / 3,
                       getTitlesWidget: (value, _) {
                         final text = value >= 1000
@@ -116,7 +172,7 @@ class EarningsChartCard extends StatelessWidget {
                         return Text(
                           text,
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: tokens.muted,
                           ),
@@ -132,6 +188,9 @@ class EarningsChartCard extends StatelessWidget {
                         if (idx < 0 || idx >= points.length) {
                           return const SizedBox.shrink();
                         }
+                        if (points.length > 8 && idx.isOdd) {
+                          return const SizedBox.shrink();
+                        }
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
@@ -140,7 +199,7 @@ class EarningsChartCard extends StatelessWidget {
                               hindi: strings.hindi,
                             ),
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: tokens.muted,
                             ),
@@ -154,22 +213,24 @@ class EarningsChartCard extends StatelessWidget {
                   for (var i = 0; i < points.length; i++)
                     BarChartGroupData(
                       x: i,
-                      barsSpace: 4,
+                      barsSpace: points.length > 8 ? 2 : 4,
                       barRods: [
                         BarChartRodData(
                           toY: points[i].grossEarnings,
                           color: earningsColor,
-                          width: 10,
+                          width: barW,
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(5),
+                            top: Radius.circular(4),
                           ),
                         ),
                         BarChartRodData(
-                          toY: points[i].roomExpense,
+                          toY: _showAdvance
+                              ? points[i].advanceAmount
+                              : points[i].roomExpense,
                           color: expenseColor,
-                          width: 10,
+                          width: barW,
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(5),
+                            top: Radius.circular(4),
                           ),
                         ),
                       ],

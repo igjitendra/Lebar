@@ -11,9 +11,12 @@ import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart'
 import 'package:lebar_book/features/lebar_book/widgets/contractor_team_sheet.dart';
 import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/features/reports_settings/widgets/attendance_heatmap_card.dart';
 import 'package:lebar_book/features/reports_settings/widgets/attendance_share_card.dart';
 import 'package:lebar_book/features/reports_settings/widgets/earnings_chart.dart';
+import 'package:lebar_book/features/reports_settings/widgets/month_breakdown_card.dart';
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
+import 'package:lebar_book/features/reports_settings/widgets/streak_overview_card.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/services/pdf_report_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -28,6 +31,7 @@ class ReportsSettingsPage extends StatefulWidget {
 
 class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
   bool _busyPdf = false;
+  int _periodMonths = 6; // 1, 3, 6, 12
 
   Future<void> _exportContractorPdf() async {
     final settings = context.read<SettingsController>();
@@ -104,20 +108,47 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
       selectedMonth.month,
       settings,
     );
-    final trendPoints = SalaryCalculator.sixMonthTrend(
-      anchorMonth: DateTime.now(),
-      entries: attendance.allEntries,
-      expenses: roomCtrl.allExpenses,
-      fallbackWageType: settings.wageType,
-      fallbackBaseRate: settings.baseRate,
-      fallbackOtRate: settings.otRatePerHour,
-      monthlyBasis: settings.monthlyBasis,
-      otRateMode: settings.otRateMode,
-      shiftHours: settings.shiftHours,
-    );
-
+    final activeEntries = attendance.allEntries;
     final activeWorker = attendance.activeWorker;
     final rates = attendance.activeRates(settings);
+
+    final insights = SalaryCalculator.computeInsights(entries: activeEntries);
+    final periodPoints = SalaryCalculator.trendForMonths(
+      monthCount: _periodMonths,
+      anchorMonth: _periodMonths == 1 ? selectedMonth : DateTime.now(),
+      entries: activeEntries,
+      expenses: roomCtrl.allExpenses,
+      fallbackWageType: rates.wageType,
+      fallbackBaseRate: rates.baseRate,
+      fallbackOtRate: rates.otRatePerHour,
+      monthlyBasis: rates.monthlyBasis,
+      otRateMode: rates.otRateMode,
+      shiftHours: rates.shiftHours,
+    );
+
+    final chartMonths = _periodMonths == 1 ? 6 : _periodMonths;
+    final chartPoints = _periodMonths == 1
+        ? SalaryCalculator.trendForMonths(
+            monthCount: chartMonths,
+            anchorMonth: DateTime.now(),
+            entries: activeEntries,
+            expenses: roomCtrl.allExpenses,
+            fallbackWageType: rates.wageType,
+            fallbackBaseRate: rates.baseRate,
+            fallbackOtRate: rates.otRatePerHour,
+            monthlyBasis: rates.monthlyBasis,
+            otRateMode: rates.otRateMode,
+            shiftHours: rates.shiftHours,
+          )
+        : periodPoints;
+
+    final periodLabel = switch (_periodMonths) {
+      1 => selectedMonthLabel,
+      3 => strings.period3M,
+      12 => strings.period1Y,
+      _ => strings.period6M,
+    };
+
     final effOt = attendance.effectiveOtRateForActive(
       selectedMonth.year,
       selectedMonth.month,
@@ -143,13 +174,30 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      strings.reportsPageTitle,
-                      style: const TextStyle(
-                        fontSize: 25,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.reportsPageTitle,
+                          style: const TextStyle(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        if (activeWorker != null ||
+                            settings.userName.isNotEmpty)
+                          Text(
+                            '$ownerLabel • ${insights.totalMarkedDays}d',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.muted,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (attendance.workers.isNotEmpty) ...[
@@ -202,12 +250,59 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                   const SettingsIconButton(),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+              _PeriodBar(
+                selectedMonths: _periodMonths,
+                labels: [
+                  (1, strings.period1M),
+                  (3, strings.period3M),
+                  (6, strings.period6M),
+                  (12, strings.period1Y),
+                ],
+                onSelect: (m) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _periodMonths = m);
+                },
+              ),
+              const SizedBox(height: 12),
               Entrance(
                 index: 0,
-                child: EarningsChartCard(points: trendPoints, strings: strings),
+                child: StreakOverviewCard(
+                  insights: insights,
+                  periodPoints: periodPoints,
+                  strings: strings,
+                  periodLabel: periodLabel,
+                ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
+              Entrance(
+                index: 1,
+                child: AttendanceHeatmapCard(
+                  entries: activeEntries,
+                  strings: strings,
+                  currentStreak: insights.currentStreak,
+                  weekStart: settings.weekStart,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Entrance(
+                index: 2,
+                child: EarningsChartCard(points: chartPoints, strings: strings),
+              ),
+              const SizedBox(height: 16),
+              Entrance(
+                index: 3,
+                child: MonthBreakdownCard(
+                  monthLabel: selectedMonthLabel,
+                  summary: currentSummary,
+                  strings: strings,
+                  onShiftMonth: attendance.shiftMonth,
+                  workers: attendance.workers,
+                  attendance: attendance,
+                  settings: settings,
+                ),
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Icon(LucideIcons.share2, size: 14, color: tokens.muted),
@@ -224,58 +319,11 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: tokens.cardBorder),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            attendance.shiftMonth(-1);
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(LucideIcons.chevronLeft, size: 15),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            selectedMonthLabel,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            attendance.shiftMonth(1);
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(LucideIcons.chevronRight, size: 15),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Entrance(
-                index: 1,
+                index: 4,
                 child: ExpressGroup(
                   children: [
                     ExpressGroupTile(
@@ -302,29 +350,6 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                         strings: strings,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Icon(LucideIcons.wallet, size: 14, color: tokens.muted),
-                  const SizedBox(width: 6),
-                  Text(
-                    strings.salarySettingsTitle,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: tokens.muted,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Entrance(
-                index: 2,
-                child: ExpressGroup(
-                  children: [
                     ExpressGroupTile(
                       icon: LucideIcons.wallet,
                       tint: scheme.primary,
@@ -349,6 +374,66 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PeriodBar extends StatelessWidget {
+  const _PeriodBar({
+    required this.selectedMonths,
+    required this.labels,
+    required this.onSelect,
+  });
+
+  final int selectedMonths;
+  final List<(int, String)> labels;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colors;
+    final tokens = context.tokens;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tokens.cardBorder),
+      ),
+      child: Row(
+        children: [
+          for (final item in labels)
+            Expanded(
+              child: ExpressSquish(
+                scale: 0.96,
+                onTap: () => onSelect(item.$1),
+                child: AnimatedContainer(
+                  duration: Express.fast,
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selectedMonths == item.$1
+                        ? scheme.primary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    item.$2,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: selectedMonths == item.$1
+                          ? scheme.onPrimary
+                          : tokens.muted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

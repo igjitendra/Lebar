@@ -84,6 +84,24 @@ class MonthlySalarySummary {
       targetDays > 0 ? (equivalentDays / targetDays).clamp(0.0, 1.0) : 0.0;
 }
 
+class AttendanceInsights {
+  const AttendanceInsights({
+    required this.currentStreak,
+    required this.bestStreak,
+    required this.totalMarkedDays,
+    required this.workedEquivalentDays,
+    required this.consistencyPercent,
+    required this.totalOtHoursAllTime,
+  });
+
+  final int currentStreak;
+  final int bestStreak;
+  final int totalMarkedDays;
+  final double workedEquivalentDays;
+  final double consistencyPercent;
+  final double totalOtHoursAllTime;
+}
+
 class MonthlyChartPoint {
   const MonthlyChartPoint({
     required this.year,
@@ -91,6 +109,10 @@ class MonthlyChartPoint {
     required this.grossEarnings,
     required this.advanceAmount,
     required this.roomExpense,
+    this.basePay = 0,
+    this.otPay = 0,
+    this.otHours = 0,
+    this.equivalentDays = 0,
   });
 
   final int year;
@@ -98,6 +120,12 @@ class MonthlyChartPoint {
   final double grossEarnings;
   final double advanceAmount;
   final double roomExpense;
+  final double basePay;
+  final double otPay;
+  final double otHours;
+  final double equivalentDays;
+
+  double get netSaved => ((grossEarnings - roomExpense) * 100).round() / 100.0;
 }
 
 class SalaryCalculator {
@@ -350,12 +378,37 @@ class SalaryCalculator {
     required MonthlyBasis monthlyBasis,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+  }) => trendForMonths(
+    monthCount: 6,
+    anchorMonth: anchorMonth,
+    entries: entries,
+    expenses: expenses,
+    fallbackWageType: fallbackWageType,
+    fallbackBaseRate: fallbackBaseRate,
+    fallbackOtRate: fallbackOtRate,
+    monthlyBasis: monthlyBasis,
+    otRateMode: otRateMode,
+    shiftHours: shiftHours,
+  );
+
+  static List<MonthlyChartPoint> trendForMonths({
+    required int monthCount,
+    required DateTime anchorMonth,
+    required Iterable<AttendanceEntry> entries,
+    required Iterable<RoomExpense> expenses,
+    required WageType fallbackWageType,
+    required double fallbackBaseRate,
+    required double fallbackOtRate,
+    required MonthlyBasis monthlyBasis,
+    OtRateMode otRateMode = OtRateMode.fixedHourly,
+    double shiftHours = 8.0,
   }) {
+    final safeCount = monthCount.clamp(1, 24);
     final allEntries = entries.toList();
     final allExpenses = expenses.toList();
     final points = <MonthlyChartPoint>[];
 
-    for (var offset = 5; offset >= 0; offset--) {
+    for (var offset = safeCount - 1; offset >= 0; offset--) {
       final target = DateTime(anchorMonth.year, anchorMonth.month - offset, 1);
       final salary = summarizeMonth(
         year: target.year,
@@ -382,11 +435,83 @@ class SalaryCalculator {
           month: target.month,
           grossEarnings: salary.grossEarnings,
           advanceAmount: salary.totalAdvance,
-          roomExpense: roomTotal,
+          roomExpense: (roomTotal * 100).round() / 100.0,
+          basePay: salary.basePay,
+          otPay: salary.otPay,
+          otHours: salary.totalOtHours,
+          equivalentDays: salary.equivalentDays,
         ),
       );
     }
 
     return points;
+  }
+
+  static AttendanceInsights computeInsights({
+    required Iterable<AttendanceEntry> entries,
+    DateTime? asOfDate,
+  }) {
+    final today = AppDateUtils.dateOnly(asOfDate ?? DateTime.now());
+    final byKey = <String, AttendanceEntry>{};
+    var workedEq = 0.0;
+    var otHours = 0.0;
+
+    for (final e in entries) {
+      if (e.dateKey.isEmpty) continue;
+      byKey[e.dateKey] = e;
+      workedEq += e.status.dayWeight;
+      otHours += e.otHours;
+    }
+
+    final totalMarked = byKey.length;
+    final consistency = totalMarked > 0
+        ? ((workedEq / totalMarked) * 100.0).clamp(0.0, 100.0)
+        : 0.0;
+
+    // Best streak across sorted entries (contiguous calendar days with weight > 0).
+    var bestStreak = 0;
+    var run = 0;
+    DateTime? prevDate;
+    final sortedKeys = byKey.keys.toList()..sort();
+
+    for (final key in sortedKeys) {
+      final entry = byKey[key]!;
+      final dt = AppDateUtils.tryParseDayKey(key);
+      if (dt == null) continue;
+      final isWorkDay = entry.status != AttendanceStatus.absent;
+      if (!isWorkDay) {
+        run = 0;
+        prevDate = dt;
+        continue;
+      }
+      if (prevDate != null && dt.difference(prevDate).inDays == 1) {
+        run++;
+      } else {
+        run = 1;
+      }
+      if (run > bestStreak) bestStreak = run;
+      prevDate = dt;
+    }
+
+    // Current streak: start from today if marked, else yesterday if today isn't marked yet.
+    var cursor = byKey.containsKey(AppDateUtils.dayKey(today))
+        ? today
+        : today.subtract(const Duration(days: 1));
+    var currentStreak = 0;
+    while (true) {
+      final entry = byKey[AppDateUtils.dayKey(cursor)];
+      if (entry == null || entry.status == AttendanceStatus.absent) break;
+      currentStreak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+
+    return AttendanceInsights(
+      currentStreak: currentStreak,
+      bestStreak: bestStreak,
+      totalMarkedDays: totalMarked,
+      workedEquivalentDays: (workedEq * 10).round() / 10.0,
+      consistencyPercent: consistency,
+      totalOtHoursAllTime: (otHours * 100).round() / 100.0,
+    );
   }
 }

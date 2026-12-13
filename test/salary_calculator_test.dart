@@ -244,5 +244,49 @@ void main() {
         expect(summary.totalRegularHours, 8.0);
       },
     );
+
+    test(
+      'computeInsights calculates currentStreak, bestStreak and consistency',
+      () {
+        final insights = SalaryCalculator.computeInsights(
+          asOfDate: DateTime(2026, 12, 13),
+          entries: const [
+            AttendanceEntry(
+              dateKey: '2026-12-08',
+              status: AttendanceStatus.present,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-09',
+              status: AttendanceStatus.present,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-10',
+              status: AttendanceStatus.absent,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-11',
+              status: AttendanceStatus.present,
+              otHours: 2,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-12',
+              status: AttendanceStatus.paidHoliday,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-13',
+              status: AttendanceStatus.present,
+              otHours: 1.5,
+            ),
+          ],
+        );
+
+        expect(insights.currentStreak, 3);
+        expect(insights.bestStreak, 3);
+        expect(insights.totalMarkedDays, 6);
+        expect(insights.workedEquivalentDays, 5.0);
+        expect(insights.consistencyPercent, closeTo(83.33, 0.05));
+        expect(insights.totalOtHoursAllTime, 3.5);
+      },
+    );
   });
 }
