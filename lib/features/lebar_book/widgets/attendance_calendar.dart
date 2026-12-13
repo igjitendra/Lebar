@@ -1,0 +1,290 @@
+import 'package:flutter/material.dart';
+import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/utils/date_utils.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class AttendanceCalendar extends StatelessWidget {
+  const AttendanceCalendar({
+    super.key,
+    required this.month,
+    required this.entriesByKey,
+    required this.strings,
+    required this.weekStart,
+    required this.onShiftMonth,
+    required this.onJumpToday,
+    required this.onTapDay,
+  });
+
+  final DateTime month;
+  final Map<String, AttendanceEntry> entriesByKey;
+  final AppStrings strings;
+  final int weekStart;
+  final ValueChanged<int> onShiftMonth;
+  final VoidCallback onJumpToday;
+  final ValueChanged<DateTime> onTapDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = AppDateUtils.dateOnly(DateTime.now());
+    final isCurrentMonth = month.year == now.year && month.month == now.month;
+    final firstOfMonth = DateTime(month.year, month.month, 1);
+    final leading = (firstOfMonth.weekday - weekStart + 7) % 7;
+    final totalDays = AppDateUtils.daysInMonth(month.year, month.month);
+    final weeks = ((leading + totalDays) / 7).ceil();
+    final startGrid = firstOfMonth.subtract(Duration(days: leading));
+    final weekdays = AppDateUtils.weekdayLabels(
+      hindi: strings.hindi,
+      weekStart: weekStart,
+    );
+    final tokens = context.tokens;
+
+    return ExpressCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppDateUtils.formatMonthYear(
+                    month.year,
+                    month.month,
+                    hindi: strings.hindi,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (!isCurrentMonth)
+                TextButton(
+                  onPressed: onJumpToday,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(strings.today),
+                ),
+              IconButton(
+                onPressed: () => onShiftMonth(-1),
+                icon: const Icon(LucideIcons.chevronLeft, size: 20),
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                onPressed: () => onShiftMonth(1),
+                icon: const Icon(LucideIcons.chevronRight, size: 20),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final w in weekdays)
+                Expanded(
+                  child: Text(
+                    w,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.muted,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var row = 0; row < weeks; row++)
+            Padding(
+              padding: EdgeInsets.only(bottom: row == weeks - 1 ? 0 : 6),
+              child: Row(
+                children: [
+                  for (var col = 0; col < 7; col++)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                        child: _DayCell(
+                          date: startGrid.add(Duration(days: row * 7 + col)),
+                          inMonth:
+                              startGrid
+                                  .add(Duration(days: row * 7 + col))
+                                  .month ==
+                              month.month,
+                          isToday: AppDateUtils.isSameDay(
+                            startGrid.add(Duration(days: row * 7 + col)),
+                            now,
+                          ),
+                          entry:
+                              entriesByKey[AppDateUtils.dayKey(
+                                startGrid.add(Duration(days: row * 7 + col)),
+                              )],
+                          onTap: onTapDay,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              _LegendDot(color: tokens.present, label: 'P'),
+              _LegendDot(color: tokens.halfDay, label: 'HD'),
+              _LegendDot(color: tokens.absent, label: 'A'),
+              _LegendDot(
+                color: tokens.proof,
+                label: strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.date,
+    required this.inMonth,
+    required this.isToday,
+    required this.entry,
+    required this.onTap,
+  });
+
+  final DateTime date;
+  final bool inMonth;
+  final bool isToday;
+  final AttendanceEntry? entry;
+  final ValueChanged<DateTime> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!inMonth) {
+      return const SizedBox(height: 48);
+    }
+
+    final scheme = context.colors;
+    final tokens = context.tokens;
+
+    Color? statusColor;
+    if (entry != null) {
+      statusColor = switch (entry!.status) {
+        AttendanceStatus.present => tokens.present,
+        AttendanceStatus.halfDay => tokens.halfDay,
+        AttendanceStatus.absent => tokens.absent,
+      };
+    }
+
+    final hasBlueDot = entry != null && entry!.hasProofOrExtra;
+    final bgColor = statusColor != null
+        ? statusColor.withValues(alpha: 0.18)
+        : scheme.surfaceContainerHigh.withValues(alpha: 0.45);
+    final borderColor = isToday
+        ? scheme.primary
+        : (statusColor != null
+              ? statusColor.withValues(alpha: 0.55)
+              : Colors.transparent);
+
+    return GestureDetector(
+      onTap: () => onTap(date),
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: borderColor, width: isToday ? 1.8 : 1),
+        ),
+        child: Stack(
+          children: [
+            if (hasBlueDot)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Container(
+                  width: 6.5,
+                  height: 6.5,
+                  decoration: BoxDecoration(
+                    color: tokens.proof,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${date.day}',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
+                      color: statusColor ?? scheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  if (entry != null)
+                    Text(
+                      entry!.otHours > 0
+                          ? '${entry!.status.shortCode} +${AppFormatters.formatHours(entry!.otHours)}'
+                          : entry!.status.shortCode,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: statusColor,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: context.tokens.muted,
+          ),
+        ),
+      ],
+    );
+  }
+}

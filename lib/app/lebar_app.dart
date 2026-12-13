@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:lebar_book/app/app_lock_gate.dart';
+import 'package:lebar_book/app/home_shell.dart';
+import 'package:lebar_book/app/theme/app_theme.dart';
+import 'package:lebar_book/features/onboarding/pages/onboarding_page.dart';
+import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:provider/provider.dart';
+
+class LebarApp extends StatelessWidget {
+  const LebarApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsController>();
+
+    return MaterialApp(
+      title: 'Lebar Book',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(settings.accentColor),
+      darkTheme: AppTheme.dark(settings.accentColor),
+      themeMode: settings.themeMode,
+      locale: Locale(settings.languageCode),
+      supportedLocales: const [Locale('hi'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) =>
+          AppLockGate(child: child ?? const SizedBox.shrink()),
+      home: settings.onboardingDone
+          ? const HomeShell()
+          : const OnboardingPage(),
+    );
+  }
+}

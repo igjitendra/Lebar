@@ -1,0 +1,255 @@
+import 'package:flutter/material.dart';
+import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/calc/room_settlement.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/utils/date_utils.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lebar_book/features/room_book/data/room_group.dart';
+import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/widgets/room_share_card.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+class SettlementCard extends StatelessWidget {
+  const SettlementCard({
+    super.key,
+    required this.room,
+    required this.summary,
+    required this.strings,
+  });
+
+  final RoomGroup room;
+  final RoomSettlementSummary summary;
+  final AppStrings strings;
+
+  void _shareWhatsAppText() {
+    final buf = StringBuffer()
+      ..writeln(
+        '*${room.roomName}* (${AppDateUtils.formatShortDate(DateTime.now(), hindi: strings.hindi)})',
+      )
+      ..writeln(
+        '${strings.totalSpend}: ${AppFormatters.formatInr(summary.totalSpend)}',
+      )
+      ..writeln(
+        '${strings.perPersonAvg}: ${AppFormatters.formatInr(summary.perPersonAverage)}',
+      )
+      ..writeln('');
+
+    if (summary.transfers.isEmpty) {
+      buf.writeln(strings.allSettled);
+    } else {
+      buf.writeln('*${strings.settlementTitle}:*');
+      for (final t in summary.transfers) {
+        buf.writeln(
+          '• ${strings.owesSentence(t.fromMember.name, t.toMember.name, AppFormatters.formatInr(t.amount))}',
+        );
+      }
+    }
+    buf
+      ..writeln('')
+      ..writeln(strings.brandingFooter);
+
+    Share.share(buf.toString().trim());
+  }
+
+  Future<void> _confirmArchive(BuildContext context) async {
+    final roomCtrl = context.read<RoomController>();
+    final now = DateTime.now();
+    final cycleLabel = AppDateUtils.formatMonthYear(
+      now.year,
+      now.month,
+      hindi: strings.hindi,
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(strings.closeAndArchiveMonth),
+        content: Text(strings.closeArchiveConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(strings.confirm),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await roomCtrl.closeAndArchiveRoom(
+        roomId: room.roomId,
+        cycleLabel: cycleLabel,
+        startFreshCycle: true,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final roomCtrl = context.read<RoomController>();
+
+    return ExpressCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                LucideIcons.handshake,
+                size: 19,
+                color: context.colors.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.settlementTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: strings.shareImageCard,
+                onPressed: () => RoomShareCardDialog.show(
+                  context,
+                  room: room,
+                  summary: summary,
+                  strings: strings,
+                ),
+                icon: const Icon(LucideIcons.image, size: 18),
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                tooltip: strings.whatsappShareHisab,
+                onPressed: _shareWhatsAppText,
+                icon: const Icon(LucideIcons.share2, size: 18),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (summary.transfers.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+              decoration: BoxDecoration(
+                color: tokens.present.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    LucideIcons.circleCheckBig,
+                    size: 18,
+                    color: tokens.present,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    strings.allSettled,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: tokens.present,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final transfer in summary.transfers)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.owesSentence(
+                            transfer.fromMember.name,
+                            transfer.toMember.name,
+                            AppFormatters.formatInr(transfer.amount),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonal(
+                        onPressed: () async {
+                          await roomCtrl.recordSettlementPayment(
+                            roomId: room.roomId,
+                            fromMemberId: transfer.fromMember.memberId,
+                            toMemberId: transfer.toMember.memberId,
+                            amount: transfer.amount,
+                          );
+                          if (context.mounted) {
+                            AppToast.show(context, strings.allSettled);
+                          }
+                        },
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          strings.paidButton,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _shareWhatsAppText,
+                  icon: const Icon(LucideIcons.send, size: 15),
+                  label: Text(
+                    strings.whatsappShareHisab,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+              ),
+              if (summary.expenseCount > 0) ...[
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () => _confirmArchive(context),
+                  icon: const Icon(LucideIcons.archive, size: 15),
+                  label: Text(
+                    strings.closeAndArchiveMonth,
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

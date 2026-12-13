@@ -1,0 +1,268 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/room_book/data/room_expense.dart';
+import 'package:lebar_book/features/room_book/data/room_group.dart';
+import 'package:lebar_book/features/room_book/data/room_member.dart';
+import 'package:lebar_book/features/room_book/data/room_settlement_record.dart';
+
+class LocalStore {
+  const LocalStore._();
+
+  static const settingsBoxName = 'settingsBox';
+  static const attendanceBoxName = 'attendanceBox';
+  static const roomGroupsBoxName = 'roomGroupsBox';
+  static const roomMembersBoxName = 'roomMembersBox';
+  static const roomExpensesBoxName = 'roomExpensesBox';
+  static const roomSettlementsBoxName = 'roomSettlementsBox';
+
+  static late Box<dynamic> _settings;
+  static late Box<dynamic> _attendance;
+  static late Box<dynamic> _roomGroups;
+  static late Box<dynamic> _roomMembers;
+  static late Box<dynamic> _roomExpenses;
+  static late Box<dynamic> _roomSettlements;
+
+  static Future<void> init({String? testDir}) async {
+    if (testDir != null) {
+      Hive.init(testDir);
+    } else {
+      await Hive.initFlutter('lebar_book');
+    }
+    _settings = await Hive.openBox<dynamic>(settingsBoxName);
+    _attendance = await Hive.openBox<dynamic>(attendanceBoxName);
+    _roomGroups = await Hive.openBox<dynamic>(roomGroupsBoxName);
+    _roomMembers = await Hive.openBox<dynamic>(roomMembersBoxName);
+    _roomExpenses = await Hive.openBox<dynamic>(roomExpensesBoxName);
+    _roomSettlements = await Hive.openBox<dynamic>(roomSettlementsBoxName);
+  }
+
+  // Settings Box
+  static T setting<T>(String key, T fallback) {
+    final raw = _settings.get(key, defaultValue: fallback);
+    if (raw is T) return raw;
+    if (T == double && raw is num) return raw.toDouble() as T;
+    if (T == int && raw is num) return raw.toInt() as T;
+    return fallback;
+  }
+
+  static Future<void> writeSetting(String key, Object value) =>
+      _settings.put(key, value);
+
+  static Map<String, dynamic> exportSettingsMap() => {
+    for (final key in _settings.keys)
+      if (key is String) key: _settings.get(key),
+  };
+
+  // Attendance Box (Key: yyyy-MM-dd)
+  static Map<String, AttendanceEntry> readAttendance() {
+    final map = <String, AttendanceEntry>{};
+    for (final raw in _attendance.values) {
+      if (raw is! Map) continue;
+      try {
+        final entry = AttendanceEntry.fromMap(Map<String, dynamic>.from(raw));
+        if (entry.dateKey.isNotEmpty) {
+          map[entry.dateKey] = entry;
+        }
+      } catch (e) {
+        debugPrint('Skipped unreadable attendance entry: $e');
+      }
+    }
+    return map;
+  }
+
+  static Future<void> writeAttendance(AttendanceEntry entry) =>
+      _attendance.put(entry.dateKey, entry.toMap());
+
+  static Future<void> removeAttendance(String dateKey) =>
+      _attendance.delete(dateKey);
+
+  // Room Groups Box
+  static List<RoomGroup> readRoomGroups() {
+    final list = <RoomGroup>[];
+    for (final raw in _roomGroups.values) {
+      if (raw is! Map) continue;
+      try {
+        final room = RoomGroup.fromMap(Map<String, dynamic>.from(raw));
+        if (room.roomId.isNotEmpty) list.add(room);
+      } catch (e) {
+        debugPrint('Skipped unreadable room: $e');
+      }
+    }
+    list.sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+    return list;
+  }
+
+  static Future<void> writeRoomGroup(RoomGroup group) =>
+      _roomGroups.put(group.roomId, group.toMap());
+
+  static Future<void> removeRoomGroup(String roomId) =>
+      _roomGroups.delete(roomId);
+
+  // Room Members Box
+  static List<RoomMember> readRoomMembers() {
+    final list = <RoomMember>[];
+    for (final raw in _roomMembers.values) {
+      if (raw is! Map) continue;
+      try {
+        final member = RoomMember.fromMap(Map<String, dynamic>.from(raw));
+        if (member.memberId.isNotEmpty) list.add(member);
+      } catch (e) {
+        debugPrint('Skipped unreadable room member: $e');
+      }
+    }
+    return list;
+  }
+
+  static Future<void> writeRoomMember(RoomMember member) =>
+      _roomMembers.put(member.memberId, member.toMap());
+
+  static Future<void> removeRoomMember(String memberId) =>
+      _roomMembers.delete(memberId);
+
+  // Room Expenses Box
+  static List<RoomExpense> readRoomExpenses() {
+    final list = <RoomExpense>[];
+    for (final raw in _roomExpenses.values) {
+      if (raw is! Map) continue;
+      try {
+        final expense = RoomExpense.fromMap(Map<String, dynamic>.from(raw));
+        if (expense.expenseId.isNotEmpty) list.add(expense);
+      } catch (e) {
+        debugPrint('Skipped unreadable room expense: $e');
+      }
+    }
+    list.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    return list;
+  }
+
+  static Future<void> writeRoomExpense(RoomExpense expense) =>
+      _roomExpenses.put(expense.expenseId, expense.toMap());
+
+  static Future<void> removeRoomExpense(String expenseId) =>
+      _roomExpenses.delete(expenseId);
+
+  // Room Settlements Box
+  static List<RoomSettlementRecord> readRoomSettlements() {
+    final list = <RoomSettlementRecord>[];
+    for (final raw in _roomSettlements.values) {
+      if (raw is! Map) continue;
+      try {
+        final rec = RoomSettlementRecord.fromMap(
+          Map<String, dynamic>.from(raw),
+        );
+        if (rec.settlementId.isNotEmpty) list.add(rec);
+      } catch (e) {
+        debugPrint('Skipped unreadable settlement record: $e');
+      }
+    }
+    list.sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+    return list;
+  }
+
+  static Future<void> writeRoomSettlement(RoomSettlementRecord record) =>
+      _roomSettlements.put(record.settlementId, record.toMap());
+
+  static Future<void> removeRoomSettlement(String settlementId) =>
+      _roomSettlements.delete(settlementId);
+
+  // Full Backup Export / Restore
+  static Map<String, Object?> exportBackupPayload() => {
+    'app': 'lebar_book',
+    'version': 1,
+    'exportedAt': DateTime.now().toIso8601String(),
+    'settings': exportSettingsMap(),
+    'attendance': readAttendance().values.map((e) => e.toMap()).toList(),
+    'roomGroups': readRoomGroups().map((r) => r.toMap()).toList(),
+    'roomMembers': readRoomMembers().map((m) => m.toMap()).toList(),
+    'roomExpenses': readRoomExpenses().map((e) => e.toMap()).toList(),
+    'roomSettlements': readRoomSettlements().map((s) => s.toMap()).toList(),
+  };
+
+  static Future<void> restoreBackupPayload(Map<String, dynamic> payload) async {
+    if (payload['app'] != 'lebar_book') {
+      throw const FormatException('Not a valid Lebar Book backup');
+    }
+
+    await _attendance.clear();
+    await _roomGroups.clear();
+    await _roomMembers.clear();
+    await _roomExpenses.clear();
+    await _roomSettlements.clear();
+    await _settings.clear();
+
+    final settings = payload['settings'];
+    if (settings is Map) {
+      for (final entry in settings.entries) {
+        if (entry.key is String && entry.value != null) {
+          await _settings.put(entry.key, entry.value);
+        }
+      }
+    }
+
+    final attendance = payload['attendance'];
+    if (attendance is List) {
+      for (final raw in attendance) {
+        if (raw is Map) {
+          final item = AttendanceEntry.fromMap(Map<String, dynamic>.from(raw));
+          if (item.dateKey.isNotEmpty) {
+            await writeAttendance(item);
+          }
+        }
+      }
+    }
+
+    final rooms = payload['roomGroups'];
+    if (rooms is List) {
+      for (final raw in rooms) {
+        if (raw is Map) {
+          final item = RoomGroup.fromMap(Map<String, dynamic>.from(raw));
+          if (item.roomId.isNotEmpty) {
+            await writeRoomGroup(item);
+          }
+        }
+      }
+    }
+
+    final members = payload['roomMembers'];
+    if (members is List) {
+      for (final raw in members) {
+        if (raw is Map) {
+          final item = RoomMember.fromMap(Map<String, dynamic>.from(raw));
+          if (item.memberId.isNotEmpty) {
+            await writeRoomMember(item);
+          }
+        }
+      }
+    }
+
+    final expenses = payload['roomExpenses'];
+    if (expenses is List) {
+      for (final raw in expenses) {
+        if (raw is Map) {
+          final item = RoomExpense.fromMap(Map<String, dynamic>.from(raw));
+          if (item.expenseId.isNotEmpty) {
+            await writeRoomExpense(item);
+          }
+        }
+      }
+    }
+
+    final settlements = payload['roomSettlements'];
+    if (settlements is List) {
+      for (final raw in settlements) {
+        if (raw is Map) {
+          final item = RoomSettlementRecord.fromMap(
+            Map<String, dynamic>.from(raw),
+          );
+          if (item.settlementId.isNotEmpty) {
+            await writeRoomSettlement(item);
+          }
+        }
+      }
+    }
+  }
+}

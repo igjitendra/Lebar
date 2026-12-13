@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Ledger card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26 L74,26 C77.3,26 80,28.7 80,32 L80,76 C80,79.3 77.3,82 74,82 L34,82 C30.7,82 28,79.3 28,76 L28,32 C28,28.7 30.7,26 34,26 Z"/>
+    <!-- Spine bar -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M28,32 C28,28.7 30.7,26 34,26 L38,26 L38,82 L34,82 C30.7,82 28,79.3 28,76 Z"/>
+    <!-- Check mark inside ledger -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M53.5,61.2 L45.8,53.5 L42.5,56.8 L53.5,67.8 L72.5,48.8 L69.2,45.5 Z"/>
+    <!-- Top accent line -->
+    <path
+        android:fillColor="#BBF7D0"
+        android:pathData="M44,36 L72,36 L72,40 L44,40 Z"/>
+</vector>
