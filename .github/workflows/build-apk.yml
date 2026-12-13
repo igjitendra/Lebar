@@ -8,14 +8,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   FLUTTER_VERSION: '3.41.9'
 
 jobs:
   build:
-    name: Analyze, Test & Build Split APKs
+    name: Analyze, Test & Release Split APKs
     runs-on: ubuntu-latest
 
     steps:
@@ -38,6 +38,46 @@ jobs:
       - name: Show Flutter version
         run: flutter --version
 
+      - name: Resolve release version & build number
+        run: |
+          RAW_VER="$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')"
+          BASE_NAME="${RAW_VER%%+*}"
+          BASE_CODE="${RAW_VER#*+}"
+          if [ "$BASE_CODE" = "$RAW_VER" ] || [ -z "$BASE_CODE" ]; then
+            BASE_CODE=1
+          fi
+          RUN_NUM="${{ github.run_number }}"
+          if [ "$RUN_NUM" -gt "$BASE_CODE" ]; then
+            FINAL_CODE="$RUN_NUM"
+          else
+            FINAL_CODE="$BASE_CODE"
+          fi
+          echo "APP_VERSION_NAME=${BASE_NAME}" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=${FINAL_CODE}" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v${BASE_NAME}+${FINAL_CODE}" >> "$GITHUB_ENV"
+          echo "Resolved release: v${BASE_NAME}+${FINAL_CODE}"
+
+      - name: Configure Android signing keystore
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=release-keystore.jks
+          EOF
+            echo "Release keystore configured."
+          else
+            echo "WARNING: KEYSTORE_BASE64 not set; falling back to debug keystore."
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -48,7 +88,14 @@ jobs:
         run: flutter test --timeout 60s -r expanded
 
       - name: Build split APKs
-        run: flutter build apk --release --split-per-abi
+        run: |
+          flutter build apk --release --split-per-abi \
+            --build-name="${APP_VERSION_NAME}" \
+            --build-number="${APP_VERSION_CODE}"
+
+      - name: Cleanup keystore files
+        if: always()
+        run: rm -f android/app/release-keystore.jks android/key.properties
 
       - name: Rename APKs
         run: |
@@ -63,3 +110,33 @@ jobs:
           name: lebar-book-apks
           path: build/app/outputs/flutter-apk/LebarBook-*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COMMIT_SUBJECT="$(git log -1 --pretty=%s)"
+          COMMIT_BODY="$(git log -1 --pretty=%b | head -n 10)"
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "## Lebar Book ${RELEASE_TAG}"
+            echo ""
+            echo "- ${COMMIT_SUBJECT}"
+            if [ -n "$COMMIT_BODY" ]; then
+              echo ""
+              echo "$COMMIT_BODY"
+            fi
+            echo ""
+            echo "Android Package: \`com.procsctools.lebarbook\`"
+          } > "$NOTES_FILE"
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook-*.apk --clobber
+            gh release edit "$RELEASE_TAG" --notes-file "$NOTES_FILE" --latest
+          else
+            gh release create "$RELEASE_TAG" build/app/outputs/flutter-apk/LebarBook-*.apk \
+              --title "Lebar Book ${RELEASE_TAG}" \
+              --notes-file "$NOTES_FILE" \
+              --latest
+          fi

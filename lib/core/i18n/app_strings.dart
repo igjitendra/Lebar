@@ -412,4 +412,38 @@ class AppStrings {
   String get appVersionFooter => hindi
       ? 'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त'
       : 'Lebar Book v1.0 • 100% Offline & Ad-Free';
+
+  String versionFooter(String versionName) => hindi
+      ? 'Lebar Book v$versionName • 100% ऑफ़लाइन और विज्ञापन-मुक्त'
+      : 'Lebar Book v$versionName • 100% Offline & Ad-Free';
+  String get checkForUpdates =>
+      hindi ? 'नया अपडेट जांचें' : 'Check for App Updates';
+  String checkForUpdatesSub(String currentVersion) => hindi
+      ? 'मौजूदा वर्ज़न: v$currentVersion • GitHub से जांचें'
+      : 'Current version: v$currentVersion • Tap to check';
+  String get checkingUpdates =>
+      hindi ? 'अपडेट जांचा जा रहा है...' : 'Checking for updates...';
+  String get upToDateMsg => hindi
+      ? 'आपका ऐप पहले से लेटेस्ट वर्ज़न पर है!'
+      : 'You are already on the latest version!';
+  String get updateCheckFailedMsg => hindi
+      ? 'अपडेट चेक नहीं हो सका — इंटरनेट जांचें।'
+      : 'Could not check updates — verify internet connection.';
+  String get updateAvailableTitle =>
+      hindi ? 'नया अपडेट उपलब्ध है!' : 'New Update Available!';
+  String get updateNow => hindi ? 'अभी अपडेट करें' : 'Update Now';
+  String get laterLabel => hindi ? 'बाद में' : 'Later';
+  String get whatsNewLabel => hindi ? 'नया क्या है:' : 'What’s New:';
+  String get downloadingUpdate =>
+      hindi ? 'नया APK डाउनलोड हो रहा है...' : 'Downloading update APK...';
+  String get installingUpdate =>
+      hindi ? 'इंस्टॉलर खुल रहा है...' : 'Opening Android installer...';
+  String get installPermissionNeeded => hindi
+      ? 'ऐप अपडेट के लिए "Install unknown apps" अनुमति चालू करें और वापस आकर "इंस्टॉल करें" दबाएँ।'
+      : 'Allow "Install unknown apps" for Lebar Book, then return and tap Install.';
+  String get openSettingsLabel => hindi ? 'अनुमति खोलें' : 'Open Settings';
+  String get installApkNow => hindi ? 'इंस्टॉल करें' : 'Install APK';
+  String get downloadFailedMsg => hindi
+      ? 'डाउनलोड पूरा नहीं हो सका। कृपया फिर प्रयास करें।'
+      : 'Download failed. Please try again.';
 }

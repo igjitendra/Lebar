@@ -6,11 +6,13 @@ import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/backup_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -49,8 +51,9 @@ class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   static Future<void> open(BuildContext context) {
-    return Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   @override
@@ -59,6 +62,47 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
+  bool _checkingUpdates = false;
+  InstalledAppInfo _appInfo = const InstalledAppInfo(
+    versionName: '1.0.1',
+    versionCode: 1,
+    packageName: 'com.procsctools.lebarbook',
+    supportedAbis: <String>[],
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAppInfo();
+  }
+
+  Future<void> _loadAppInfo() async {
+    final info = await AppUpdateService.getInstalledAppInfo();
+    if (mounted) setState(() => _appInfo = info);
+  }
+
+  Future<void> _checkForUpdates() async {
+    final strings = context.read<SettingsController>().strings;
+    setState(() => _checkingUpdates = true);
+    try {
+      final outcome = await AppUpdateService.checkForUpdate(force: true);
+      if (!mounted) return;
+      if (outcome.status == UpdateCheckStatus.available &&
+          outcome.release != null) {
+        await UpdateDialog.show(
+          context,
+          installed: outcome.installed,
+          release: outcome.release!,
+        );
+      } else if (outcome.status == UpdateCheckStatus.upToDate) {
+        AppToast.show(context, strings.upToDateMsg);
+      } else {
+        AppToast.show(context, strings.updateCheckFailedMsg, isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _checkingUpdates = false);
+    }
+  }
 
   Future<void> _toggleAppLock(bool enable) async {
     final settings = context.read<SettingsController>();
@@ -488,12 +532,21 @@ class _SettingsPageState extends State<SettingsPage> {
                     busy: _busyBackup,
                     onTap: _restoreBackup,
                   ),
+                  ExpressGroupTile(
+                    icon: Icons.system_update_rounded,
+                    tint: scheme.primary,
+                    title: strings.checkForUpdates,
+                    subtitle: strings.checkForUpdatesSub(_appInfo.versionName),
+                    busy: _checkingUpdates,
+                    trailing: const Icon(LucideIcons.arrowRight, size: 17),
+                    onTap: _checkForUpdates,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 22),
             Text(
-              strings.appVersionFooter,
+              strings.versionFooter(_appInfo.versionName),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

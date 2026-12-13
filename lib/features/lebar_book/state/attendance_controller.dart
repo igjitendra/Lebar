@@ -165,9 +165,9 @@ class AttendanceController extends ChangeNotifier {
     final prefix =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
     final list =
-        entriesForLedger(wId)
-            .where((e) => e.dateKey.startsWith(prefix))
-            .toList()
+        entriesForLedger(
+            wId,
+          ).where((e) => e.dateKey.startsWith(prefix)).toList()
           ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
     return list;
   }

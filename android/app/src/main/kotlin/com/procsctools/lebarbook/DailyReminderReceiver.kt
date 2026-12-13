@@ -1,4 +1,4 @@
-package com.lebarbook.app
+package com.procsctools.lebarbook
 
 import android.app.Notification
 import android.app.NotificationChannel

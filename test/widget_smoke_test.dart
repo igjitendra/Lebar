@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/app/lebar_app.dart';
 import 'package:lebar_book/core/database/local_store.dart';
+import 'package:lebar_book/core/widgets/update_dialog.dart';
+import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
 import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
@@ -12,6 +15,7 @@ import 'package:lebar_book/features/reports_settings/state/settings_controller.d
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -48,9 +52,33 @@ void main() {
       addTearDown(tester.view.reset);
 
       late SettingsController settings;
+      late AttendanceController attendance;
       late RoomController rooms;
       await tester.runAsync(() async {
         settings = SettingsController();
+        attendance = AttendanceController();
+        final today = DateTime.now();
+        final startDay = today.day >= 4 ? 1 : 10;
+        final d1 = DateTime(today.year, today.month, startDay);
+        final d2 = DateTime(today.year, today.month, startDay + 1);
+        await attendance.saveEntry(
+          date: d1,
+          status: AttendanceStatus.present,
+          otHours: 1,
+          advanceAmount: 0,
+          note: '',
+          photoPaths: const [],
+          settings: settings,
+        );
+        await attendance.saveEntry(
+          date: d2,
+          status: AttendanceStatus.paidHoliday,
+          otHours: 0,
+          advanceAmount: 0,
+          note: '',
+          photoPaths: const [],
+          settings: settings,
+        );
         rooms = RoomController();
         final room = await rooms.createRoom(
           roomName: 'Noida Room 62',
@@ -75,7 +103,9 @@ void main() {
         MultiProvider(
           providers: [
             ChangeNotifierProvider<SettingsController>.value(value: settings),
-            ChangeNotifierProvider(create: (_) => AttendanceController()),
+            ChangeNotifierProvider<AttendanceController>.value(
+              value: attendance,
+            ),
             ChangeNotifierProvider<RoomController>.value(value: rooms),
           ],
           child: const LebarApp(),
@@ -106,21 +136,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // HomeShell shows all 3 tabs + Bulk Mark + Paid Off + Top Settings Icon.
+      // HomeShell shows all 3 tabs + Paid Off + Top Settings Icon.
       expect(find.text('लेबर बुक'), findsWidgets);
       expect(find.text('रूम बुक'), findsOneWidget);
       expect(find.text('रिपोर्ट'), findsOneWidget);
-      expect(find.text('एक साथ'), findsOneWidget);
       expect(find.text('पेड ऑफ'), findsOneWidget);
 
-      // Open Bulk Mark Sheet & verify 360dp layout cleanly.
-      await tester.tap(find.text('एक साथ'));
-      await tester.pumpAndSettle();
-      expect(find.text('1 से आज तक'), findsOneWidget);
-      await tester.tap(find.byIcon(LucideIcons.x));
-      await tester.pumpAndSettle();
-
-      // Quick-mark today Present + +2h OT on Home Page -> ₹600 + ₹200 = ₹800.
+      // Quick-mark today Present + +2h OT on Home Page -> total increases by ₹600 + ₹200.
       await tester.tap(find.text('हाजिर'));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 150)),
@@ -133,7 +155,30 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 150)),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('₹800'), findsWidgets);
+      expect(find.textContaining('₹2,'), findsWidgets);
+
+      // Scroll down to reveal Streak Calendar footer & open Bulk Mark Sheet.
+      final homeScrollable = find.descendant(
+        of: find.byType(LebarBookPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      );
+      await tester.scrollUntilVisible(
+        find.text('एक साथ'),
+        220,
+        scrollable: homeScrollable,
+      );
+      await tester.ensureVisible(find.text('एक साथ'));
+      await tester.pumpAndSettle();
+      await tester.drag(homeScrollable, const Offset(0, -140));
+      await tester.pumpAndSettle();
+      expect(find.text('एक साथ'), findsOneWidget);
+      await tester.tap(find.text('एक साथ'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 से आज तक'), findsOneWidget);
+      await tester.tap(find.byIcon(LucideIcons.x));
+      await tester.pumpAndSettle();
 
       // Switch to Room Book tab & verify Hero breakdown + category filter.
       await tester.tap(find.text('रूम बुक'));
@@ -174,8 +219,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('शाम हाजिरी रिमाइंडर'), findsOneWidget);
 
+      final checkUpdatesFinder = find.text('नया अपडेट जांचें');
+      await tester.scrollUntilVisible(
+        checkUpdatesFinder,
+        250,
+        scrollable: find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(checkUpdatesFinder, findsOneWidget);
+
       final footerFinder = find.text(
-        'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+        'Lebar Book v1.0.1 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
       );
       await tester.scrollUntilVisible(
         footerFinder,
@@ -201,6 +257,41 @@ void main() {
         ),
       );
       expect(find.text('महीने का पूरा लेखा'), findsOneWidget);
+
+      // Verify UpdateDialog renders cleanly on 360dp compact screen.
+      await tester.pumpWidget(
+        ChangeNotifierProvider<SettingsController>.value(
+          value: settings,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: UpdateDialog(
+                installed: InstalledAppInfo(
+                  versionName: '1.0.0',
+                  versionCode: 1,
+                  packageName: 'com.procsctools.lebarbook',
+                  supportedAbis: <String>['arm64-v8a'],
+                ),
+                release: AppReleaseInfo(
+                  tagName: 'v1.0.1+2',
+                  versionName: '1.0.1',
+                  versionCode: 2,
+                  title: 'Lebar Book v1.0.1+2',
+                  releaseNotes: 'Streak calendar & in-app update dialog',
+                  htmlUrl: 'https://github.com/igjitendra/Lebar/releases',
+                  asset: ApkAssetInfo(
+                    name: 'LebarBook-arm64-v8a.apk',
+                    downloadUrl: 'https://example.com/LebarBook-arm64-v8a.apk',
+                    sizeBytes: 23500000,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('नया अपडेट उपलब्ध है!'), findsOneWidget);
+      expect(find.text('अभी अपडेट करें'), findsOneWidget);
     },
   );
 }

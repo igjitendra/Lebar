@@ -29,14 +29,14 @@ class ExpressCard extends StatelessWidget {
     final effectiveRadius =
         ExpressSlot.maybeOf(context) ?? BorderRadius.circular(radius);
 
-    final box = Container(
-      decoration: BoxDecoration(
-        color: color ?? context.colors.surfaceContainer,
+    final box = Material(
+      color: color ?? context.colors.surfaceContainer,
+      shape: RoundedRectangleBorder(
         borderRadius: effectiveRadius,
-        border: Border.all(color: borderColor ?? tokens.cardBorder),
+        side: BorderSide(color: borderColor ?? tokens.cardBorder),
       ),
-      padding: padding,
-      child: child,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: child),
     );
 
     if (onTap == null) return box;

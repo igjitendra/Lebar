@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.lebarbook.app"
+    namespace = "com.procsctools.lebarbook"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lebarbook.app"
+        applicationId = "com.procsctools.lebarbook"
         minSdk = 24
         targetSdk = 35
         versionCode = flutter.versionCode

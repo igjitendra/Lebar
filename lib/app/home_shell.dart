@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lebar_book/app/floating_nav_bar.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
+import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
 import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
+import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -26,6 +28,20 @@ class _HomeShellState extends State<HomeShell>
   void initState() {
     super.initState();
     _swap = AnimationController(vsync: this, duration: Express.quick, value: 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkStartupUpdate());
+  }
+
+  Future<void> _checkStartupUpdate() async {
+    final outcome = await AppUpdateService.checkForUpdate();
+    if (!mounted) return;
+    if (outcome.status == UpdateCheckStatus.available &&
+        outcome.release != null) {
+      await UpdateDialog.show(
+        context,
+        installed: outcome.installed,
+        release: outcome.release!,
+      );
+    }
   }
 
   @override
