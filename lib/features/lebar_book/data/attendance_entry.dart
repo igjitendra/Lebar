@@ -41,6 +41,34 @@ enum MonthlyBasis {
   };
 }
 
+enum OtRateMode {
+  fixedHourly,
+  single1x,
+  oneAndHalf15x,
+  double2x;
+
+  static OtRateMode fromName(String? raw) => switch (raw) {
+    'single1x' => OtRateMode.single1x,
+    'oneAndHalf15x' => OtRateMode.oneAndHalf15x,
+    'double2x' => OtRateMode.double2x,
+    _ => OtRateMode.fixedHourly,
+  };
+
+  double get multiplier => switch (this) {
+    OtRateMode.fixedHourly => 0.0,
+    OtRateMode.single1x => 1.0,
+    OtRateMode.oneAndHalf15x => 1.5,
+    OtRateMode.double2x => 2.0,
+  };
+
+  String get shortBadge => switch (this) {
+    OtRateMode.fixedHourly => '',
+    OtRateMode.single1x => '1x',
+    OtRateMode.oneAndHalf15x => '1.5x',
+    OtRateMode.double2x => '2x',
+  };
+}
+
 class AttendanceEntry {
   const AttendanceEntry({
     required this.dateKey,

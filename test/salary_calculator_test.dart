@@ -135,5 +135,83 @@ void main() {
       expect(points.last.grossEarnings, 600);
       expect(points.last.roomExpense, 450);
     });
+
+    test(
+      'OT calculation modes (1x, 1.5x, 2x) and shift hours compute accurately',
+      () {
+        // Daily ₹800 on 8h shift -> ₹100/hr base
+        expect(
+          SalaryCalculator.effectiveOtRate(
+            wageType: WageType.daily,
+            baseRate: 800,
+            monthlyBasis: MonthlyBasis.fixed26,
+            otRateMode: OtRateMode.single1x,
+            customOtRate: 50,
+            shiftHours: 8,
+            year: 2026,
+            month: 12,
+          ),
+          100.0,
+        );
+        expect(
+          SalaryCalculator.effectiveOtRate(
+            wageType: WageType.daily,
+            baseRate: 800,
+            monthlyBasis: MonthlyBasis.fixed26,
+            otRateMode: OtRateMode.oneAndHalf15x,
+            customOtRate: 50,
+            shiftHours: 8,
+            year: 2026,
+            month: 12,
+          ),
+          150.0,
+        );
+        expect(
+          SalaryCalculator.effectiveOtRate(
+            wageType: WageType.daily,
+            baseRate: 800,
+            monthlyBasis: MonthlyBasis.fixed26,
+            otRateMode: OtRateMode.double2x,
+            customOtRate: 50,
+            shiftHours: 8,
+            year: 2026,
+            month: 12,
+          ),
+          200.0,
+        );
+
+        // Monthly ₹1400 / 26d = 53.84615/day, 3 days + 6h @ fixed ₹100/h
+        final summary = SalaryCalculator.summarizeMonth(
+          year: 2026,
+          month: 12,
+          entries: const [
+            AttendanceEntry(
+              dateKey: '2026-12-10',
+              status: AttendanceStatus.present,
+              otHours: 1,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-11',
+              status: AttendanceStatus.present,
+              otHours: 3,
+            ),
+            AttendanceEntry(
+              dateKey: '2026-12-12',
+              status: AttendanceStatus.present,
+              otHours: 2,
+            ),
+          ],
+          fallbackWageType: WageType.monthly,
+          fallbackBaseRate: 1400,
+          fallbackOtRate: 100,
+          monthlyBasis: MonthlyBasis.fixed26,
+        );
+        expect(summary.basePay, 161.54);
+        expect(summary.otPay, 600.0);
+        expect(summary.grossEarnings, 761.54);
+        expect(summary.netPayable, 761.54);
+        expect(summary.grossEarnings, summary.basePay + summary.otPay);
+      },
+    );
   });
 }

@@ -93,7 +93,12 @@ class SettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final roomCtrl = context.read<RoomController>();
+    final roomCtrl = context.watch<RoomController>();
+    final settlements = roomCtrl.settlementsForRoom(room.roomId);
+    final members = roomCtrl.membersForRoom(room.roomId);
+    final nameById = <String, String>{
+      for (final m in members) m.memberId: m.name,
+    };
 
     return ExpressCard(
       padding: const EdgeInsets.all(16),
@@ -271,6 +276,46 @@ class SettlementCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
+          if (settlements.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              strings.settledPaymentsTitle,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: tokens.muted,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final rec in settlements)
+                  InputChip(
+                    avatar: Icon(
+                      LucideIcons.circleCheckBig,
+                      size: 14,
+                      color: tokens.present,
+                    ),
+                    label: Text(
+                      '${nameById[rec.fromMemberId] ?? '?'} ➔ ${nameById[rec.toMemberId] ?? '?'} ${AppFormatters.formatInr(rec.amount)}',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    deleteIcon: const Icon(LucideIcons.undo2, size: 13),
+                    deleteButtonTooltipMessage: strings.undoLabel,
+                    onDeleted: () {
+                      HapticFeedback.selectionClick();
+                      roomCtrl.undoSettlementPayment(rec.settlementId);
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
           Row(
             children: [
               Expanded(

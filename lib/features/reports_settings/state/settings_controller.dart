@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
@@ -16,6 +17,8 @@ class SettingsController extends ChangeNotifier {
   double _baseRate = 600;
   double _otRatePerHour = 100;
   MonthlyBasis _monthlyBasis = MonthlyBasis.calendarDays;
+  OtRateMode _otRateMode = OtRateMode.fixedHourly;
+  double _shiftHours = 8.0;
   String _languageCode = 'hi';
   int _themeModeIndex = 0; // 0 = system, 1 = light, 2 = dark
   int _accentColorValue = 0xFF16A34A;
@@ -29,6 +32,8 @@ class SettingsController extends ChangeNotifier {
   double get baseRate => _baseRate;
   double get otRatePerHour => _otRatePerHour;
   MonthlyBasis get monthlyBasis => _monthlyBasis;
+  OtRateMode get otRateMode => _otRateMode;
+  double get shiftHours => _shiftHours;
   String get languageCode => _languageCode;
   bool get isHindi => _languageCode == 'hi';
   AppStrings get strings => AppStrings.fromCode(_languageCode);
@@ -44,6 +49,27 @@ class SettingsController extends ChangeNotifier {
   bool get onboardingDone => _onboardingDone;
   int get weekStart => _weekStart;
 
+  double effectiveDailyRateFor(int year, int month) =>
+      SalaryCalculator.effectiveDailyRate(
+        wageType: _wageType,
+        baseRate: _baseRate,
+        monthlyBasis: _monthlyBasis,
+        year: year,
+        month: month,
+      );
+
+  double effectiveOtRateFor(int year, int month) =>
+      SalaryCalculator.effectiveOtRate(
+        wageType: _wageType,
+        baseRate: _baseRate,
+        monthlyBasis: _monthlyBasis,
+        otRateMode: _otRateMode,
+        customOtRate: _otRatePerHour,
+        shiftHours: _shiftHours,
+        year: year,
+        month: month,
+      );
+
   void load() {
     _userName = LocalStore.setting('userName', '');
     _wageType = WageType.fromName(LocalStore.setting('wageType', 'daily'));
@@ -52,6 +78,10 @@ class SettingsController extends ChangeNotifier {
     _monthlyBasis = MonthlyBasis.fromName(
       LocalStore.setting('monthlyBasis', 'calendarDays'),
     );
+    _otRateMode = OtRateMode.fromName(
+      LocalStore.setting('otRateMode', 'fixedHourly'),
+    );
+    _shiftHours = LocalStore.setting('shiftHours', 8.0);
     _languageCode = LocalStore.setting('languageCode', 'hi');
     _themeModeIndex = LocalStore.setting('themeModeIndex', 0);
     _accentColorValue = LocalStore.setting('accentColorValue', 0xFF16A34A);
@@ -86,17 +116,26 @@ class SettingsController extends ChangeNotifier {
     required double baseRate,
     required double otRatePerHour,
     required MonthlyBasis monthlyBasis,
+    OtRateMode? otRateMode,
+    double? shiftHours,
   }) async {
     _userName = userName.trim();
     _wageType = wageType;
     _baseRate = baseRate;
     _otRatePerHour = otRatePerHour;
     _monthlyBasis = monthlyBasis;
-    await LocalStore.writeSetting('userName', _userName);
-    await LocalStore.writeSetting('wageType', _wageType.name);
-    await LocalStore.writeSetting('baseRate', _baseRate);
-    await LocalStore.writeSetting('otRatePerHour', _otRatePerHour);
-    await LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name);
+    if (otRateMode != null) _otRateMode = otRateMode;
+    if (shiftHours != null && shiftHours > 0) _shiftHours = shiftHours;
+
+    await Future.wait([
+      LocalStore.writeSetting('userName', _userName),
+      LocalStore.writeSetting('wageType', _wageType.name),
+      LocalStore.writeSetting('baseRate', _baseRate),
+      LocalStore.writeSetting('otRatePerHour', _otRatePerHour),
+      LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name),
+      LocalStore.writeSetting('otRateMode', _otRateMode.name),
+      LocalStore.writeSetting('shiftHours', _shiftHours),
+    ]);
     notifyListeners();
   }
 
@@ -107,6 +146,8 @@ class SettingsController extends ChangeNotifier {
     required double baseRate,
     required double otRatePerHour,
     MonthlyBasis monthlyBasis = MonthlyBasis.calendarDays,
+    OtRateMode otRateMode = OtRateMode.fixedHourly,
+    double shiftHours = 8.0,
   }) async {
     _languageCode = languageCode;
     _userName = userName.trim();
@@ -114,6 +155,8 @@ class SettingsController extends ChangeNotifier {
     _baseRate = baseRate;
     _otRatePerHour = otRatePerHour;
     _monthlyBasis = monthlyBasis;
+    _otRateMode = otRateMode;
+    _shiftHours = shiftHours > 0 ? shiftHours : 8.0;
     _onboardingDone = true;
     notifyListeners();
 
@@ -124,6 +167,8 @@ class SettingsController extends ChangeNotifier {
       LocalStore.writeSetting('baseRate', _baseRate),
       LocalStore.writeSetting('otRatePerHour', _otRatePerHour),
       LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name),
+      LocalStore.writeSetting('otRateMode', _otRateMode.name),
+      LocalStore.writeSetting('shiftHours', _shiftHours),
       LocalStore.writeSetting('onboardingDone', true),
     ]);
   }

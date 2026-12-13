@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,6 +93,21 @@ void main() {
     expect(find.text('लेबर बुक'), findsWidgets);
     expect(find.text('रूम बुक'), findsOneWidget);
     expect(find.text('रिपोर्ट'), findsOneWidget);
+
+    // Quick-mark today Present + +2h OT on Home Page -> ₹600 + ₹200 = ₹800.
+    await tester.tap(find.text('हाजिर'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('+2h OT'), findsOneWidget);
+
+    await tester.tap(find.text('+2h OT'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₹800'), findsWidgets);
 
     // Switch to Room Book tab.
     await tester.tap(find.text('रूम बुक'));

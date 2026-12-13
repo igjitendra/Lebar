@@ -64,6 +64,21 @@ class AttendanceController extends ChangeNotifier {
     fallbackBaseRate: settings.baseRate,
     fallbackOtRate: settings.otRatePerHour,
     monthlyBasis: settings.monthlyBasis,
+    otRateMode: settings.otRateMode,
+    shiftHours: settings.shiftHours,
+  );
+
+  DailyEarningsBreakdown breakdownForEntry(
+    AttendanceEntry entry,
+    SettingsController settings,
+  ) => SalaryCalculator.breakdownForEntry(
+    entry: entry,
+    fallbackWageType: settings.wageType,
+    fallbackBaseRate: settings.baseRate,
+    fallbackOtRate: settings.otRatePerHour,
+    monthlyBasis: settings.monthlyBasis,
+    otRateMode: settings.otRateMode,
+    shiftHours: settings.shiftHours,
   );
 
   Future<void> quickMarkToday(
@@ -75,7 +90,29 @@ class AttendanceController extends ChangeNotifier {
     await saveEntry(
       date: today,
       status: status,
-      otHours: existing?.otHours ?? 0,
+      otHours: status == AttendanceStatus.absent ? 0 : (existing?.otHours ?? 0),
+      advanceAmount: existing?.advanceAmount ?? 0,
+      note: existing?.note ?? '',
+      photoPaths: existing?.photoPaths ?? const [],
+      settings: settings,
+    );
+  }
+
+  Future<void> quickAddTodayOt(
+    double deltaHours,
+    SettingsController settings,
+  ) async {
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    final existing = entryForDate(today);
+    final status =
+        existing == null || existing.status == AttendanceStatus.absent
+        ? AttendanceStatus.present
+        : existing.status;
+    final nextOt = ((existing?.otHours ?? 0) + deltaHours).clamp(0.0, 24.0);
+    await saveEntry(
+      date: today,
+      status: status,
+      otHours: nextOt,
       advanceAmount: existing?.advanceAmount ?? 0,
       note: existing?.note ?? '',
       photoPaths: existing?.photoPaths ?? const [],
@@ -91,23 +128,23 @@ class AttendanceController extends ChangeNotifier {
     required String note,
     required List<String> photoPaths,
     required SettingsController settings,
+    double? customDailyRate,
+    double? customOtRate,
   }) async {
     final key = AppDateUtils.dayKey(date);
     final existing = _entries[key];
 
-    final dailySnapshot = existing != null && existing.dailyRateSnapshot > 0
-        ? existing.dailyRateSnapshot
-        : SalaryCalculator.effectiveDailyRate(
-            wageType: settings.wageType,
-            baseRate: settings.baseRate,
-            monthlyBasis: settings.monthlyBasis,
-            year: date.year,
-            month: date.month,
-          );
+    final dailySnapshot = customDailyRate != null
+        ? (customDailyRate < 0 ? 0.0 : customDailyRate)
+        : (existing != null && existing.dailyRateSnapshot > 0
+              ? existing.dailyRateSnapshot
+              : settings.effectiveDailyRateFor(date.year, date.month));
 
-    final otSnapshot = existing != null && existing.otRateSnapshot > 0
-        ? existing.otRateSnapshot
-        : settings.otRatePerHour;
+    final otSnapshot = customOtRate != null
+        ? (customOtRate < 0 ? 0.0 : customOtRate)
+        : (existing != null && existing.otRateSnapshot > 0
+              ? existing.otRateSnapshot
+              : settings.effectiveOtRateFor(date.year, date.month));
 
     final wageSnapshot = existing != null
         ? existing.wageTypeSnapshot
@@ -129,6 +166,35 @@ class AttendanceController extends ChangeNotifier {
     _entries[key] = entry;
     await LocalStore.writeAttendance(entry);
     notifyListeners();
+  }
+
+  Future<int> reapplyRatesForMonth(
+    int year,
+    int month,
+    SettingsController settings,
+  ) async {
+    final prefix =
+        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
+    final newDaily = settings.effectiveDailyRateFor(year, month);
+    final newOt = settings.effectiveOtRateFor(year, month);
+    var updatedCount = 0;
+
+    for (final key in _entries.keys.toList()) {
+      if (!key.startsWith(prefix)) continue;
+      final old = _entries[key]!;
+      final updated = old.copyWith(
+        dailyRateSnapshot: newDaily,
+        otRateSnapshot: newOt,
+        wageTypeSnapshot: settings.wageType,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      _entries[key] = updated;
+      await LocalStore.writeAttendance(updated);
+      updatedCount++;
+    }
+
+    if (updatedCount > 0) notifyListeners();
+    return updatedCount;
   }
 
   Future<void> deleteEntry(DateTime date) async {

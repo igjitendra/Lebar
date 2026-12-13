@@ -287,7 +287,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       ],
                     ),
                   ),
-                  if (perShare > 0)
+                  if (perShare > 0) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -305,32 +305,33 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           color: context.colors.primary,
                         ),
                       ),
-                    )
-                  else
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          if (_splitIds.length == widget.members.length) {
-                            _splitIds.clear();
-                          } else {
-                            _splitIds = widget.members
-                                .map((m) => m.memberId)
-                                .toSet();
-                          }
-                        });
-                      },
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        _splitIds.length == widget.members.length
-                            ? strings.clear
-                            : (strings.hindi ? 'सभी चुनें' : 'Select All'),
-                        style: const TextStyle(fontSize: 12),
-                      ),
                     ),
+                    const SizedBox(width: 4),
+                  ],
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        if (_splitIds.length == widget.members.length) {
+                          _splitIds.clear();
+                        } else {
+                          _splitIds = widget.members
+                              .map((m) => m.memberId)
+                              .toSet();
+                        }
+                      });
+                    },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      _splitIds.length == widget.members.length
+                          ? strings.clearAllLabel
+                          : strings.selectAllLabel,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

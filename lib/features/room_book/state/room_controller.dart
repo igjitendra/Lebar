@@ -216,6 +216,12 @@ class RoomController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> undoSettlementPayment(String settlementId) async {
+    _settlements.removeWhere((s) => s.settlementId == settlementId);
+    await LocalStore.removeRoomSettlement(settlementId);
+    notifyListeners();
+  }
+
   Future<void> closeAndArchiveRoom({
     required String roomId,
     required String cycleLabel,

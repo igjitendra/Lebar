@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/calc/salary_calculator.dart';
+import 'package:lebar_book/core/utils/date_utils.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +32,9 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
   late final TextEditingController _otRateCtrl;
   late WageType _wageType;
   late MonthlyBasis _monthlyBasis;
+  late OtRateMode _otMode;
+  late double _shiftHours;
+  bool _applyToMonth = true;
 
   @override
   void initState() {
@@ -41,6 +49,8 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
     );
     _wageType = settings.wageType;
     _monthlyBasis = settings.monthlyBasis;
+    _otMode = settings.otRateMode;
+    _shiftHours = settings.shiftHours;
   }
 
   @override
@@ -53,6 +63,9 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
 
   Future<void> _save() async {
     final settings = context.read<SettingsController>();
+    final attendance = context.read<AttendanceController>();
+    final strings = settings.strings;
+
     final base =
         double.tryParse(_baseRateCtrl.text.trim()) ?? settings.baseRate;
     final ot =
@@ -63,14 +76,73 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
       baseRate: base < 0 ? 0 : base,
       otRatePerHour: ot < 0 ? 0 : ot,
       monthlyBasis: _monthlyBasis,
+      otRateMode: _otMode,
+      shiftHours: _shiftHours,
     );
-    if (mounted) Navigator.of(context).pop();
+
+    final selMonth = attendance.selectedMonth;
+    var updated = 0;
+    if (_applyToMonth) {
+      updated = await attendance.reapplyRatesForMonth(
+        selMonth.year,
+        selMonth.month,
+        settings,
+      );
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (updated > 0) {
+      AppToast.show(context, strings.ratesUpdatedToast(updated));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.watch<SettingsController>().strings;
+    final settings = context.watch<SettingsController>();
+    final attendance = context.watch<AttendanceController>();
+    final strings = settings.strings;
+    final tokens = context.tokens;
+    final scheme = context.colors;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    final selMonth = attendance.selectedMonth;
+    final monthEntriesCount = attendance
+        .entriesForMonth(selMonth.year, selMonth.month)
+        .length;
+    final monthLabel = AppDateUtils.formatMonthYear(
+      selMonth.year,
+      selMonth.month,
+      hindi: strings.hindi,
+    );
+
+    final parsedBase = double.tryParse(_baseRateCtrl.text.trim()) ?? 0.0;
+    final parsedOt = double.tryParse(_otRateCtrl.text.trim()) ?? 0.0;
+    final previewDaily = SalaryCalculator.effectiveDailyRate(
+      wageType: _wageType,
+      baseRate: parsedBase < 0 ? 0 : parsedBase,
+      monthlyBasis: _monthlyBasis,
+      year: selMonth.year,
+      month: selMonth.month,
+    );
+    final previewHourly = SalaryCalculator.effectiveHourlyWage(
+      wageType: _wageType,
+      baseRate: parsedBase < 0 ? 0 : parsedBase,
+      monthlyBasis: _monthlyBasis,
+      year: selMonth.year,
+      month: selMonth.month,
+      shiftHours: _shiftHours,
+    );
+    final previewOtRate = SalaryCalculator.effectiveOtRate(
+      wageType: _wageType,
+      baseRate: parsedBase < 0 ? 0 : parsedBase,
+      monthlyBasis: _monthlyBasis,
+      otRateMode: _otMode,
+      customOtRate: parsedOt,
+      shiftHours: _shiftHours,
+      year: selMonth.year,
+      month: selMonth.month,
+    );
 
     return SafeArea(
       top: false,
@@ -83,7 +155,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
             children: [
               Row(
                 children: [
-                  Icon(LucideIcons.wallet, color: context.colors.primary),
+                  Icon(LucideIcons.wallet, color: scheme.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -96,7 +168,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextField(
                 controller: _nameCtrl,
                 textCapitalization: TextCapitalization.words,
@@ -110,9 +182,9 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
               Text(
                 strings.salaryModeTitle,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: context.tokens.muted,
+                  color: tokens.muted,
                 ),
               ),
               const SizedBox(height: 8),
@@ -151,50 +223,34 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _baseRateCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: _wageType == WageType.daily
-                            ? strings.dailyRateLabel
-                            : strings.monthlyRateLabel,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _otRateCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: strings.otRateLabel,
-                      ),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: _baseRateCtrl,
+                onChanged: (_) => setState(() {}),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: _wageType == WageType.daily
+                      ? strings.dailyRateLabel
+                      : strings.monthlyRateLabel,
+                  prefixText: '₹ ',
+                ),
               ),
               if (_wageType == WageType.monthly) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Text(
                   strings.monthlyDaysBasis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: context.tokens.muted,
+                    color: tokens.muted,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  runSpacing: 6,
                   children: [
                     for (final basis in MonthlyBasis.values)
                       ChoiceChip(
@@ -206,7 +262,138 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   ],
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
+              Text(
+                strings.shiftHoursLabel,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: tokens.muted,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final s in [8.0, 9.0, 10.0, 12.0])
+                    ChoiceChip(
+                      label: Text('${s.round()}h'),
+                      selected: (_shiftHours - s).abs() < 0.05,
+                      onSelected: (_) => setState(() => _shiftHours = s),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                strings.otModeTitle,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: tokens.muted,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final mode in OtRateMode.values)
+                    ChoiceChip(
+                      label: Text(strings.otModeLabel(mode)),
+                      selected: _otMode == mode,
+                      onSelected: (_) => setState(() => _otMode = mode),
+                    ),
+                ],
+              ),
+              if (_otMode == OtRateMode.fixedHourly) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _otRateCtrl,
+                  onChanged: (_) => setState(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: strings.otRateLabel,
+                    prefixText: '₹ ',
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.hindi
+                          ? 'लाइव रेट गणना ($monthLabel)'
+                          : 'Calculated Rates ($monthLabel)',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      strings.hindi
+                          ? '1 दिन = ${AppFormatters.formatInr(previewDaily)} • '
+                                '1 घंटा = ${AppFormatters.formatInr(previewHourly)} • '
+                                'OT = ${AppFormatters.formatInr(previewOtRate)}/घं'
+                          : '1 Day = ${AppFormatters.formatInr(previewDaily)} • '
+                                '1 Hour = ${AppFormatters.formatInr(previewHourly)} • '
+                                'OT = ${AppFormatters.formatInr(previewOtRate)}/hr',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (monthEntriesCount > 0) ...[
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: tokens.cardBorder),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 2,
+                    ),
+                    title: Text(
+                      strings.applyRateToMonthTitle,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    subtitle: Text(
+                      strings.applyRateToMonthSub(
+                        monthLabel,
+                        monthEntriesCount,
+                      ),
+                      style: TextStyle(fontSize: 11.5, color: tokens.muted),
+                    ),
+                    value: _applyToMonth,
+                    onChanged: (v) => setState(() => _applyToMonth = v),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(LucideIcons.check, size: 18),

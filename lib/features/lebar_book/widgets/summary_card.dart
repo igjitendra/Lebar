@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
-import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class LebarSummaryCard extends StatelessWidget {
@@ -13,25 +13,50 @@ class LebarSummaryCard extends StatelessWidget {
     required this.summary,
     required this.strings,
     required this.monthLabel,
+    this.onShareTap,
   });
 
   final MonthlySalarySummary summary;
   final AppStrings strings;
   final String monthLabel;
+  final VoidCallback? onShareTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colors;
     final tokens = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final net = summary.netPayable;
     final netColor = net >= 0 ? scheme.primary : tokens.absent;
 
-    return ExpressCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+    final heroSurface = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? 0.15 : 0.08),
+      scheme.surfaceContainer,
+    );
+    final innerSurface = scheme.surface.withValues(alpha: dark ? 0.45 : 0.72);
+    final dayRateText = AppFormatters.formatInr(summary.effectiveDailyRate);
+    final otRateText = AppFormatters.formatInr(summary.effectiveOtRate);
+    final avgText = AppFormatters.formatInr(summary.avgPerWorkedDay);
+    final baseText = AppFormatters.formatInr(summary.basePay);
+    final otText = AppFormatters.formatInr(summary.otPay);
+    final grossText = AppFormatters.formatInr(summary.grossEarnings);
+    final advText = AppFormatters.formatInr(summary.totalAdvance);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: heroSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: scheme.primary.withValues(alpha: dark ? 0.34 : 0.25),
+          width: 1.2,
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -45,110 +70,115 @@ class LebarSummaryCard extends StatelessWidget {
                         color: tokens.muted,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    AnimatedNumberText(
-                      value: net,
-                      formatter: (v) => AppFormatters.formatInr(v),
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.6,
-                        color: netColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    const SizedBox(height: 3),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedNumberText(
+                        value: net,
+                        formatter: (v) => AppFormatters.formatInr(v),
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.7,
+                          color: netColor,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${summary.presentDays}P • ${summary.halfDays}HD • ${summary.absentDays}A',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: scheme.primary,
-                      ),
-                    ),
-                    if (summary.proofPhotoCount > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (onShareTap != null) ...[
+                        ExpressSquish(
+                          haptic: true,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onShareTap!();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: innerSurface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: tokens.cardBorder),
+                            ),
+                            child: Icon(
+                              LucideIcons.share2,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         child: Text(
-                          '${summary.proofPhotoCount} ${strings.proofCountBadge}',
+                          '${summary.presentDays}P • ${summary.halfDays}HD • ${summary.absentDays}A',
                           style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: tokens.proof,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ],
+                  ),
+                  if (summary.proofPhotoCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            LucideIcons.camera,
+                            size: 11.5,
+                            color: tokens.proof,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${summary.proofPhotoCount} ${strings.proofCountBadge}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.proof,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHigh.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: MiniStatRow(
-              children: [
-                MiniStatTile(
-                  icon: LucideIcons.calendarCheck,
-                  value: summary.equivalentDays.toStringAsFixed(1),
-                  label: strings.daysWorked,
-                  tint: tokens.present,
-                ),
-                MiniStatTile(
-                  icon: LucideIcons.clock,
-                  value: AppFormatters.formatHours(summary.totalOtHours),
-                  label: strings.overtime,
-                  tint: tokens.proof,
-                ),
-                MiniStatTile(
-                  icon: LucideIcons.trendingUp,
-                  value: AppFormatters.formatInr(
-                    summary.grossEarnings,
-                    decimalIfNeeded: false,
-                  ),
-                  label: strings.totalEarned,
-                  tint: scheme.primary,
-                ),
-                MiniStatTile(
-                  icon: LucideIcons.handCoins,
-                  value: AppFormatters.formatInr(
-                    summary.totalAdvance,
-                    decimalIfNeeded: false,
-                  ),
-                  label: strings.advance,
-                  tint: tokens.halfDay,
-                ),
-              ],
-            ),
-          ),
-          if (summary.grossEarnings > 0 || summary.totalAdvance > 0) ...[
-            const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          _AttendanceProgressStrip(summary: summary, strings: strings),
+          if (summary.equivalentDays > 0 || summary.totalOtHours > 0) ...[
+            const SizedBox(height: 6),
             Text(
               strings.hindi
-                  ? 'बेस ${AppFormatters.formatInr(summary.basePay, decimalIfNeeded: false)} + '
-                        'OT ${AppFormatters.formatInr(summary.otPay, decimalIfNeeded: false)} − '
-                        'एडवांस ${AppFormatters.formatInr(summary.totalAdvance, decimalIfNeeded: false)}'
-                  : 'Base ${AppFormatters.formatInr(summary.basePay, decimalIfNeeded: false)} + '
-                        'OT ${AppFormatters.formatInr(summary.otPay, decimalIfNeeded: false)} − '
-                        'Advance ${AppFormatters.formatInr(summary.totalAdvance, decimalIfNeeded: false)}',
+                  ? '${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays} दिन • '
+                        'कुल ${AppFormatters.formatHours(summary.totalWorkedHours)} काम • '
+                        'औसत $avgText/दिन'
+                  : '${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays}d • '
+                        '${AppFormatters.formatHours(summary.totalWorkedHours)} worked • '
+                        'Avg $avgText/d',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
@@ -157,6 +187,233 @@ class LebarSummaryCard extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _LedgerStatBox(
+                  surface: innerSurface,
+                  icon: LucideIcons.calendarCheck,
+                  tint: tokens.present,
+                  label: strings.basePayLabel,
+                  value: baseText,
+                  sublabel: summary.equivalentDays > 0
+                      ? '${summary.equivalentDays.toStringAsFixed(1)}d × $dayRateText'
+                      : dayRateText,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LedgerStatBox(
+                  surface: innerSurface,
+                  icon: LucideIcons.clock,
+                  tint: tokens.proof,
+                  label: strings.otPayLabel,
+                  value: otText,
+                  sublabel:
+                      '${AppFormatters.formatHours(summary.totalOtHours)} × $otRateText/h',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _LedgerStatBox(
+                  surface: innerSurface,
+                  icon: LucideIcons.trendingUp,
+                  tint: scheme.primary,
+                  label: strings.totalEarned,
+                  value: grossText,
+                  sublabel: summary.grossEarnings > 0
+                      ? 'OT ${summary.otSharePercent.toStringAsFixed(0)}%'
+                      : '${AppFormatters.formatHours(summary.shiftHours)} shift',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LedgerStatBox(
+                  surface: innerSurface,
+                  icon: LucideIcons.handCoins,
+                  tint: tokens.halfDay,
+                  label: strings.advance,
+                  value: summary.totalAdvance > 0 ? '-$advText' : advText,
+                  sublabel: strings.hindi ? 'खर्ची कटौती' : 'Deducted',
+                ),
+              ),
+            ],
+          ),
+          if (summary.grossEarnings > 0 || summary.totalAdvance > 0) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: innerSurface,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  strings.hindi
+                      ? 'बेस $baseText + OT $otText − एडवांस $advText = ${AppFormatters.formatInr(net)}'
+                      : 'Base $baseText + OT $otText − Advance $advText = ${AppFormatters.formatInr(net)}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onSurface.withValues(alpha: 0.85),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AttendanceProgressStrip extends StatelessWidget {
+  const _AttendanceProgressStrip({
+    required this.summary,
+    required this.strings,
+  });
+
+  final MonthlySalarySummary summary;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final target = summary.targetDays > 0
+        ? summary.targetDays.toDouble()
+        : 26.0;
+    final pFrac = (summary.presentDays / target).clamp(0.0, 1.0);
+    final hdFrac = ((summary.halfDays * 0.5) / target).clamp(0.0, 1.0 - pFrac);
+    final aFrac = (summary.absentDays / target).clamp(
+      0.0,
+      1.0 - pFrac - hdFrac,
+    );
+    final rest = (1.0 - pFrac - hdFrac - aFrac).clamp(0.0, 1.0);
+
+    final pFlex = (pFrac * 1000).round();
+    final hdFlex = (hdFrac * 1000).round();
+    final aFlex = (aFrac * 1000).round();
+    final restFlex = (rest * 1000).round();
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: SizedBox(
+        height: 6,
+        child: Row(
+          children: [
+            if (pFlex > 0)
+              Expanded(
+                flex: pFlex,
+                child: Container(color: tokens.present),
+              ),
+            if (hdFlex > 0)
+              Expanded(
+                flex: hdFlex,
+                child: Container(color: tokens.halfDay),
+              ),
+            if (aFlex > 0)
+              Expanded(
+                flex: aFlex,
+                child: Container(color: tokens.absent),
+              ),
+            if (restFlex > 0)
+              Expanded(
+                flex: restFlex,
+                child: Container(
+                  color: context.colors.surfaceContainerHighest.withValues(
+                    alpha: 0.7,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LedgerStatBox extends StatelessWidget {
+  const _LedgerStatBox({
+    required this.surface,
+    required this.icon,
+    required this.tint,
+    required this.label,
+    required this.value,
+    required this.sublabel,
+  });
+
+  final Color surface;
+  final IconData icon;
+  final Color tint;
+  final String label;
+  final String value;
+  final String sublabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tokens.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 13, color: tint),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            sublabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: tokens.muted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     );

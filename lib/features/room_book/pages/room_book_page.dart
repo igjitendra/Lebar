@@ -216,10 +216,7 @@ class RoomBookPage extends StatelessWidget {
                     children: [
                       MiniStatTile(
                         icon: LucideIcons.wallet,
-                        value: AppFormatters.formatInr(
-                          summary.totalSpend,
-                          decimalIfNeeded: false,
-                        ),
+                        value: AppFormatters.formatInr(summary.totalSpend),
                         label: strings.totalSpend,
                         tint: context.colors.primary,
                       ),
@@ -227,7 +224,6 @@ class RoomBookPage extends StatelessWidget {
                         icon: LucideIcons.users,
                         value: AppFormatters.formatInr(
                           summary.perPersonAverage,
-                          decimalIfNeeded: false,
                         ),
                         label: strings.perPersonAvg,
                         tint: tokens.proof,
@@ -320,7 +316,7 @@ class RoomBookPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${AppFormatters.formatInr(mb.paidAmount, decimalIfNeeded: false)} / ${AppFormatters.formatInr(mb.shareAmount, decimalIfNeeded: false)}',
+                              '${AppFormatters.formatInr(mb.paidAmount)} / ${AppFormatters.formatInr(mb.shareAmount)}',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 color: tokens.muted,
@@ -328,7 +324,7 @@ class RoomBookPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${AppFormatters.formatInr(mb.netBalance, showPlus: true, decimalIfNeeded: false)} • $statusTag',
+                              '${AppFormatters.formatInr(mb.netBalance, showPlus: true)} • $statusTag',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,

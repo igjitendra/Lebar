@@ -203,6 +203,11 @@ class _AttendanceCalendarState extends State<AttendanceCalendar> {
                 color: tokens.proof,
                 label: strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
               ),
+              _LegendDot(
+                color: tokens.halfDay,
+                isSquare: true,
+                label: strings.advance,
+              ),
             ],
           ),
         ],
@@ -244,10 +249,17 @@ class _DayCell extends StatelessWidget {
       };
     }
 
-    final hasBlueDot = entry != null && entry!.hasProofOrExtra;
+    final hasBlueDot =
+        entry != null &&
+        (entry!.otHours > 0 ||
+            entry!.photoPaths.isNotEmpty ||
+            entry!.note.trim().isNotEmpty);
+    final hasAdvance = entry != null && entry!.advanceAmount > 0;
     final bgColor = statusColor != null
         ? statusColor.withValues(alpha: 0.18)
-        : scheme.surfaceContainerHigh.withValues(alpha: 0.45);
+        : (isToday
+              ? scheme.primary.withValues(alpha: 0.12)
+              : scheme.surfaceContainerHigh.withValues(alpha: 0.45));
     final borderColor = isToday
         ? scheme.primary
         : (statusColor != null
@@ -273,11 +285,40 @@ class _DayCell extends StatelessWidget {
                 top: 4,
                 right: 4,
                 child: Container(
-                  width: 6.5,
-                  height: 6.5,
+                  width: 6,
+                  height: 6,
                   decoration: BoxDecoration(
                     color: tokens.proof,
                     shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            if (hasAdvance)
+              Positioned(
+                bottom: 4,
+                right: 4,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: tokens.halfDay,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            if (isToday && entry == null)
+              Positioned(
+                bottom: 5,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),
@@ -290,7 +331,9 @@ class _DayCell extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-                      color: statusColor ?? scheme.onSurface,
+                      color:
+                          statusColor ??
+                          (isToday ? scheme.primary : scheme.onSurface),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -318,10 +361,15 @@ class _DayCell extends StatelessWidget {
 }
 
 class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
+  const _LegendDot({
+    required this.color,
+    required this.label,
+    this.isSquare = false,
+  });
 
   final Color color;
   final String label;
+  final bool isSquare;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +379,11 @@ class _LegendDot extends StatelessWidget {
         Container(
           width: 8,
           height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: color,
+            shape: isSquare ? BoxShape.rectangle : BoxShape.circle,
+            borderRadius: isSquare ? BorderRadius.circular(2) : null,
+          ),
         ),
         const SizedBox(width: 5),
         Text(

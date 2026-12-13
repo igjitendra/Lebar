@@ -39,10 +39,25 @@ class AppFormatters {
   }
 
   static String formatHours(double hours) {
-    if ((hours - hours.roundToDouble()).abs() < 0.01) {
-      return '${hours.round()}h';
+    if (hours <= 0) return '0h';
+    final scaled = (hours * 100).round();
+    if (scaled % 100 == 0) {
+      return '${scaled ~/ 100}h';
     }
-    return '${hours.toStringAsFixed(1)}h';
+    if (scaled % 10 == 0) {
+      return '${(scaled / 100.0).toStringAsFixed(1)}h';
+    }
+    return '${(scaled / 100.0).toStringAsFixed(2)}h';
+  }
+
+  static String formatHoursVerbose(double hours, {bool hindi = false}) {
+    if (hours <= 0) return hindi ? '0 मिनट' : '0m';
+    final totalMins = (hours * 60).round();
+    final h = totalMins ~/ 60;
+    final m = totalMins % 60;
+    if (h == 0) return hindi ? '$m मि' : '${m}m';
+    if (m == 0) return hindi ? '$h घं' : '${h}h';
+    return hindi ? '$h घं $m मि' : '${h}h ${m}m';
   }
 
   static String _groupIndian(String digits) {

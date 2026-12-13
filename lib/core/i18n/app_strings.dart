@@ -106,6 +106,28 @@ class AppStrings {
       hindi ? 'महीने की सैलरी (₹)' : 'Monthly Salary (₹)';
   String get otRateLabel =>
       hindi ? 'ओवरटाइम रेट (₹ / घंटा)' : 'OT Rate (₹ / Hour)';
+  String get otModeTitle =>
+      hindi ? 'ओवरटाइम (OT) हिसाब का तरीका' : 'Overtime (OT) Calculation Mode';
+  String get shiftHoursLabel =>
+      hindi ? 'सामान्य ड्यूटी घंटे (Shift)' : 'Normal Duty Shift Hours';
+
+  String otModeLabel(OtRateMode mode) => switch (mode) {
+    OtRateMode.fixedHourly => hindi ? 'फिक्स ₹/घंटा' : 'Fixed ₹/hr',
+    OtRateMode.single1x => hindi ? '1x सामान्य' : '1x Single',
+    OtRateMode.oneAndHalf15x => hindi ? '1.5x रेट' : '1.5x Rate',
+    OtRateMode.double2x => hindi ? '2x डबल OT' : '2x Double',
+  };
+
+  String get applyRateToMonthTitle => hindi
+      ? 'इस महीने की पुरानी एंट्रीज़ अपडेट करें'
+      : 'Apply new rate to this month\'s entries';
+  String applyRateToMonthSub(String monthLabel, int count) => hindi
+      ? '$monthLabel की $count दर्ज हाजिरी नए रेट से जुड़ेंगी'
+      : 'Recalculate $count saved days in $monthLabel with this rate';
+  String ratesUpdatedToast(int count) => hindi
+      ? '$count दिनों की कमाई नए रेट पर अपडेट हुई'
+      : 'Updated rates for $count entries';
+
   String get monthlyDaysBasis =>
       hindi ? 'मासिक दिन गणना' : 'Monthly Days Basis';
   String get basisCalendar =>
@@ -121,8 +143,10 @@ class AppStrings {
 
   // Lebar Book Tab
   String get netPayable => hindi ? 'बकाया सैलरी' : 'Net Payable';
-  String get totalEarned => hindi ? 'कुल कमाई' : 'Total Earned';
-  String get daysWorked => hindi ? 'कुल दिन' : 'Days';
+  String get totalEarned => hindi ? 'कुल कमाई' : 'Gross Earned';
+  String get basePayLabel => hindi ? 'बेस कमाई' : 'Base Pay';
+  String get otPayLabel => hindi ? 'ओवरटाइम' : 'OT Pay';
+  String get daysWorked => hindi ? 'दिन' : 'Days';
   String get overtime => hindi ? 'ओवरटाइम' : 'Overtime';
   String get advance => hindi ? 'एडवांस' : 'Advance';
   String get advanceKharchi =>
@@ -132,12 +156,21 @@ class AppStrings {
   String get absent => hindi ? 'छुट्टी (A)' : 'Absent (A)';
   String get quickMarkToday =>
       hindi ? 'आज की हाजिरी लगाएँ' : 'Mark Today\'s Attendance';
-  String get pendingTodayBadge => hindi ? 'हाजिरी बाकी' : 'Pending';
-  String get todayMarked => hindi ? 'आज की हाजिरी दर्ज है' : 'Today is marked';
+  String get pendingTodayBadge => hindi ? 'बाकी' : 'Pending';
+  String get todayMarked => hindi ? 'आज दर्ज' : 'Marked';
   String get tapDayHint => hindi
-      ? 'किसी भी तारीख पर टैप करके हाजिरी, OT, एडवांस या फोटो प्रूफ जोड़ें'
-      : 'Tap any date to mark attendance, OT, advance or photo proof';
+      ? 'तारीख पर टैप कर OT, खर्ची या फोटो जोड़ें'
+      : 'Tap any date for OT, Advance or Proof';
   String get statusLabel => hindi ? 'हाजिरी स्टेटस' : 'Attendance Status';
+  String get customDayRatesLabel => hindi
+      ? 'आज का कस्टम रेट (विशेष ड्यूटी / बदला रेट)'
+      : 'Custom Rate Override (This Day Only)';
+  String get liveReceiptTitle =>
+      hindi ? 'आज का कुल हिसाब (लाइव)' : 'Live Day Calculation';
+  String get filterAll => hindi ? 'सभी' : 'All';
+  String get filterOt => 'OT';
+  String get filterAdvance => hindi ? 'खर्ची' : 'Advance';
+  String get filterPhotos => hindi ? 'फोटो' : 'Photos';
   String get otHoursLabel =>
       hindi ? 'ओवरटाइम घंटे (OT)' : 'Overtime Hours (OT)';
   String get customOtHint =>
@@ -187,6 +220,11 @@ class AppStrings {
       hindi ? 'किसको कितना देना है' : 'Settlement (Who Owes Whom)';
   String get allSettled => hindi ? 'सब हिसाब बराबर है!' : 'All Settled Up!';
   String get paidButton => hindi ? 'चुकता / Paid' : 'Paid';
+  String get settledPaymentsTitle =>
+      hindi ? 'चुकता हो चुके भुगतान' : 'Recorded Payments';
+  String get undoLabel => hindi ? 'वापस लें' : 'Undo';
+  String get selectAllLabel => hindi ? 'सभी चुनें' : 'Select All';
+  String get clearAllLabel => hindi ? 'हटाएँ' : 'Clear';
   String get markPaidTitle =>
       hindi ? 'हिसाब चुकता दर्ज करें?' : 'Record Payment?';
   String get whatsappShareHisab =>

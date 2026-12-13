@@ -50,8 +50,10 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
         workerName: settings.userName,
         wageType: settings.wageType,
         baseRate: settings.baseRate,
-        otRate: settings.otRatePerHour,
+        otRate: settings.effectiveOtRateFor(month.year, month.month),
         monthlyBasis: settings.monthlyBasis,
+        otRateMode: settings.otRateMode,
+        shiftHours: settings.shiftHours,
         monthEntries: monthEntries,
         summary: summary,
       );
@@ -192,11 +194,19 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
       fallbackBaseRate: settings.baseRate,
       fallbackOtRate: settings.otRatePerHour,
       monthlyBasis: settings.monthlyBasis,
+      otRateMode: settings.otRateMode,
+      shiftHours: settings.shiftHours,
     );
 
+    final effOt = settings.effectiveOtRateFor(
+      selectedMonth.year,
+      selectedMonth.month,
+    );
+    final otBadge = settings.otRateMode.shortBadge;
+    final otSuffix = otBadge.isNotEmpty ? ' ($otBadge)' : '';
     final wageSummaryText = settings.wageType == WageType.daily
-        ? '${strings.dailyWageShort}: ${AppFormatters.formatInr(settings.baseRate, decimalIfNeeded: false)} • OT ${AppFormatters.formatInr(settings.otRatePerHour, decimalIfNeeded: false)}/h'
-        : '${strings.monthlySalaryShort}: ${AppFormatters.formatInr(settings.baseRate, decimalIfNeeded: false)} • OT ${AppFormatters.formatInr(settings.otRatePerHour, decimalIfNeeded: false)}/h';
+        ? '${strings.dailyWageShort}: ${AppFormatters.formatInr(settings.baseRate)} • OT ${AppFormatters.formatInr(effOt)}/h$otSuffix'
+        : '${strings.monthlySalaryShort}: ${AppFormatters.formatInr(settings.baseRate)} • OT ${AppFormatters.formatInr(effOt)}/h$otSuffix';
 
     return CustomScrollView(
       slivers: [

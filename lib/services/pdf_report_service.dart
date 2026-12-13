@@ -26,6 +26,8 @@ class PdfReportService {
     required double baseRate,
     required double otRate,
     required MonthlyBasis monthlyBasis,
+    OtRateMode otRateMode = OtRateMode.fixedHourly,
+    double shiftHours = 8.0,
     required List<AttendanceEntry> monthEntries,
     required MonthlySalarySummary summary,
   }) async {
@@ -127,7 +129,8 @@ class PdfReportService {
                       ),
                     ),
                     pw.Text(
-                      'OT Rate: ${AppFormatters.formatAsciiInr(otRate)}/hr',
+                      'OT Rate: ${AppFormatters.formatAsciiInr(otRate)}/hr'
+                      '${otRateMode.shortBadge.isNotEmpty ? ' (${otRateMode.shortBadge} / ${AppFormatters.formatHours(shiftHours)} shift)' : ''}',
                       style: const pw.TextStyle(fontSize: 10),
                     ),
                   ],
@@ -244,32 +247,48 @@ class PdfReportService {
                 vertical: 5,
               ),
               columnWidths: {
-                0: const pw.FlexColumnWidth(1.5),
-                1: const pw.FlexColumnWidth(1.0),
-                2: const pw.FlexColumnWidth(1.0),
-                3: const pw.FlexColumnWidth(1.4),
-                4: const pw.FlexColumnWidth(2.6),
+                0: const pw.FlexColumnWidth(1.4),
+                1: const pw.FlexColumnWidth(0.9),
+                2: const pw.FlexColumnWidth(0.9),
+                3: const pw.FlexColumnWidth(1.2),
+                4: const pw.FlexColumnWidth(1.3),
+                5: const pw.FlexColumnWidth(2.2),
               },
               headers: const [
                 'Date',
                 'Status',
                 'OT',
                 'Advance',
+                'Earned',
                 'Note / Proof',
               ],
               data: [
                 for (final e in sorted)
-                  [
-                    e.dateKey,
-                    e.status.shortCode,
-                    e.otHours > 0 ? AppFormatters.formatHours(e.otHours) : '-',
-                    e.advanceAmount > 0
-                        ? AppFormatters.formatAsciiInr(e.advanceAmount)
-                        : '-',
-                    '${e.note.trim().isEmpty ? '' : '${_asciiSafe(e.note)} '}'
-                            '${e.photoPaths.isNotEmpty ? '[${e.photoPaths.length} photo]' : ''}'
-                        .trim(),
-                  ],
+                  () {
+                    final b = SalaryCalculator.breakdownForEntry(
+                      entry: e,
+                      fallbackWageType: wageType,
+                      fallbackBaseRate: baseRate,
+                      fallbackOtRate: otRate,
+                      monthlyBasis: monthlyBasis,
+                      otRateMode: otRateMode,
+                      shiftHours: shiftHours,
+                    );
+                    return [
+                      e.dateKey,
+                      e.status.shortCode,
+                      e.otHours > 0
+                          ? AppFormatters.formatHours(e.otHours)
+                          : '-',
+                      e.advanceAmount > 0
+                          ? AppFormatters.formatAsciiInr(e.advanceAmount)
+                          : '-',
+                      AppFormatters.formatAsciiInr(b.grossEarnings),
+                      '${e.note.trim().isEmpty ? '' : '${_asciiSafe(e.note)} '}'
+                              '${e.photoPaths.isNotEmpty ? '[${e.photoPaths.length} photo]' : ''}'
+                          .trim(),
+                    ];
+                  }(),
               ],
             ),
           if (proofItems.isNotEmpty) ...[

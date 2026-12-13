@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/core/widgets/photo_viewer_page.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
@@ -42,13 +45,24 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
   late final TextEditingController _otCtrl;
   late final TextEditingController _advanceCtrl;
   late final TextEditingController _noteCtrl;
+  late final TextEditingController _customDailyCtrl;
+  late final TextEditingController _customOtCtrl;
   late List<String> _photos;
   bool _processingPhoto = false;
+  bool _editDayRates = false;
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
+    final settings = context.read<SettingsController>();
+    final defaultDaily = (e != null && e.dailyRateSnapshot > 0)
+        ? e.dailyRateSnapshot
+        : settings.effectiveDailyRateFor(widget.date.year, widget.date.month);
+    final defaultOt = (e != null && e.otRateSnapshot > 0)
+        ? e.otRateSnapshot
+        : settings.effectiveOtRateFor(widget.date.year, widget.date.month);
+
     _status = e?.status ?? AttendanceStatus.present;
     _otCtrl = TextEditingController(
       text: (e != null && e.otHours > 0) ? _trimNum(e.otHours) : '0',
@@ -57,28 +71,44 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
       text: (e != null && e.advanceAmount > 0) ? _trimNum(e.advanceAmount) : '',
     );
     _noteCtrl = TextEditingController(text: e?.note ?? '');
+    _customDailyCtrl = TextEditingController(text: _trimNum(defaultDaily));
+    _customOtCtrl = TextEditingController(text: _trimNum(defaultOt));
     _photos = List<String>.from(e?.photoPaths ?? const []);
   }
 
-  String _trimNum(double v) => (v - v.roundToDouble()).abs() < 0.01
-      ? v.round().toString()
-      : v.toString();
+  String _trimNum(double v) {
+    final rounded = (v * 100).round() / 100.0;
+    if ((rounded - rounded.roundToDouble()).abs() < 0.005) {
+      return rounded.round().toString();
+    }
+    if (((rounded * 10) - (rounded * 10).roundToDouble()).abs() < 0.05) {
+      return rounded.toStringAsFixed(1);
+    }
+    return rounded.toStringAsFixed(2);
+  }
 
   @override
   void dispose() {
     _otCtrl.dispose();
     _advanceCtrl.dispose();
     _noteCtrl.dispose();
+    _customDailyCtrl.dispose();
+    _customOtCtrl.dispose();
     super.dispose();
   }
 
   void _setOtHours(double hours) {
+    HapticFeedback.selectionClick();
     setState(() {
       _otCtrl.text = _trimNum(hours.clamp(0, 24));
+      if (hours > 0 && _status == AttendanceStatus.absent) {
+        _status = AttendanceStatus.present;
+      }
     });
   }
 
   void _addAdvance(double add) {
+    HapticFeedback.selectionClick();
     final curr = double.tryParse(_advanceCtrl.text.trim()) ?? 0;
     setState(() {
       _advanceCtrl.text = _trimNum(curr + add);
@@ -113,6 +143,12 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
     final attendance = context.read<AttendanceController>();
     final ot = double.tryParse(_otCtrl.text.trim()) ?? 0;
     final adv = double.tryParse(_advanceCtrl.text.trim()) ?? 0;
+    final customDaily = _editDayRates
+        ? double.tryParse(_customDailyCtrl.text.trim())
+        : null;
+    final customOt = _editDayRates
+        ? double.tryParse(_customOtCtrl.text.trim())
+        : null;
 
     await attendance.saveEntry(
       date: widget.date,
@@ -122,6 +158,8 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
       note: _noteCtrl.text,
       photoPaths: _photos,
       settings: settings,
+      customDailyRate: customDaily,
+      customOtRate: customOt,
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -137,11 +175,45 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
     final settings = context.watch<SettingsController>();
     final strings = settings.strings;
     final tokens = context.tokens;
+    final scheme = context.colors;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final dateTitle = AppDateUtils.formatShortDate(
-      widget.date,
-      hindi: strings.hindi,
+    final dateTitle =
+        '${AppDateUtils.formatShortDate(widget.date, hindi: strings.hindi)} • '
+        '${AppDateUtils.weekdayShort(widget.date, hindi: strings.hindi)}';
+
+    final existing = widget.existing;
+    final fallbackDaily = (existing != null && existing.dailyRateSnapshot > 0)
+        ? existing.dailyRateSnapshot
+        : settings.effectiveDailyRateFor(widget.date.year, widget.date.month);
+    final fallbackOt = (existing != null && existing.otRateSnapshot > 0)
+        ? existing.otRateSnapshot
+        : settings.effectiveOtRateFor(widget.date.year, widget.date.month);
+
+    final activeDaily = _editDayRates
+        ? (double.tryParse(_customDailyCtrl.text.trim()) ?? fallbackDaily)
+        : fallbackDaily;
+    final activeOtRate = _editDayRates
+        ? (double.tryParse(_customOtCtrl.text.trim()) ?? fallbackOt)
+        : fallbackOt;
+
+    final otHours = (double.tryParse(_otCtrl.text.trim()) ?? 0).clamp(
+      0.0,
+      24.0,
     );
+    final advance = (double.tryParse(_advanceCtrl.text.trim()) ?? 0).clamp(
+      0.0,
+      double.infinity,
+    );
+    final preview = SalaryCalculator.previewDayBreakdown(
+      status: _status,
+      otHours: otHours,
+      advanceAmount: advance,
+      dailyRate: activeDaily,
+      otRate: activeOtRate,
+    );
+
+    final halfShift = ((settings.shiftHours / 2) * 2).round() / 2.0;
+    final fullShift = settings.shiftHours;
 
     return SafeArea(
       top: false,
@@ -178,7 +250,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
                 strings.statusLabel,
                 style: TextStyle(
@@ -215,33 +287,166 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                       label: strings.absent,
                       color: tokens.absent,
                       selected: _status == AttendanceStatus.absent,
-                      onTap: () =>
-                          setState(() => _status = AttendanceStatus.absent),
+                      onTap: () {
+                        setState(() {
+                          _status = AttendanceStatus.absent;
+                          _otCtrl.text = '0';
+                        });
+                      },
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                strings.otHoursLabel,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.muted,
+              const SizedBox(height: 12),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _editDayRates = !_editDayRates),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _editDayRates ? scheme.primary : tokens.cardBorder,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.wallet, size: 15, color: scheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          strings.hindi
+                              ? 'रेट: ${AppFormatters.formatInr(activeDaily)}/दिन • OT ${AppFormatters.formatInr(activeOtRate)}/घं'
+                              : 'Rate: ${AppFormatters.formatInr(activeDaily)}/d • OT ${AppFormatters.formatInr(activeOtRate)}/h',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _editDayRates ? strings.done : strings.edit,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+              ),
+              AnimatedSize(
+                duration: Express.quick,
+                curve: Express.settle,
+                child: _editDayRates
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _customDailyCtrl,
+                                onChanged: (_) => setState(() {}),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: InputDecoration(
+                                  labelText: strings.dailyRateLabel,
+                                  prefixText: '₹ ',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _customOtCtrl,
+                                onChanged: (_) => setState(() {}),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: InputDecoration(
+                                  labelText: strings.otRateLabel,
+                                  prefixText: '₹ ',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      strings.otHoursLabel,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.muted,
+                      ),
+                    ),
+                  ),
+                  if (otHours > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.proof.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${AppFormatters.formatHoursVerbose(otHours, hindi: strings.hindi)} = ${AppFormatters.formatInr(preview.otPay)}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: tokens.proof,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 7,
+                runSpacing: 7,
                 children: [
-                  for (final hrs in [0.0, 1.0, 2.0, 3.0, 4.0])
-                    ActionChip(
+                  for (final hrs in [
+                    0.0,
+                    1.0,
+                    2.0,
+                    3.0,
+                    halfShift,
+                    fullShift,
+                  ].toSet())
+                    ChoiceChip(
                       label: Text(
-                        hrs == 0 ? '0h' : '+${hrs.round()}h',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        hrs == 0
+                            ? '0h'
+                            : hrs == halfShift && halfShift >= 4
+                            ? '+${_trimNum(hrs)}h (½)'
+                            : hrs == fullShift
+                            ? '+${_trimNum(hrs)}h (1d)'
+                            : '+${_trimNum(hrs)}h',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      onPressed: () => _setOtHours(hrs),
+                      selected: (otHours - hrs).abs() < 0.01,
+                      onSelected: (_) => _setOtHours(hrs),
                     ),
                 ],
               ),
@@ -249,16 +454,15 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
               Row(
                 children: [
                   IconButton.filledTonal(
-                    onPressed: () {
-                      final curr = double.tryParse(_otCtrl.text.trim()) ?? 0;
-                      _setOtHours(curr - 0.5);
-                    },
+                    onPressed: () => _setOtHours(otHours - 0.5),
+                    tooltip: '-30m',
                     icon: const Icon(LucideIcons.minus, size: 18),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: TextField(
                       controller: _otCtrl,
+                      onChanged: (_) => setState(() {}),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
@@ -269,19 +473,29 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   IconButton.filledTonal(
-                    onPressed: () {
-                      final curr = double.tryParse(_otCtrl.text.trim()) ?? 0;
-                      _setOtHours(curr + 0.5);
-                    },
+                    onPressed: () => _setOtHours(otHours + 0.5),
+                    tooltip: '+30m',
                     icon: const Icon(LucideIcons.plus, size: 18),
+                  ),
+                  const SizedBox(width: 6),
+                  ActionChip(
+                    label: const Text(
+                      '+15m',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    onPressed: () => _setOtHours(otHours + 0.25),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextField(
                 controller: _advanceCtrl,
+                onChanged: (_) => setState(() {}),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -295,14 +509,14 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final amt in [200.0, 500.0, 1000.0])
+                  for (final amt in [100.0, 200.0, 500.0, 1000.0])
                     ActionChip(
                       label: Text('+₹${amt.round()}'),
                       onPressed: () => _addAdvance(amt),
                     ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               TextField(
                 controller: _noteCtrl,
                 textCapitalization: TextCapitalization.sentences,
@@ -312,7 +526,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                   prefixIcon: const Icon(LucideIcons.notebookText, size: 18),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Text(
                 strings.photoProof,
                 style: TextStyle(
@@ -409,8 +623,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                     : Container(
                                         width: 84,
                                         height: 84,
-                                        color:
-                                            context.colors.surfaceContainerHigh,
+                                        color: scheme.surfaceContainerHigh,
                                         child: const Icon(LucideIcons.imageOff),
                                       ),
                               ),
@@ -445,7 +658,59 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          strings.liveReceiptTitle,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        Text(
+                          AppFormatters.formatInr(preview.netEarnings),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: preview.netEarnings >= 0
+                                ? scheme.primary
+                                : tokens.absent,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      strings.hindi
+                          ? 'बेस ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − एडवांस ${AppFormatters.formatInr(preview.advanceAmount)}'
+                          : 'Base ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − Advance ${AppFormatters.formatInr(preview.advanceAmount)}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: _processingPhoto ? null : _save,
                 icon: const Icon(LucideIcons.check, size: 18),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
@@ -11,12 +12,22 @@ import 'package:lebar_book/features/lebar_book/widgets/attendance_calendar.dart'
 import 'package:lebar_book/features/lebar_book/widgets/day_entry_sheet.dart';
 import 'package:lebar_book/features/lebar_book/widgets/summary_card.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/features/reports_settings/widgets/attendance_share_card.dart';
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-class LebarBookPage extends StatelessWidget {
+enum _LogFilter { all, ot, advance, photos }
+
+class LebarBookPage extends StatefulWidget {
   const LebarBookPage({super.key});
+
+  @override
+  State<LebarBookPage> createState() => _LebarBookPageState();
+}
+
+class _LebarBookPageState extends State<LebarBookPage> {
+  _LogFilter _filter = _LogFilter.all;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +35,7 @@ class LebarBookPage extends StatelessWidget {
     final attendance = context.watch<AttendanceController>();
     final strings = settings.strings;
     final tokens = context.tokens;
+    final scheme = context.colors;
     final month = attendance.selectedMonth;
     final today = AppDateUtils.dateOnly(DateTime.now());
     final todayEntry = attendance.entryForDate(today);
@@ -43,15 +55,47 @@ class LebarBookPage extends StatelessWidget {
       for (final e in monthEntries) e.dateKey: e,
     };
 
+    final filteredEntries = switch (_filter) {
+      _LogFilter.all => monthEntries,
+      _LogFilter.ot => monthEntries.where((e) => e.otHours > 0).toList(),
+      _LogFilter.advance =>
+        monthEntries.where((e) => e.advanceAmount > 0).toList(),
+      _LogFilter.photos =>
+        monthEntries.where((e) => e.photoPaths.isNotEmpty).toList(),
+    };
+
+    final divisor = SalaryCalculator.divisorForMonth(
+      basis: settings.monthlyBasis,
+      year: month.year,
+      month: month.month,
+    );
     final rateSuffix = settings.wageType == WageType.daily
         ? (strings.hindi ? '/दिन' : '/day')
         : (strings.hindi ? '/माह' : '/mo');
-    final modeLabel = settings.wageType == WageType.daily
-        ? strings.dailyWageShort
-        : strings.monthlySalaryShort;
+    final modeDetail = settings.wageType == WageType.daily
+        ? '${strings.dailyWageShort} • ${AppFormatters.formatHours(settings.shiftHours)}'
+        : '${strings.monthlySalaryShort} (${divisor}d)';
     final subtitleText = settings.userName.isNotEmpty
-        ? '${settings.userName} • $modeLabel'
-        : modeLabel;
+        ? '${settings.userName} • $modeDetail'
+        : modeDetail;
+
+    final currentOtRate = settings.effectiveOtRateFor(month.year, month.month);
+    final otBadge = settings.otRateMode.shortBadge;
+    final otRateDisplay =
+        '${AppFormatters.formatInr(currentOtRate)}/h${otBadge.isNotEmpty ? ' ($otBadge)' : ''}';
+
+    final todayStatusColor = todayEntry == null
+        ? tokens.muted
+        : switch (todayEntry.status) {
+            AttendanceStatus.present => tokens.present,
+            AttendanceStatus.halfDay => tokens.halfDay,
+            AttendanceStatus.absent => tokens.absent,
+          };
+    final todayBreakdown = todayEntry != null
+        ? attendance.breakdownForEntry(todayEntry, settings)
+        : null;
+
+    final halfShiftHours = ((settings.shiftHours / 2) * 2).round() / 2.0;
 
     return CustomScrollView(
       slivers: [
@@ -59,56 +103,87 @@ class LebarBookPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
           sliver: SliverList.list(
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings.tabLebarBook,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.tabLebarBook,
+                          style: const TextStyle(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
-                      Text(
-                        subtitleText,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.muted,
+                        Text(
+                          subtitleText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.muted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  ActionChip(
-                    avatar: Icon(
-                      LucideIcons.wallet,
-                      size: 15,
-                      color: context.colors.primary,
-                    ),
-                    label: Text(
-                      '${AppFormatters.formatInr(settings.baseRate, decimalIfNeeded: false)}$rateSuffix • '
-                      'OT ${AppFormatters.formatInr(settings.otRatePerHour, decimalIfNeeded: false)}/h',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                  const SizedBox(width: 8),
+                  ExpressSquish(
+                    haptic: true,
+                    onTap: () => SalarySetupSheet.show(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: tokens.cardBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            LucideIcons.wallet,
+                            size: 14,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 190),
+                            child: Text(
+                              '${AppFormatters.formatInr(settings.baseRate)}$rateSuffix • OT $otRateDisplay',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            LucideIcons.pencil,
+                            size: 11.5,
+                            color: tokens.muted,
+                          ),
+                        ],
                       ),
                     ),
-                    onPressed: () => SalarySetupSheet.show(context),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Entrance(
                 index: 0,
                 child: ExpressCard(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(13),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -133,11 +208,9 @@ class LebarBookPage extends StatelessWidget {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color:
-                                        (todayEntry == null
-                                                ? tokens.halfDay
-                                                : tokens.present)
-                                            .withValues(alpha: 0.16),
+                                    color: todayStatusColor.withValues(
+                                      alpha: todayEntry == null ? 0.14 : 0.18,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
@@ -149,33 +222,82 @@ class LebarBookPage extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
-                                      color: todayEntry == null
-                                          ? tokens.halfDay
-                                          : tokens.present,
+                                      color: todayStatusColor,
                                     ),
                                   ),
                                 ),
+                                if (todayBreakdown != null &&
+                                    todayBreakdown.grossEarnings > 0)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primary.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      AppFormatters.formatInr(
+                                        todayBreakdown.grossEarnings,
+                                        showPlus: true,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: scheme.primary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                          TextButton.icon(
-                            onPressed: () => DayEntrySheet.show(
+                          const SizedBox(width: 6),
+                          ExpressSquish(
+                            haptic: true,
+                            onTap: () => DayEntrySheet.show(
                               context,
                               date: today,
                               existing: todayEntry,
                             ),
-                            style: TextButton.styleFrom(
+                            child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
+                                horizontal: 10,
+                                vertical: 6,
                               ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            icon: const Icon(LucideIcons.camera, size: 15),
-                            label: Text(
-                              strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
-                              style: const TextStyle(fontSize: 12.5),
+                              decoration: BoxDecoration(
+                                color: scheme.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: scheme.primary.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    LucideIcons.slidersHorizontal,
+                                    size: 13,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    strings.hindi
+                                        ? 'OT / खर्ची'
+                                        : 'OT / Extras',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -204,7 +326,7 @@ class LebarBookPage extends StatelessWidget {
                           Expanded(
                             child: _QuickStatusBtn(
                               label: 'HD',
-                              sublabel: strings.hindi ? 'आधा दिन' : 'Half',
+                              sublabel: strings.hindi ? 'आधा दिन' : 'Half Day',
                               color: tokens.halfDay,
                               selected:
                                   todayEntry?.status ==
@@ -237,6 +359,89 @@ class LebarBookPage extends StatelessWidget {
                           ),
                         ],
                       ),
+                      AnimatedSize(
+                        duration: Express.quick,
+                        curve: Express.settle,
+                        child:
+                            todayEntry != null &&
+                                todayEntry.status != AttendanceStatus.absent
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 9),
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      _QuickActionChip(
+                                        icon: LucideIcons.clock,
+                                        label: '+1h OT',
+                                        tint: tokens.proof,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          attendance.quickAddTodayOt(
+                                            1,
+                                            settings,
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _QuickActionChip(
+                                        icon: LucideIcons.clock,
+                                        label: '+2h OT',
+                                        tint: tokens.proof,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          attendance.quickAddTodayOt(
+                                            2,
+                                            settings,
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _QuickActionChip(
+                                        icon: LucideIcons.zap,
+                                        label:
+                                            '+${AppFormatters.formatHours(halfShiftHours)} (½)',
+                                        tint: scheme.primary,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          attendance.quickAddTodayOt(
+                                            halfShiftHours,
+                                            settings,
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _QuickActionChip(
+                                        icon: LucideIcons.handCoins,
+                                        label: strings.hindi
+                                            ? '₹ खर्ची'
+                                            : '₹ Advance',
+                                        tint: tokens.halfDay,
+                                        onTap: () => DayEntrySheet.show(
+                                          context,
+                                          date: today,
+                                          existing: todayEntry,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      _QuickActionChip(
+                                        icon: LucideIcons.camera,
+                                        label: strings.hindi
+                                            ? 'प्रूफ फोटो'
+                                            : 'Proof',
+                                        tint: tokens.proof,
+                                        onTap: () => DayEntrySheet.show(
+                                          context,
+                                          date: today,
+                                          existing: todayEntry,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ),
                 ),
@@ -248,6 +453,12 @@ class LebarBookPage extends StatelessWidget {
                   summary: summary,
                   strings: strings,
                   monthLabel: monthLabel,
+                  onShareTap: () => AttendanceShareCardDialog.show(
+                    context,
+                    workerName: settings.userName,
+                    summary: summary,
+                    strings: strings,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -271,18 +482,64 @@ class LebarBookPage extends StatelessWidget {
               Text(
                 strings.tapDayHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: tokens.muted),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11.5, color: tokens.muted),
               ),
               const SizedBox(height: 16),
-              Text(
-                '${strings.monthLogTitle} (${monthEntries.length})',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${strings.monthLogTitle} (${monthEntries.length})',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              if (monthEntries.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _FilterPill(
+                        label: '${strings.filterAll} (${monthEntries.length})',
+                        selected: _filter == _LogFilter.all,
+                        onTap: () => setState(() => _filter = _LogFilter.all),
+                      ),
+                      const SizedBox(width: 6),
+                      _FilterPill(
+                        label:
+                            '${strings.filterOt} (${monthEntries.where((e) => e.otHours > 0).length})',
+                        selected: _filter == _LogFilter.ot,
+                        onTap: () => setState(() => _filter = _LogFilter.ot),
+                      ),
+                      const SizedBox(width: 6),
+                      _FilterPill(
+                        label:
+                            '${strings.filterAdvance} (${monthEntries.where((e) => e.advanceAmount > 0).length})',
+                        selected: _filter == _LogFilter.advance,
+                        onTap: () =>
+                            setState(() => _filter = _LogFilter.advance),
+                      ),
+                      const SizedBox(width: 6),
+                      _FilterPill(
+                        label:
+                            '${strings.filterPhotos} (${monthEntries.where((e) => e.photoPaths.isNotEmpty).length})',
+                        selected: _filter == _LogFilter.photos,
+                        onTap: () =>
+                            setState(() => _filter = _LogFilter.photos),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
-              if (monthEntries.isEmpty)
+              if (filteredEntries.isEmpty)
                 ExpressCard(
                   padding: const EdgeInsets.all(20),
                   child: Text(
@@ -292,28 +549,117 @@ class LebarBookPage extends StatelessWidget {
                   ),
                 )
               else
-                for (var i = 0; i < monthEntries.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Entrance(
-                      index: i,
-                      child: _EntryLogTile(
-                        entry: monthEntries[i],
+                ExpressGroup(
+                  children: [
+                    for (final entry in filteredEntries)
+                      _EntryLogTile(
+                        entry: entry,
+                        breakdown: attendance.breakdownForEntry(
+                          entry,
+                          settings,
+                        ),
                         hindi: strings.hindi,
                         onTap: () => DayEntrySheet.show(
                           context,
-                          date: AppDateUtils.parseDayKey(
-                            monthEntries[i].dateKey,
-                          ),
-                          existing: monthEntries[i],
+                          date: AppDateUtils.parseDayKey(entry.dateKey),
+                          existing: entry,
                         ),
                       ),
-                    ),
-                  ),
+                  ],
+                ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _QuickActionChip extends StatelessWidget {
+  const _QuickActionChip({
+    required this.icon,
+    required this.label,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color tint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpressSquish(
+      haptic: true,
+      scale: 0.94,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: tint.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12.5, color: tint),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: tint,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colors;
+    return ExpressSquish(
+      haptic: true,
+      scale: 0.95,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Express.fast,
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.16)
+              : scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: selected ? scheme.primary : context.tokens.cardBorder,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: selected ? scheme.primary : context.tokens.muted,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -389,11 +735,13 @@ class _QuickStatusBtn extends StatelessWidget {
 class _EntryLogTile extends StatelessWidget {
   const _EntryLogTile({
     required this.entry,
+    required this.breakdown,
     required this.hindi,
     required this.onTap,
   });
 
   final AttendanceEntry entry;
+  final DailyEarningsBreakdown breakdown;
   final bool hindi;
   final VoidCallback onTap;
 
@@ -401,6 +749,7 @@ class _EntryLogTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final date = AppDateUtils.parseDayKey(entry.dateKey);
+    final weekday = AppDateUtils.weekdayShort(date, hindi: hindi);
     final statusColor = switch (entry.status) {
       AttendanceStatus.present => tokens.present,
       AttendanceStatus.halfDay => tokens.halfDay,
@@ -409,7 +758,6 @@ class _EntryLogTile extends StatelessWidget {
 
     return ExpressCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      radius: 18,
       haptic: true,
       onTap: onTap,
       child: Row(
@@ -437,47 +785,78 @@ class _EntryLogTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppDateUtils.formatShortDate(date, hindi: hindi),
+                  '${AppDateUtils.formatShortDate(date, hindi: hindi)} • $weekday',
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (entry.note.isNotEmpty)
-                  Text(
-                    entry.note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: tokens.muted),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      entry.note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: tokens.muted),
+                    ),
                   ),
+                if (entry.otHours > 0 ||
+                    entry.advanceAmount > 0 ||
+                    entry.photoPaths.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 4,
+                    children: [
+                      if (entry.otHours > 0)
+                        _MiniBadge(
+                          text:
+                              '+${AppFormatters.formatHours(entry.otHours)} OT',
+                          color: tokens.proof,
+                        ),
+                      if (entry.advanceAmount > 0)
+                        _MiniBadge(
+                          text:
+                              '-${AppFormatters.formatInr(entry.advanceAmount)}',
+                          color: tokens.halfDay,
+                        ),
+                      if (entry.photoPaths.isNotEmpty)
+                        _MiniBadge(
+                          text: '📷 ${entry.photoPaths.length}',
+                          color: tokens.proof,
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-          Wrap(
-            spacing: 6,
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(
+                AppFormatters.formatInr(breakdown.grossEarnings),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w900,
+                  color: breakdown.grossEarnings > 0
+                      ? statusColor
+                      : tokens.muted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
               if (entry.otHours > 0)
-                _MiniBadge(
-                  text: '+${AppFormatters.formatHours(entry.otHours)}',
-                  color: tokens.proof,
-                ),
-              if (entry.advanceAmount > 0)
-                _MiniBadge(
-                  text:
-                      '-${AppFormatters.formatInr(entry.advanceAmount, decimalIfNeeded: false)}',
-                  color: tokens.halfDay,
-                ),
-              if (entry.photoPaths.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: tokens.proof.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    LucideIcons.camera,
-                    size: 13,
+                Text(
+                  hindi
+                      ? 'OT ${AppFormatters.formatInr(breakdown.otPay)}'
+                      : 'OT ${AppFormatters.formatInr(breakdown.otPay)}',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
                     color: tokens.proof,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
             ],
@@ -497,15 +876,15 @@ class _MiniBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: 11,
           fontWeight: FontWeight.w800,
           color: color,
         ),

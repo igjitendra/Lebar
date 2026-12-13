@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
@@ -27,6 +28,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   int _page = 0;
   WageType _wageType = WageType.daily;
   MonthlyBasis _monthlyBasis = MonthlyBasis.calendarDays;
+  OtRateMode _otMode = OtRateMode.fixedHourly;
+  double _shiftHours = 8.0;
 
   @override
   void dispose() {
@@ -63,22 +66,33 @@ class _OnboardingPageState extends State<OnboardingPage> {
       baseRate: base < 0 ? 0 : base,
       otRatePerHour: ot < 0 ? 0 : ot,
       monthlyBasis: skip ? MonthlyBasis.calendarDays : _monthlyBasis,
+      otRateMode: skip ? OtRateMode.fixedHourly : _otMode,
+      shiftHours: skip ? 8.0 : _shiftHours,
     );
   }
 
   double _previewMonthlyExample() {
+    final now = DateTime.now();
     final base = double.tryParse(_baseRateCtrl.text.trim()) ?? 0;
     final ot = double.tryParse(_otRateCtrl.text.trim()) ?? 0;
-    if (_wageType == WageType.daily) {
-      return (26 * base) + (10 * ot);
-    }
-    final divisor = switch (_monthlyBasis) {
-      MonthlyBasis.calendarDays => 30,
-      MonthlyBasis.fixed26 => 26,
-      MonthlyBasis.fixed30 => 30,
-    };
-    final dayRate = divisor > 0 ? base / divisor : 0;
-    return (26 * dayRate) + (10 * ot);
+    final dayRate = SalaryCalculator.effectiveDailyRate(
+      wageType: _wageType,
+      baseRate: base < 0 ? 0 : base,
+      monthlyBasis: _monthlyBasis,
+      year: now.year,
+      month: now.month,
+    );
+    final otRate = SalaryCalculator.effectiveOtRate(
+      wageType: _wageType,
+      baseRate: base < 0 ? 0 : base,
+      monthlyBasis: _monthlyBasis,
+      otRateMode: _otMode,
+      customOtRate: ot,
+      shiftHours: _shiftHours,
+      year: now.year,
+      month: now.month,
+    );
+    return (26 * dayRate) + (10 * otRate);
   }
 
   @override
@@ -141,6 +155,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             otRateCtrl: _otRateCtrl,
                             wageType: _wageType,
                             monthlyBasis: _monthlyBasis,
+                            otMode: _otMode,
+                            shiftHours: _shiftHours,
                             liveExampleTotal: _previewMonthlyExample(),
                             onWageTypeChanged: (next) {
                               setState(() {
@@ -157,6 +173,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             },
                             onBasisChanged: (b) =>
                                 setState(() => _monthlyBasis = b),
+                            onOtModeChanged: (m) => setState(() => _otMode = m),
+                            onShiftChanged: (s) =>
+                                setState(() => _shiftHours = s),
                             onRatesTyped: () => setState(() {}),
                           ),
                         ],
@@ -1023,9 +1042,13 @@ class _SalarySetupStep extends StatelessWidget {
     required this.otRateCtrl,
     required this.wageType,
     required this.monthlyBasis,
+    required this.otMode,
+    required this.shiftHours,
     required this.liveExampleTotal,
     required this.onWageTypeChanged,
     required this.onBasisChanged,
+    required this.onOtModeChanged,
+    required this.onShiftChanged,
     required this.onRatesTyped,
   });
 
@@ -1035,15 +1058,32 @@ class _SalarySetupStep extends StatelessWidget {
   final TextEditingController otRateCtrl;
   final WageType wageType;
   final MonthlyBasis monthlyBasis;
+  final OtRateMode otMode;
+  final double shiftHours;
   final double liveExampleTotal;
   final ValueChanged<WageType> onWageTypeChanged;
   final ValueChanged<MonthlyBasis> onBasisChanged;
+  final ValueChanged<OtRateMode> onOtModeChanged;
+  final ValueChanged<double> onShiftChanged;
   final VoidCallback onRatesTyped;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colors;
     final tokens = context.tokens;
+    final now = DateTime.now();
+    final parsedBase = double.tryParse(baseRateCtrl.text.trim()) ?? 0;
+    final parsedOt = double.tryParse(otRateCtrl.text.trim()) ?? 0;
+    final calcOt = SalaryCalculator.effectiveOtRate(
+      wageType: wageType,
+      baseRate: parsedBase < 0 ? 0 : parsedBase,
+      monthlyBasis: monthlyBasis,
+      otRateMode: otMode,
+      customOtRate: parsedOt,
+      shiftHours: shiftHours,
+      year: now.year,
+      month: now.month,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
@@ -1074,7 +1114,7 @@ class _SalarySetupStep extends StatelessWidget {
             strings.onbStep3Body,
             style: TextStyle(fontSize: 13.5, color: tokens.muted),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           TextField(
             controller: nameCtrl,
             textCapitalization: TextCapitalization.words,
@@ -1084,7 +1124,7 @@ class _SalarySetupStep extends StatelessWidget {
               prefixIcon: const Icon(LucideIcons.userRound, size: 18),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             strings.salaryModeTitle,
             style: TextStyle(
@@ -1115,7 +1155,7 @@ class _SalarySetupStep extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -1132,17 +1172,19 @@ class _SalarySetupStep extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: otRateCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+              if (otMode == OtRateMode.fixedHourly) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: otRateCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (_) => onRatesTyped(),
+                    decoration: InputDecoration(labelText: strings.otRateLabel),
                   ),
-                  onChanged: (_) => onRatesTyped(),
-                  decoration: InputDecoration(labelText: strings.otRateLabel),
                 ),
-              ),
+              ],
             ],
           ),
           AnimatedSize(
@@ -1150,7 +1192,7 @@ class _SalarySetupStep extends StatelessWidget {
             curve: Express.settle,
             child: wageType == WageType.monthly
                 ? Padding(
-                    padding: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.only(top: 10),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 6,
@@ -1166,7 +1208,43 @@ class _SalarySetupStep extends StatelessWidget {
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          Text(
+            strings.otModeTitle,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: tokens.muted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 7,
+            runSpacing: 6,
+            children: [
+              for (final m in OtRateMode.values)
+                ChoiceChip(
+                  label: Text(strings.otModeLabel(m)),
+                  selected: otMode == m,
+                  onSelected: (_) => onOtModeChanged(m),
+                ),
+            ],
+          ),
+          if (otMode != OtRateMode.fixedHourly) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 7,
+              children: [
+                for (final s in [8.0, 9.0, 10.0, 12.0])
+                  ChoiceChip(
+                    label: Text('${s.round()}h shift'),
+                    selected: (shiftHours - s).abs() < 0.05,
+                    onSelected: (_) => onShiftChanged(s),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
@@ -1180,14 +1258,9 @@ class _SalarySetupStep extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    strings.onbLiveExample(
-                      AppFormatters.formatInr(
-                        liveExampleTotal,
-                        decimalIfNeeded: false,
-                      ),
-                    ),
+                    '${strings.onbLiveExample(AppFormatters.formatInr(liveExampleTotal))} • OT ${AppFormatters.formatInr(calcOt)}/h',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                       color: scheme.primary,
                       fontFeatures: const [FontFeature.tabularFigures()],

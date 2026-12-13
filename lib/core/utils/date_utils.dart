@@ -152,4 +152,9 @@ class AppDateUtils {
     final src = hindi ? _hiWeekdaysShort : _enWeekdaysShort;
     return [for (var i = 0; i < 7; i++) src[(weekStart - 1 + i) % 7]];
   }
+
+  static String weekdayShort(DateTime date, {bool hindi = false}) {
+    final src = hindi ? _hiWeekdaysShort : _enWeekdaysShort;
+    return src[(date.weekday - 1).clamp(0, 6)];
+  }
 }
