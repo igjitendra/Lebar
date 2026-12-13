@@ -25,8 +25,14 @@ class FloatingNavBar extends StatelessWidget {
     final scheme = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
+    final maxBarWidth = (MediaQuery.sizeOf(context).width - 28).clamp(
+      240.0,
+      480.0,
+    );
+
     return Container(
-      padding: const EdgeInsets.all(6),
+      constraints: BoxConstraints(maxWidth: maxBarWidth),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: dark
             ? const Color(0xFF1E1E22).withValues(alpha: 0.96)
@@ -45,19 +51,22 @@ class FloatingNavBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < items.length; i++)
-            _NavPill(
-              item: items[i],
-              selected: i == selectedIndex,
-              onTap: () => onSelect(i),
-              activeColor: scheme.primary,
-              activeFg: scheme.onPrimary,
-              inactiveColor: context.tokens.muted,
-            ),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              _NavPill(
+                item: items[i],
+                selected: i == selectedIndex,
+                onTap: () => onSelect(i),
+                activeColor: scheme.primary,
+                activeFg: scheme.onPrimary,
+                inactiveColor: context.tokens.muted,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -88,8 +97,8 @@ class _NavPill extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        height: 46,
-        padding: EdgeInsets.symmetric(horizontal: selected ? 18 : 16),
+        height: 44,
+        padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 11),
         decoration: BoxDecoration(
           color: selected ? activeColor : Colors.transparent,
           borderRadius: BorderRadius.circular(24),
@@ -99,16 +108,16 @@ class _NavPill extends StatelessWidget {
           children: [
             Icon(
               item.icon,
-              size: 20,
+              size: 19,
               color: selected ? activeFg : inactiveColor,
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: 5),
             Text(
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 color: selected ? activeFg : inactiveColor,
               ),

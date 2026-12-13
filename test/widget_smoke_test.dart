@@ -21,7 +21,10 @@ void main() {
   });
 
   tearDown(() async {
-    await Hive.close().timeout(const Duration(seconds: 2), onTimeout: () {});
+    await Hive.close().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => const <void>[],
+    );
     try {
       if (testDir.existsSync()) {
         testDir.deleteSync(recursive: true);

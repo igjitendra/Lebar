@@ -51,31 +51,33 @@ class LebarBookPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
           sliver: SliverList.list(
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.tabLebarBook,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      if (settings.userName.isNotEmpty)
                         Text(
-                          strings.tabLebarBook,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
+                          settings.userName,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.muted,
                           ),
                         ),
-                        if (settings.userName.isNotEmpty)
-                          Text(
-                            settings.userName,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.muted,
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                   ActionChip(
                     avatar: Icon(

@@ -356,27 +356,22 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          strings.languageLabel,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SegmentedButton<String>(
-                          showSelectedIcon: false,
-                          segments: const [
-                            ButtonSegment(value: 'hi', label: Text('हिंदी')),
-                            ButtonSegment(value: 'en', label: Text('English')),
-                          ],
-                          selected: {settings.languageCode},
-                          onSelectionChanged: (v) =>
-                              settings.setLanguage(v.first),
-                        ),
+                    Text(
+                      strings.languageLabel,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: 'hi', label: Text('हिंदी')),
+                        ButtonSegment(value: 'en', label: Text('English')),
                       ],
+                      selected: {settings.languageCode},
+                      onSelectionChanged: (v) => settings.setLanguage(v.first),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -406,16 +401,19 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                     ),
                     const SizedBox(height: 14),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          strings.accentColorLabel,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                        Expanded(
+                          child: Text(
+                            strings.accentColorLabel,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             for (final color in AppPalette.accentOptions)
                               GestureDetector(
