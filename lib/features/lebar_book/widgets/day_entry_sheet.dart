@@ -599,7 +599,11 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                           ? null
                           : () => _capturePhoto(ImageSource.camera),
                       icon: const Icon(LucideIcons.camera, size: 17),
-                      label: Text(strings.takePhoto),
+                      label: Text(
+                        strings.takePhoto,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -609,7 +613,11 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                           ? null
                           : () => _capturePhoto(ImageSource.gallery),
                       icon: const Icon(LucideIcons.imagePlus, size: 17),
-                      label: Text(strings.fromGallery),
+                      label: Text(
+                        strings.fromGallery,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ],
@@ -625,9 +633,11 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        strings.processingPhoto,
-                        style: TextStyle(fontSize: 12.5, color: tokens.muted),
+                      Expanded(
+                        child: Text(
+                          strings.processingPhoto,
+                          style: TextStyle(fontSize: 12.5, color: tokens.muted),
+                        ),
                       ),
                     ],
                   ),
@@ -727,16 +737,20 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          strings.liveReceiptTitle,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: scheme.primary,
+                        Expanded(
+                          child: Text(
+                            strings.liveReceiptTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: scheme.primary,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           AppFormatters.formatInr(preview.netEarnings),
                           style: TextStyle(
