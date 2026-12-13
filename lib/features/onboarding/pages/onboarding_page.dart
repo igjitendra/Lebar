@@ -58,19 +58,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: 'hi', label: Text('हिंदी')),
-                      ButtonSegment(value: 'en', label: Text('English')),
-                    ],
-                    selected: {settings.languageCode},
-                    onSelectionChanged: (val) {
-                      settings.setLanguage(val.first);
-                    },
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SegmentedButton<String>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(value: 'hi', label: Text('हिंदी')),
+                            ButtonSegment(value: 'en', label: Text('English')),
+                          ],
+                          selected: {settings.languageCode},
+                          onSelectionChanged: (val) {
+                            settings.setLanguage(val.first);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   TextButton(
                     onPressed: () => _finish(skip: true),
                     child: Text(strings.skipForNow),
