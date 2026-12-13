@@ -9,13 +9,16 @@ import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
+import 'package:lebar_book/features/lebar_book/widgets/day_entry_sheet.dart';
 import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
 import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
 import 'package:lebar_book/services/app_update_service.dart';
+import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -25,11 +28,13 @@ void main() {
   late Directory testDir;
 
   setUp(() async {
+    QuickActionHub.instance.reset();
     testDir = await Directory.systemTemp.createTemp('lebar_book_test');
     await LocalStore.init(testDir: testDir.path);
   });
 
   tearDown(() async {
+    QuickActionHub.instance.reset();
     await Hive.close().timeout(
       const Duration(seconds: 2),
       onTimeout: () => const <void>[],
@@ -43,255 +48,303 @@ void main() {
     }
   });
 
-  testWidgets(
-    '4-step onboarding flows into upgraded 3 tabs, Room Pro & SettingsPage',
-    (tester) async {
-      // Compact 360dp phone size catches tight horizontal overflows reliably.
-      tester.view.physicalSize = const Size(900, 1950);
-      tester.view.devicePixelRatio = 2.5;
-      addTearDown(tester.view.reset);
+  testWidgets('4-step onboarding flows into upgraded 3 tabs, Room Pro & SettingsPage', (
+    tester,
+  ) async {
+    // Compact 360dp phone size catches tight horizontal overflows reliably.
+    tester.view.physicalSize = const Size(900, 1950);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
 
-      late SettingsController settings;
-      late AttendanceController attendance;
-      late RoomController rooms;
-      await tester.runAsync(() async {
-        settings = SettingsController();
-        attendance = AttendanceController();
-        final today = DateTime.now();
-        final startDay = today.day >= 4 ? 1 : 10;
-        final d1 = DateTime(today.year, today.month, startDay);
-        final d2 = DateTime(today.year, today.month, startDay + 1);
-        await attendance.saveEntry(
-          date: d1,
-          status: AttendanceStatus.present,
-          otHours: 1,
-          advanceAmount: 0,
-          note: '',
-          photoPaths: const [],
-          settings: settings,
-        );
-        await attendance.saveEntry(
-          date: d2,
-          status: AttendanceStatus.paidHoliday,
-          otHours: 0,
-          advanceAmount: 0,
-          note: '',
-          photoPaths: const [],
-          settings: settings,
-        );
-        rooms = RoomController();
-        final room = await rooms.createRoom(
-          roomName: 'Noida Room 62',
-          initialMembers: const [
-            (name: 'Rahul', phone: ''),
-            (name: 'Amit', phone: ''),
-          ],
-        );
-        final memberIds = rooms.membersForRoom(room.roomId);
-        await rooms.saveExpense(
-          roomId: room.roomId,
-          date: DateTime(2026, 12, 10),
-          itemName: 'Atta Dal',
-          category: ExpenseCategory.ration,
-          amount: 1000,
-          paidById: memberIds.first.memberId,
-          splitMemberIds: memberIds.map((m) => m.memberId).toList(),
-        );
-      });
-
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<SettingsController>.value(value: settings),
-            ChangeNotifierProvider<AttendanceController>.value(
-              value: attendance,
-            ),
-            ChangeNotifierProvider<RoomController>.value(value: rooms),
-          ],
-          child: const LebarApp(),
-        ),
+    late SettingsController settings;
+    late AttendanceController attendance;
+    late RoomController rooms;
+    await tester.runAsync(() async {
+      settings = SettingsController();
+      attendance = AttendanceController();
+      final today = DateTime.now();
+      final startDay = today.day >= 4 ? 1 : 10;
+      final d1 = DateTime(today.year, today.month, startDay);
+      final d2 = DateTime(today.year, today.month, startDay + 1);
+      await attendance.saveEntry(
+        date: d1,
+        status: AttendanceStatus.present,
+        otHours: 1,
+        advanceAmount: 0,
+        note: '',
+        photoPaths: const [],
+        settings: settings,
       );
-      await tester.pumpAndSettle();
-
-      // Onboarding Screen 1 -> 4
-      expect(find.text('लेबर बुक'), findsOneWidget);
-      expect(find.text('100% फ्री, कोई सब्सक्रिप्शन नहीं'), findsOneWidget);
-
-      await tester.tap(find.text('आगे बढ़ें'));
-      await tester.pumpAndSettle();
-      expect(find.text('हाजिरी, OT और पक्का फोटो प्रूफ'), findsOneWidget);
-
-      await tester.tap(find.text('आगे बढ़ें'));
-      await tester.pumpAndSettle();
-      expect(find.text('रूम का राशन और किराया, बराबर हिसाब'), findsOneWidget);
-
-      await tester.tap(find.text('आगे बढ़ें'));
-      await tester.pumpAndSettle();
-      expect(find.text('अपनी दिहाड़ी या सैलरी सेट करें'), findsOneWidget);
-      expect(find.textContaining('₹16,600'), findsOneWidget);
-
-      await tester.tap(find.text('लेबर बुक शुरू करें'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      await attendance.saveEntry(
+        date: d2,
+        status: AttendanceStatus.paidHoliday,
+        otHours: 0,
+        advanceAmount: 0,
+        note: '',
+        photoPaths: const [],
+        settings: settings,
       );
-      await tester.pumpAndSettle();
-
-      // HomeShell shows all 3 tabs + Paid Off + Top Settings Icon.
-      expect(find.text('लेबर बुक'), findsWidgets);
-      expect(find.text('रूम बुक'), findsOneWidget);
-      expect(find.text('रिपोर्ट'), findsOneWidget);
-      expect(find.text('पेड ऑफ'), findsOneWidget);
-
-      // Quick-mark today Present + +2h OT on Home Page -> total increases by ₹600 + ₹200.
-      await tester.tap(find.text('हाजिर'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      rooms = RoomController();
+      final room = await rooms.createRoom(
+        roomName: 'Noida Room 62',
+        initialMembers: const [
+          (name: 'Rahul', phone: ''),
+          (name: 'Amit', phone: ''),
+        ],
       );
-      await tester.pumpAndSettle();
-      expect(find.text('+2h OT'), findsOneWidget);
-
-      await tester.tap(find.text('+2h OT'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      final memberIds = rooms.membersForRoom(room.roomId);
+      await rooms.saveExpense(
+        roomId: room.roomId,
+        date: DateTime(2026, 12, 10),
+        itemName: 'Atta Dal',
+        category: ExpenseCategory.ration,
+        amount: 1000,
+        paidById: memberIds.first.memberId,
+        splitMemberIds: memberIds.map((m) => m.memberId).toList(),
       );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('₹2,'), findsWidgets);
+    });
 
-      // Scroll down to reveal Streak Calendar footer & open Bulk Mark Sheet.
-      final homeScrollable = find.descendant(
-        of: find.byType(LebarBookPage),
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsController>.value(value: settings),
+          ChangeNotifierProvider<AttendanceController>.value(value: attendance),
+          ChangeNotifierProvider<RoomController>.value(value: rooms),
+        ],
+        child: const LebarApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Onboarding Screen 1 -> 4
+    expect(find.text('लेबर बुक'), findsOneWidget);
+    expect(find.text('100% फ्री, कोई सब्सक्रिप्शन नहीं'), findsOneWidget);
+
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+    expect(find.text('हाजिरी, OT और पक्का फोटो प्रूफ'), findsOneWidget);
+
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+    expect(find.text('रूम का राशन और किराया, बराबर हिसाब'), findsOneWidget);
+
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+    expect(find.text('अपनी दिहाड़ी या सैलरी सेट करें'), findsOneWidget);
+    expect(find.textContaining('₹16,600'), findsOneWidget);
+
+    await tester.tap(find.text('लेबर बुक शुरू करें'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
+    await tester.pumpAndSettle();
+
+    // HomeShell shows all 3 tabs + Paid Off + Top Settings Icon.
+    expect(find.text('लेबर बुक'), findsWidgets);
+    expect(find.text('रूम बुक'), findsOneWidget);
+    expect(find.text('रिपोर्ट'), findsOneWidget);
+    expect(find.text('पेड ऑफ'), findsOneWidget);
+
+    // Quick-mark today Present + +2h OT on Home Page -> total increases by ₹600 + ₹200.
+    await tester.tap(find.text('हाजिर'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('+2h OT'), findsOneWidget);
+
+    await tester.tap(find.text('+2h OT'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₹2,'), findsWidgets);
+
+    // Scroll down to reveal Streak Calendar footer & open Bulk Mark Sheet.
+    final homeScrollable = find.descendant(
+      of: find.byType(LebarBookPage),
+      matching: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('एक साथ'),
+      220,
+      scrollable: homeScrollable,
+    );
+    await tester.ensureVisible(find.text('एक साथ'));
+    await tester.pumpAndSettle();
+    await tester.drag(homeScrollable, const Offset(0, -140));
+    await tester.pumpAndSettle();
+    expect(find.text('एक साथ'), findsOneWidget);
+    await tester.tap(find.text('एक साथ'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 से आज तक'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.x));
+    await tester.pumpAndSettle();
+
+    // Switch to Room Book tab & verify Hero breakdown + category filter.
+    await tester.tap(find.text('रूम बुक'));
+    await tester.pumpAndSettle();
+    expect(find.text('Noida Room 62'), findsOneWidget);
+    expect(find.text('राशन ₹1,000 (100%)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Atta Dal'),
+      220,
+      scrollable: find.descendant(
+        of: find.byType(RoomBookPage),
         matching: find.byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         ),
-      );
-      await tester.scrollUntilVisible(
-        find.text('एक साथ'),
-        220,
-        scrollable: homeScrollable,
-      );
-      await tester.ensureVisible(find.text('एक साथ'));
-      await tester.pumpAndSettle();
-      await tester.drag(homeScrollable, const Offset(0, -140));
-      await tester.pumpAndSettle();
-      expect(find.text('एक साथ'), findsOneWidget);
-      await tester.tap(find.text('एक साथ'));
-      await tester.pumpAndSettle();
-      expect(find.text('1 से आज तक'), findsOneWidget);
-      await tester.tap(find.byIcon(LucideIcons.x));
-      await tester.pumpAndSettle();
+      ),
+    );
+    expect(find.text('Atta Dal'), findsOneWidget);
+    expect(find.text('राशन (1)'), findsOneWidget);
 
-      // Switch to Room Book tab & verify Hero breakdown + category filter.
-      await tester.tap(find.text('रूम बुक'));
-      await tester.pumpAndSettle();
-      expect(find.text('Noida Room 62'), findsOneWidget);
-      expect(find.text('राशन ₹1,000 (100%)'), findsOneWidget);
+    // Switch to Reports tab (Streak Analytics) & switch period to 1Y.
+    await tester.tap(find.text('रिपोर्ट'));
+    await tester.pumpAndSettle();
+    expect(find.text('हाजिरी दर'), findsOneWidget);
+    expect(find.text('हाजिरी हीटमैप'), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text('Atta Dal'),
-        220,
-        scrollable: find.descendant(
-          of: find.byType(RoomBookPage),
-          matching: find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          ),
+    await tester.tap(find.text('1 साल'));
+    await tester.pumpAndSettle();
+    expect(find.text('कमाई बनाम खर्च'), findsOneWidget);
+
+    // Open Settings via top SettingsIconButton and verify footer & no overflow.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ReportsSettingsPage),
+        matching: find.byType(SettingsIconButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('शाम हाजिरी रिमाइंडर'), findsOneWidget);
+
+    final widgetsFinder = find.text('हाजिरी व सैलरी विजेट जोड़ें');
+    await tester.scrollUntilVisible(
+      widgetsFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(widgetsFinder, findsOneWidget);
+
+    final checkUpdatesFinder = find.text('नया अपडेट जांचें');
+    await tester.scrollUntilVisible(
+      checkUpdatesFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(checkUpdatesFinder, findsOneWidget);
+
+    final footerFinder = find.text(
+      'Lebar Book v1.0.4 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+    );
+    await tester.scrollUntilVisible(
+      footerFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(footerFinder, findsOneWidget);
+
+    // Return to Reports & scroll to Month Breakdown section.
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('महीने का पूरा लेखा'),
+      220,
+      scrollable: find.descendant(
+        of: find.byType(ReportsSettingsPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         ),
+      ),
+    );
+    expect(find.text('महीने का पूरा लेखा'), findsOneWidget);
+
+    // Verify QuickActionHub dispatches shortcut actions cleanly into tabs/sheets.
+    QuickActionHub.instance.dispatch(QuickActionType.addRoomExpense);
+    await tester.pumpAndSettle();
+    expect(find.byType(AddExpenseSheet), findsOneWidget);
+    expect(find.text('किसने पैसे दिए'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AddExpenseSheet))).pop();
+    await tester.pumpAndSettle();
+
+    QuickActionHub.instance.dispatch(QuickActionType.markAttendance);
+    await tester.pumpAndSettle();
+    expect(find.byType(DayEntrySheet), findsOneWidget);
+    expect(find.text('हाजिरी स्टेटस'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(DayEntrySheet))).pop();
+    await tester.pumpAndSettle();
+
+    QuickActionHub.instance.dispatch(QuickActionType.addAdvance);
+    await tester.pumpAndSettle();
+    expect(find.byType(DayEntrySheet), findsOneWidget);
+    Navigator.of(tester.element(find.byType(DayEntrySheet))).pop();
+    await tester.pumpAndSettle();
+
+    // Verify widget background tap queue op updates exact date in AttendanceController.
+    final targetDate = DateTime.now();
+    final prevOt = attendance.entryForDate(targetDate)?.otHours ?? 0.0;
+    await tester.runAsync(() async {
+      await attendance.applyWidgetOp(
+        date: targetDate,
+        workerId: '',
+        op: 'add_ot',
+        statusCode: 'P',
+        otDelta: 1.0,
+        settings: settings,
       );
-      expect(find.text('Atta Dal'), findsOneWidget);
-      expect(find.text('राशन (1)'), findsOneWidget);
+    });
+    await tester.pumpAndSettle();
+    final savedToday = attendance.entryForDate(targetDate);
+    expect(savedToday, isNotNull);
+    expect(savedToday!.status, AttendanceStatus.present);
+    expect(savedToday.otHours, prevOt + 1.0);
 
-      // Switch to Reports tab (Streak Analytics) & switch period to 1Y.
-      await tester.tap(find.text('रिपोर्ट'));
-      await tester.pumpAndSettle();
-      expect(find.text('हाजिरी दर'), findsOneWidget);
-      expect(find.text('हाजिरी हीटमैप'), findsOneWidget);
-
-      await tester.tap(find.text('1 साल'));
-      await tester.pumpAndSettle();
-      expect(find.text('कमाई बनाम खर्च'), findsOneWidget);
-
-      // Open Settings via top SettingsIconButton and verify footer & no overflow.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ReportsSettingsPage),
-          matching: find.byType(SettingsIconButton),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('शाम हाजिरी रिमाइंडर'), findsOneWidget);
-
-      final checkUpdatesFinder = find.text('नया अपडेट जांचें');
-      await tester.scrollUntilVisible(
-        checkUpdatesFinder,
-        250,
-        scrollable: find.descendant(
-          of: find.byType(SettingsPage),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      expect(checkUpdatesFinder, findsOneWidget);
-
-      final footerFinder = find.text(
-        'Lebar Book v1.0.3 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
-      );
-      await tester.scrollUntilVisible(
-        footerFinder,
-        250,
-        scrollable: find.descendant(
-          of: find.byType(SettingsPage),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      expect(footerFinder, findsOneWidget);
-
-      // Return to Reports & scroll to Month Breakdown section.
-      await tester.tap(find.byIcon(LucideIcons.arrowLeft));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('महीने का पूरा लेखा'),
-        220,
-        scrollable: find.descendant(
-          of: find.byType(ReportsSettingsPage),
-          matching: find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          ),
-        ),
-      );
-      expect(find.text('महीने का पूरा लेखा'), findsOneWidget);
-
-      // Verify UpdateDialog renders cleanly on 360dp compact screen.
-      await tester.pumpWidget(
-        ChangeNotifierProvider<SettingsController>.value(
-          value: settings,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: UpdateDialog(
-                installed: InstalledAppInfo(
-                  versionName: '1.0.0',
-                  versionCode: 1,
-                  packageName: 'com.procsctools.lebarbook',
-                  supportedAbis: <String>['arm64-v8a'],
-                ),
-                release: AppReleaseInfo(
-                  tagName: 'v1.0.1+2',
-                  versionName: '1.0.1',
-                  versionCode: 2,
-                  title: 'Lebar Book v1.0.1+2',
-                  releaseNotes: 'Streak calendar & in-app update dialog',
-                  htmlUrl: 'https://github.com/igjitendra/Lebar/releases',
-                  asset: ApkAssetInfo(
-                    name: 'LebarBook-arm64-v8a.apk',
-                    downloadUrl: 'https://example.com/LebarBook-arm64-v8a.apk',
-                    sizeBytes: 23500000,
-                  ),
+    // Verify UpdateDialog renders cleanly on 360dp compact screen.
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>.value(
+        value: settings,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: UpdateDialog(
+              installed: InstalledAppInfo(
+                versionName: '1.0.0',
+                versionCode: 1,
+                packageName: 'com.procsctools.lebarbook',
+                supportedAbis: <String>['arm64-v8a'],
+              ),
+              release: AppReleaseInfo(
+                tagName: 'v1.0.1+2',
+                versionName: '1.0.1',
+                versionCode: 2,
+                title: 'Lebar Book v1.0.1+2',
+                releaseNotes: 'Streak calendar & in-app update dialog',
+                htmlUrl: 'https://github.com/igjitendra/Lebar/releases',
+                asset: ApkAssetInfo(
+                  name: 'LebarBook-arm64-v8a.apk',
+                  downloadUrl: 'https://example.com/LebarBook-arm64-v8a.apk',
+                  sizeBytes: 23500000,
                 ),
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('नया अपडेट उपलब्ध है!'), findsOneWidget);
-      expect(find.text('अभी अपडेट करें'), findsOneWidget);
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('नया अपडेट उपलब्ध है!'), findsOneWidget);
+    expect(find.text('अभी अपडेट करें'), findsOneWidget);
+  });
 }

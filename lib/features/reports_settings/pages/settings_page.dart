@@ -14,6 +14,7 @@ import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/backup_service.dart';
+import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -64,11 +65,21 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.3',
+    versionName: '1.0.4',
     versionCode: 4,
     packageName: 'com.procsctools.lebarbook',
     supportedAbis: <String>[],
   );
+
+  Future<void> _pinWidget(String type) async {
+    final strings = context.read<SettingsController>().strings;
+    final sent = await WidgetBridgeService.requestPinWidget(type);
+    if (!mounted) return;
+    AppToast.show(
+      context,
+      sent ? strings.pinWidgetSentMsg : strings.pinWidgetFallbackMsg,
+    );
+  }
 
   @override
   void initState() {
@@ -507,12 +518,47 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 18),
             _SectionLabel(
+              icon: LucideIcons.layoutGrid,
+              text: strings.widgetsSectionTitle,
+            ),
+            const SizedBox(height: 8),
+            Entrance(
+              index: 2,
+              child: ExpressGroup(
+                children: [
+                  ExpressGroupTile(
+                    icon: LucideIcons.calendarCheck,
+                    tint: tokens.present,
+                    title: strings.pinAttWidgetTitle,
+                    subtitle: strings.pinAttWidgetSub,
+                    trailing: const Icon(LucideIcons.plus, size: 18),
+                    onTap: () => _pinWidget('attendance'),
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.house,
+                    tint: tokens.proof,
+                    title: strings.pinRoomWidgetTitle,
+                    subtitle: strings.pinRoomWidgetSub,
+                    trailing: const Icon(LucideIcons.plus, size: 18),
+                    onTap: () => _pinWidget('room'),
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.zap,
+                    tint: scheme.primary,
+                    title: strings.quickShortcutsInfoTitle,
+                    subtitle: strings.quickShortcutsInfoSub,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            _SectionLabel(
               icon: LucideIcons.hardDriveDownload,
               text: strings.backupTitle,
             ),
             const SizedBox(height: 8),
             Entrance(
-              index: 2,
+              index: 3,
               child: ExpressGroup(
                 children: [
                   ExpressGroupTile(

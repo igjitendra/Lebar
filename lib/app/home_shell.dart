@@ -1,13 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lebar_book/app/app_lock_gate.dart';
 import 'package:lebar_book/app/floating_nav_bar.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
+import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
+import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
+import 'package:lebar_book/features/lebar_book/widgets/day_entry_sheet.dart';
 import 'package:lebar_book/features/reports_settings/pages/reports_settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
+import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
 import 'package:lebar_book/services/app_update_service.dart';
+import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -19,16 +29,136 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int _index = 0;
   final _compact = ValueNotifier<bool>(false);
   late final AnimationController _swap;
+  Timer? _widgetSyncTimer;
+  bool _scheduledQuickCheck = false;
+  SettingsController? _settingsCtrl;
+  AttendanceController? _attendanceCtrl;
+  RoomController? _roomCtrl;
 
   @override
   void initState() {
     super.initState();
     _swap = AnimationController(vsync: this, duration: Express.quick, value: 1);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkStartupUpdate());
+    WidgetsBinding.instance.addObserver(this);
+    QuickActionHub.instance.addListener(_scheduleQuickActionCheck);
+    AppLockGate.isLockedNotifier.addListener(_scheduleQuickActionCheck);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _attachStoreSync();
+      _syncWidgetsAndConsumeOps();
+      _scheduleQuickActionCheck();
+      _checkStartupUpdate();
+    });
+  }
+
+  void _attachStoreSync() {
+    if (!mounted) return;
+    _settingsCtrl ??= context.read<SettingsController>()
+      ..addListener(_scheduleWidgetSync);
+    _attendanceCtrl ??= context.read<AttendanceController>()
+      ..addListener(_scheduleWidgetSync);
+    _roomCtrl ??= context.read<RoomController>()
+      ..addListener(_scheduleWidgetSync);
+  }
+
+  void _scheduleWidgetSync() {
+    _widgetSyncTimer?.cancel();
+    _widgetSyncTimer = Timer(const Duration(milliseconds: 90), () {
+      if (!mounted) return;
+      WidgetBridgeService.syncSnapshot(
+        attendance: context.read<AttendanceController>(),
+        room: context.read<RoomController>(),
+        settings: context.read<SettingsController>(),
+      );
+    });
+  }
+
+  Future<void> _syncWidgetsAndConsumeOps() async {
+    if (!mounted) return;
+    await WidgetBridgeService.consumeAndSync(
+      attendance: context.read<AttendanceController>(),
+      room: context.read<RoomController>(),
+      settings: context.read<SettingsController>(),
+    );
+  }
+
+  void _scheduleQuickActionCheck() {
+    if (!mounted) return;
+    if (QuickActionHub.instance.pending == null) return;
+    if (AppLockGate.isLockedNotifier.value) return;
+    if (_scheduledQuickCheck) return;
+    _scheduledQuickCheck = true;
+    WidgetsBinding.instance.scheduleFrame();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduledQuickCheck = false;
+      _consumeQuickAction();
+    });
+  }
+
+  void _consumeQuickAction() {
+    if (!mounted || AppLockGate.isLockedNotifier.value) return;
+    final action = QuickActionHub.instance.consume();
+    if (action == null) return;
+
+    Navigator.of(context).popUntil((route) => route.isFirst);
+
+    final attendance = context.read<AttendanceController>();
+    final roomCtrl = context.read<RoomController>();
+    final today = AppDateUtils.dateOnly(DateTime.now());
+
+    switch (action) {
+      case QuickActionType.openHome:
+        _selectTab(0);
+      case QuickActionType.markAttendance:
+        _selectTab(0);
+        attendance.jumpToTodayMonth();
+        DayEntrySheet.show(
+          context,
+          date: today,
+          existing: attendance.entryForDate(today),
+        );
+      case QuickActionType.addAdvance:
+        _selectTab(0);
+        attendance.jumpToTodayMonth();
+        DayEntrySheet.show(
+          context,
+          date: today,
+          existing: attendance.entryForDate(today),
+          autoFocusAdvance: true,
+        );
+      case QuickActionType.openRoom:
+        _selectTab(1);
+      case QuickActionType.addRoomExpense:
+        _selectTab(1);
+        final room = roomCtrl.activeRoom;
+        if (room == null) {
+          CreateRoomSheet.show(context);
+        } else {
+          final activeMembers = roomCtrl.membersForRoom(
+            room.roomId,
+            activeOnly: true,
+          );
+          final allMembers = roomCtrl.membersForRoom(room.roomId);
+          AddExpenseSheet.show(
+            context,
+            roomId: room.roomId,
+            members: activeMembers.isNotEmpty ? activeMembers : allMembers,
+          );
+        }
+      case QuickActionType.openReports:
+        _selectTab(2);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _syncWidgetsAndConsumeOps();
+      _scheduleQuickActionCheck();
+    }
   }
 
   Future<void> _checkStartupUpdate() async {
@@ -50,6 +180,13 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   void dispose() {
+    _widgetSyncTimer?.cancel();
+    _settingsCtrl?.removeListener(_scheduleWidgetSync);
+    _attendanceCtrl?.removeListener(_scheduleWidgetSync);
+    _roomCtrl?.removeListener(_scheduleWidgetSync);
+    QuickActionHub.instance.removeListener(_scheduleQuickActionCheck);
+    AppLockGate.isLockedNotifier.removeListener(_scheduleQuickActionCheck);
+    WidgetsBinding.instance.removeObserver(this);
     _compact.dispose();
     _swap.dispose();
     super.dispose();

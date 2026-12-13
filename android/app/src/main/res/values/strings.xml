@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lebar Book</string>
+    <string name="widget_att_label">Lebar Book • Attendance &amp; Salary</string>
+    <string name="widget_att_desc">1-tap Present, Half Day, OT and monthly salary summary on your home screen.</string>
+    <string name="widget_room_label">Room Book • Expenses &amp; Split</string>
+    <string name="widget_room_desc">Monthly room spending, settlement status and 1-tap add expense.</string>
+</resources>

@@ -30,6 +30,41 @@
             android:name=".DailyReminderReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".PackageUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".LebarAttendanceWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_att_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.procsctools.lebarbook.ACTION_WIDGET_MARK_P" />
+                <action android:name="com.procsctools.lebarbook.ACTION_WIDGET_MARK_HD" />
+                <action android:name="com.procsctools.lebarbook.ACTION_WIDGET_ADD_OT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_attendance_info" />
+        </receiver>
+
+        <receiver
+            android:name=".RoomSummaryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_room_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_room_info" />
+        </receiver>
+
         <provider
             android:name=".ApkFileProvider"
             android:authorities="${applicationId}.fileprovider"

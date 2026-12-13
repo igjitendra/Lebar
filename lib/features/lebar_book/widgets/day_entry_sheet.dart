@@ -18,21 +18,32 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 class DayEntrySheet extends StatefulWidget {
-  const DayEntrySheet({super.key, required this.date, this.existing});
+  const DayEntrySheet({
+    super.key,
+    required this.date,
+    this.existing,
+    this.autoFocusAdvance = false,
+  });
 
   final DateTime date;
   final AttendanceEntry? existing;
+  final bool autoFocusAdvance;
 
   static Future<void> show(
     BuildContext context, {
     required DateTime date,
     AttendanceEntry? existing,
+    bool autoFocusAdvance = false,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => DayEntrySheet(date: date, existing: existing),
+      builder: (_) => DayEntrySheet(
+        date: date,
+        existing: existing,
+        autoFocusAdvance: autoFocusAdvance,
+      ),
     );
   }
 
@@ -538,6 +549,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
               const SizedBox(height: 14),
               TextField(
                 controller: _advanceCtrl,
+                autofocus: widget.autoFocusAdvance,
                 onChanged: (_) => setState(() {}),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,

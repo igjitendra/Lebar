@@ -277,6 +277,56 @@ class AttendanceController extends ChangeNotifier {
     );
   }
 
+  Future<void> applyWidgetOp({
+    required DateTime date,
+    required String workerId,
+    required String op,
+    required String statusCode,
+    double otDelta = 0,
+    required SettingsController settings,
+  }) async {
+    final targetDate = AppDateUtils.dateOnly(date);
+    final resolvedWorker = _workers.any((w) => w.workerId == workerId)
+        ? workerId
+        : '';
+    final existing = entryForDate(targetDate, workerId: resolvedWorker);
+    if (op == 'add_ot') {
+      final status =
+          existing == null || existing.status == AttendanceStatus.absent
+          ? AttendanceStatus.present
+          : existing.status;
+      final nextOt = ((existing?.otHours ?? 0) + otDelta).clamp(0.0, 24.0);
+      await saveEntry(
+        date: targetDate,
+        status: status,
+        otHours: nextOt,
+        advanceAmount: existing?.advanceAmount ?? 0,
+        note: existing?.note ?? '',
+        photoPaths: existing?.photoPaths ?? const [],
+        settings: settings,
+        workerId: resolvedWorker,
+      );
+      return;
+    }
+
+    final nextStatus = AttendanceStatus.fromName(statusCode);
+    final nextOt =
+        (nextStatus == AttendanceStatus.absent ||
+            nextStatus == AttendanceStatus.paidHoliday)
+        ? 0.0
+        : (existing?.otHours ?? 0);
+    await saveEntry(
+      date: targetDate,
+      status: nextStatus,
+      otHours: nextOt,
+      advanceAmount: existing?.advanceAmount ?? 0,
+      note: existing?.note ?? '',
+      photoPaths: existing?.photoPaths ?? const [],
+      settings: settings,
+      workerId: resolvedWorker,
+    );
+  }
+
   Future<void> saveEntry({
     required DateTime date,
     required AttendanceStatus status,

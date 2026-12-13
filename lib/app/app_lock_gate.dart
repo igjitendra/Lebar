@@ -55,6 +55,10 @@ class AppLockService {
 class AppLockGate extends StatefulWidget {
   const AppLockGate({super.key, required this.child});
 
+  static final ValueNotifier<bool> isLockedNotifier = ValueNotifier<bool>(
+    false,
+  );
+
   final Widget child;
 
   @override
@@ -69,6 +73,11 @@ class _AppLockGateState extends State<AppLockGate>
   final _pinController = TextEditingController();
   late final AnimationController _shake;
 
+  void _setLocked(bool value) {
+    _locked = value;
+    AppLockGate.isLockedNotifier.value = value;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -76,20 +85,29 @@ class _AppLockGateState extends State<AppLockGate>
       vsync: this,
       duration: const Duration(milliseconds: 360),
     );
+    final settings = context.read<SettingsController>();
+    if (settings.appLockEnabled) {
+      _setLocked(true);
+    } else {
+      AppLockGate.isLockedNotifier.value = false;
+    }
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final settings = context.read<SettingsController>();
-      if (settings.appLockEnabled) {
+      final s = context.read<SettingsController>();
+      if (s.appLockEnabled) {
         AppLockService.setSecure(true);
-        setState(() => _locked = true);
+        setState(() => _setLocked(true));
         _tryBiometric();
+      } else {
+        AppLockGate.isLockedNotifier.value = false;
       }
     });
   }
 
   @override
   void dispose() {
+    AppLockGate.isLockedNotifier.value = false;
     WidgetsBinding.instance.removeObserver(this);
     _pinController.dispose();
     _shake.dispose();
@@ -100,11 +118,14 @@ class _AppLockGateState extends State<AppLockGate>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
     final settings = context.read<SettingsController>();
-    if (!settings.appLockEnabled) return;
+    if (!settings.appLockEnabled) {
+      AppLockGate.isLockedNotifier.value = false;
+      return;
+    }
 
     if (state == AppLifecycleState.paused && !_prompting) {
       setState(() {
-        _locked = true;
+        _setLocked(true);
         _wrongPin = false;
         _pinController.clear();
       });
@@ -117,7 +138,7 @@ class _AppLockGateState extends State<AppLockGate>
     if (_prompting || !mounted) return;
     final settings = context.read<SettingsController>();
     if (!settings.appLockEnabled) {
-      setState(() => _locked = false);
+      setState(() => _setLocked(false));
       return;
     }
 
@@ -126,7 +147,7 @@ class _AppLockGateState extends State<AppLockGate>
     if (!available) {
       _prompting = false;
       if (!settings.hasPin && mounted) {
-        setState(() => _locked = false);
+        setState(() => _setLocked(false));
       }
       return;
     }
@@ -136,7 +157,7 @@ class _AppLockGateState extends State<AppLockGate>
     );
     _prompting = false;
     if (ok && mounted) {
-      setState(() => _locked = false);
+      setState(() => _setLocked(false));
     }
   }
 
@@ -146,7 +167,7 @@ class _AppLockGateState extends State<AppLockGate>
     if (settings.verifyPin(value)) {
       HapticFeedback.mediumImpact();
       setState(() {
-        _locked = false;
+        _setLocked(false);
         _wrongPin = false;
       });
       _pinController.clear();

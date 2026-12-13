@@ -446,4 +446,31 @@ class AppStrings {
   String get downloadFailedMsg => hindi
       ? 'डाउनलोड पूरा नहीं हो सका। कृपया फिर प्रयास करें।'
       : 'Download failed. Please try again.';
+
+  // Home Screen Widgets & App Icon Quick Actions
+  String get widgetsSectionTitle => hindi
+      ? 'होम स्क्रीन विजेट व क्विक टूल्स'
+      : 'Home Widgets & Quick Actions';
+  String get pinAttWidgetTitle =>
+      hindi ? 'हाजिरी व सैलरी विजेट जोड़ें' : 'Add Attendance & Salary Widget';
+  String get pinAttWidgetSub => hindi
+      ? 'होम स्क्रीन से 1-टैप P, HD, +1h OT और सैलरी देखें'
+      : 'Mark P, HD & +1h OT right from your home screen';
+  String get pinRoomWidgetTitle =>
+      hindi ? 'रूम खर्च व हिसाब विजेट जोड़ें' : 'Add Room Expense Widget';
+  String get pinRoomWidgetSub => hindi
+      ? 'रूम का कुल खर्च व सेटलमेंट 1-टैप में देखें व जोड़ें'
+      : 'See room spend & add expenses directly from home screen';
+  String get quickShortcutsInfoTitle => hindi
+      ? 'ऐप आइकन क्विक शॉर्टकट सक्रिय'
+      : 'App Icon Quick Shortcuts Active';
+  String get quickShortcutsInfoSub => hindi
+      ? 'फोन की होम स्क्रीन पर ऐप आइकन को दबाकर रखें (Long Press) -> हाजिरी, खर्ची, रूम खर्चा व Widgets पाएं'
+      : 'Long-press app icon on home screen for instant Attendance, Advance, Room Expense & Widgets';
+  String get pinWidgetSentMsg => hindi
+      ? 'विजेट जोड़ने का पॉपअप भेजा गया — Add / जोड़ें दबाएँ!'
+      : 'Widget pin prompt sent — tap Add on your home screen!';
+  String get pinWidgetFallbackMsg => hindi
+      ? 'होम स्क्रीन पर Lebar Book आइकन को दबाकर रखें और Widgets चुनें।'
+      : 'Long-press the Lebar Book icon on your home screen and tap Widgets.';
 }

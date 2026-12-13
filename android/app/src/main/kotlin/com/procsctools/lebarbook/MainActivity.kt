@@ -22,7 +22,35 @@ class MainActivity : FlutterFragmentActivity() {
     private val securityChannel = "lebar_book/security"
     private val reminderChannel = "lebar_book/reminder"
     private val updaterChannel = "lebar_book/updater"
+    private val widgetsChannelName = "lebar_book/widgets"
     private val reqPostNotif = 4082
+    private var widgetsChannel: MethodChannel? = null
+    private var pendingQuickAction: String? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val action = extractQuickAction(intent) ?: return
+        intent.removeExtra(ShortcutHelper.EXTRA_QUICK_ACTION)
+        val channel = widgetsChannel
+        if (channel != null) {
+            channel.invokeMethod("onQuickAction", action)
+        } else {
+            pendingQuickAction = action
+        }
+    }
+
+    private fun extractQuickAction(intent: Intent?): String? {
+        if (intent == null) return null
+        val fromExtra = intent.getStringExtra(ShortcutHelper.EXTRA_QUICK_ACTION)
+        if (!fromExtra.isNullOrBlank()) return fromExtra
+        val uri = intent.data
+        if (uri != null && uri.scheme == "lebarbook" && uri.host == "quick") {
+            val seg = uri.pathSegments.firstOrNull()
+            if (!seg.isNullOrBlank()) return seg
+        }
+        return null
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -88,7 +116,7 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.3"),
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.4"),
                                     "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                     "packageName" to packageName,
                                     "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
@@ -159,6 +187,48 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        ShortcutHelper.syncShortcuts(this, WidgetDataStore.isHindi(this))
+        if (pendingQuickAction == null) {
+            pendingQuickAction = extractQuickAction(intent)
+            if (pendingQuickAction != null) {
+                intent?.removeExtra(ShortcutHelper.EXTRA_QUICK_ACTION)
+            }
+        }
+
+        val wChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetsChannelName)
+        widgetsChannel = wChannel
+        wChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getInitialQuickAction" -> {
+                    val action = pendingQuickAction
+                    pendingQuickAction = null
+                    result.success(action)
+                }
+                "consumePendingWidgetOps" -> {
+                    result.success(WidgetDataStore.consumePendingOps(this))
+                }
+                "syncWidgetData" -> {
+                    val data = call.arguments as? Map<*, *>
+                    if (data != null) {
+                        WidgetDataStore.saveFromFlutter(this, data)
+                        val hindi = (data["hindi"] as? Boolean) ?: true
+                        ShortcutHelper.syncShortcuts(this, hindi)
+                    }
+                    LebarAttendanceWidgetProvider.updateAll(this)
+                    RoomSummaryWidgetProvider.updateAll(this)
+                    result.success(true)
+                }
+                "canPinWidget" -> {
+                    result.success(ShortcutHelper.canPinWidget(this))
+                }
+                "requestPinWidget" -> {
+                    val kind = call.argument<String>("type") ?: "attendance"
+                    result.success(ShortcutHelper.requestPinWidget(this, kind))
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {

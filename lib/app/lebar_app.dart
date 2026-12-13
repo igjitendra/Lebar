@@ -5,10 +5,22 @@ import 'package:lebar_book/app/home_shell.dart';
 import 'package:lebar_book/app/theme/app_theme.dart';
 import 'package:lebar_book/features/onboarding/pages/onboarding_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:provider/provider.dart';
 
-class LebarApp extends StatelessWidget {
+class LebarApp extends StatefulWidget {
   const LebarApp({super.key});
+
+  @override
+  State<LebarApp> createState() => _LebarAppState();
+}
+
+class _LebarAppState extends State<LebarApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetBridgeService.initialize();
+  }
 
   @override
   Widget build(BuildContext context) {

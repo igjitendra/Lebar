@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">लेबर बुक</string>
+    <string name="widget_att_label">लेबर बुक • हाजिरी व सैलरी</string>
+    <string name="widget_att_desc">होम स्क्रीन से 1-टैप में हाजिरी (P/HD), +1h OT और महीने की सैलरी देखें।</string>
+    <string name="widget_room_label">रूम बुक • खर्चा व हिसाब</string>
+    <string name="widget_room_desc">रूम का कुल खर्च, किसको कितना देना है और 1-टैप खर्चा जोड़ें।</string>
+</resources>
