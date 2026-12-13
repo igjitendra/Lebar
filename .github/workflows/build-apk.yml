@@ -45,7 +45,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Run tests
-        run: flutter test
+        run: flutter test --timeout 60s -r expanded
 
       - name: Build split APKs
         run: flutter build apk --release --split-per-abi

@@ -113,14 +113,16 @@ class SettingsController extends ChangeNotifier {
     _baseRate = baseRate;
     _otRatePerHour = otRatePerHour;
     _onboardingDone = true;
-
-    await LocalStore.writeSetting('languageCode', _languageCode);
-    await LocalStore.writeSetting('userName', _userName);
-    await LocalStore.writeSetting('wageType', _wageType.name);
-    await LocalStore.writeSetting('baseRate', _baseRate);
-    await LocalStore.writeSetting('otRatePerHour', _otRatePerHour);
-    await LocalStore.writeSetting('onboardingDone', true);
     notifyListeners();
+
+    await Future.wait([
+      LocalStore.writeSetting('languageCode', _languageCode),
+      LocalStore.writeSetting('userName', _userName),
+      LocalStore.writeSetting('wageType', _wageType.name),
+      LocalStore.writeSetting('baseRate', _baseRate),
+      LocalStore.writeSetting('otRatePerHour', _otRatePerHour),
+      LocalStore.writeSetting('onboardingDone', true),
+    ]);
   }
 
   Future<void> setAppLockEnabled(bool enabled) async {

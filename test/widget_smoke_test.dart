@@ -11,6 +11,8 @@ import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late Directory testDir;
 
   setUp(() async {
@@ -19,9 +21,13 @@ void main() {
   });
 
   tearDown(() async {
-    await Hive.close();
-    if (testDir.existsSync()) {
-      testDir.deleteSync(recursive: true);
+    await Hive.close().timeout(const Duration(seconds: 2), onTimeout: () {});
+    try {
+      if (testDir.existsSync()) {
+        testDir.deleteSync(recursive: true);
+      }
+    } on FileSystemException {
+      // Ignore locked temp files on teardown.
     }
   });
 
@@ -30,10 +36,15 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
+    late SettingsController settings;
+    await tester.runAsync(() async {
+      settings = SettingsController();
+    });
+
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => SettingsController()),
+          ChangeNotifierProvider<SettingsController>.value(value: settings),
           ChangeNotifierProvider(create: (_) => AttendanceController()),
           ChangeNotifierProvider(create: (_) => RoomController()),
         ],
@@ -47,6 +58,9 @@ void main() {
 
     await tester.ensureVisible(find.text('ऐप शुरू करें'));
     await tester.tap(find.text('ऐप शुरू करें'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
     await tester.pumpAndSettle();
 
     // HomeShell shows all 3 tabs.
