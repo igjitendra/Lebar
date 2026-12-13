@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
-import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
