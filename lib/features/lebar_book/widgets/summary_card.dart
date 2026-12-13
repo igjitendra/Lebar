@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -26,7 +27,7 @@ class LebarSummaryCard extends StatelessWidget {
     final netColor = net >= 0 ? scheme.primary : tokens.absent;
 
     return ExpressCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -45,8 +46,9 @@ class LebarSummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      AppFormatters.formatInr(net),
+                    AnimatedNumberText(
+                      value: net,
+                      formatter: (v) => AppFormatters.formatInr(v),
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w900,
@@ -137,6 +139,24 @@ class LebarSummaryCard extends StatelessWidget {
               ],
             ),
           ),
+          if (summary.grossEarnings > 0 || summary.totalAdvance > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              strings.hindi
+                  ? 'बेस ${AppFormatters.formatInr(summary.basePay, decimalIfNeeded: false)} + '
+                        'OT ${AppFormatters.formatInr(summary.otPay, decimalIfNeeded: false)} − '
+                        'एडवांस ${AppFormatters.formatInr(summary.totalAdvance, decimalIfNeeded: false)}'
+                  : 'Base ${AppFormatters.formatInr(summary.basePay, decimalIfNeeded: false)} + '
+                        'OT ${AppFormatters.formatInr(summary.otPay, decimalIfNeeded: false)} − '
+                        'Advance ${AppFormatters.formatInr(summary.totalAdvance, decimalIfNeeded: false)}',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: tokens.muted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ],
       ),
     );

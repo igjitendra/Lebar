@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -44,6 +46,12 @@ class LebarBookPage extends StatelessWidget {
     final rateSuffix = settings.wageType == WageType.daily
         ? (strings.hindi ? '/दिन' : '/day')
         : (strings.hindi ? '/माह' : '/mo');
+    final modeLabel = settings.wageType == WageType.daily
+        ? strings.dailyWageShort
+        : strings.monthlySalaryShort;
+    final subtitleText = settings.userName.isNotEmpty
+        ? '${settings.userName} • $modeLabel'
+        : modeLabel;
 
     return CustomScrollView(
       slivers: [
@@ -68,15 +76,14 @@ class LebarBookPage extends StatelessWidget {
                           letterSpacing: -0.5,
                         ),
                       ),
-                      if (settings.userName.isNotEmpty)
-                        Text(
-                          settings.userName,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: tokens.muted,
-                          ),
+                      Text(
+                        subtitleText,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.muted,
                         ),
+                      ),
                     ],
                   ),
                   ActionChip(
@@ -98,113 +105,168 @@ class LebarBookPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            todayEntry == null
-                                ? strings.quickMarkToday
-                                : '${strings.today}: ${strings.statusText(todayEntry.status)}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
+              Entrance(
+                index: 0,
+                child: ExpressCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Text(
+                                  '${strings.today} • ${AppDateUtils.formatDayMonth(today, hindi: strings.hindi)}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          (todayEntry == null
+                                                  ? tokens.halfDay
+                                                  : tokens.present)
+                                              .withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      todayEntry == null
+                                          ? strings.pendingTodayBadge
+                                          : strings.statusText(
+                                              todayEntry.status,
+                                            ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: todayEntry == null
+                                            ? tokens.halfDay
+                                            : tokens.present,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => DayEntrySheet.show(
-                            context,
-                            date: today,
-                            existing: todayEntry,
-                          ),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                          TextButton.icon(
+                            onPressed: () => DayEntrySheet.show(
+                              context,
+                              date: today,
+                              existing: todayEntry,
                             ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          icon: const Icon(LucideIcons.camera, size: 15),
-                          label: Text(
-                            strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
-                            style: const TextStyle(fontSize: 12.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _QuickStatusBtn(
-                            label: 'P',
-                            sublabel: strings.hindi ? 'हाजिर' : 'Present',
-                            color: tokens.present,
-                            selected:
-                                todayEntry?.status == AttendanceStatus.present,
-                            onTap: () => attendance.quickMarkToday(
-                              AttendanceStatus.present,
-                              settings,
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(LucideIcons.camera, size: 15),
+                            label: Text(
+                              strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
+                              style: const TextStyle(fontSize: 12.5),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _QuickStatusBtn(
-                            label: 'HD',
-                            sublabel: strings.hindi ? 'आधा दिन' : 'Half',
-                            color: tokens.halfDay,
-                            selected:
-                                todayEntry?.status == AttendanceStatus.halfDay,
-                            onTap: () => attendance.quickMarkToday(
-                              AttendanceStatus.halfDay,
-                              settings,
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _QuickStatusBtn(
+                              label: 'P',
+                              sublabel: strings.hindi ? 'हाजिर' : 'Present',
+                              color: tokens.present,
+                              selected:
+                                  todayEntry?.status ==
+                                  AttendanceStatus.present,
+                              onTap: () {
+                                HapticFeedback.mediumImpact();
+                                attendance.quickMarkToday(
+                                  AttendanceStatus.present,
+                                  settings,
+                                );
+                              },
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _QuickStatusBtn(
-                            label: 'A',
-                            sublabel: strings.hindi ? 'छुट्टी' : 'Absent',
-                            color: tokens.absent,
-                            selected:
-                                todayEntry?.status == AttendanceStatus.absent,
-                            onTap: () => attendance.quickMarkToday(
-                              AttendanceStatus.absent,
-                              settings,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _QuickStatusBtn(
+                              label: 'HD',
+                              sublabel: strings.hindi ? 'आधा दिन' : 'Half',
+                              color: tokens.halfDay,
+                              selected:
+                                  todayEntry?.status ==
+                                  AttendanceStatus.halfDay,
+                              onTap: () {
+                                HapticFeedback.mediumImpact();
+                                attendance.quickMarkToday(
+                                  AttendanceStatus.halfDay,
+                                  settings,
+                                );
+                              },
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _QuickStatusBtn(
+                              label: 'A',
+                              sublabel: strings.hindi ? 'छुट्टी' : 'Absent',
+                              color: tokens.absent,
+                              selected:
+                                  todayEntry?.status == AttendanceStatus.absent,
+                              onTap: () {
+                                HapticFeedback.mediumImpact();
+                                attendance.quickMarkToday(
+                                  AttendanceStatus.absent,
+                                  settings,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              LebarSummaryCard(
-                summary: summary,
-                strings: strings,
-                monthLabel: monthLabel,
+              Entrance(
+                index: 1,
+                child: LebarSummaryCard(
+                  summary: summary,
+                  strings: strings,
+                  monthLabel: monthLabel,
+                ),
               ),
               const SizedBox(height: 12),
-              AttendanceCalendar(
-                month: month,
-                entriesByKey: entryMap,
-                strings: strings,
-                weekStart: settings.weekStart,
-                onShiftMonth: attendance.shiftMonth,
-                onJumpToday: attendance.jumpToTodayMonth,
-                onTapDay: (date) => DayEntrySheet.show(
-                  context,
-                  date: date,
-                  existing: attendance.entryForDate(date),
+              Entrance(
+                index: 2,
+                child: AttendanceCalendar(
+                  month: month,
+                  entriesByKey: entryMap,
+                  strings: strings,
+                  weekStart: settings.weekStart,
+                  onShiftMonth: attendance.shiftMonth,
+                  onJumpToday: attendance.jumpToTodayMonth,
+                  onTapDay: (date) => DayEntrySheet.show(
+                    context,
+                    date: date,
+                    existing: attendance.entryForDate(date),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -232,16 +294,21 @@ class LebarBookPage extends StatelessWidget {
                   ),
                 )
               else
-                for (final entry in monthEntries)
+                for (var i = 0; i < monthEntries.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: _EntryLogTile(
-                      entry: entry,
-                      hindi: strings.hindi,
-                      onTap: () => DayEntrySheet.show(
-                        context,
-                        date: AppDateUtils.parseDayKey(entry.dateKey),
-                        existing: entry,
+                    child: Entrance(
+                      index: i,
+                      child: _EntryLogTile(
+                        entry: monthEntries[i],
+                        hindi: strings.hindi,
+                        onTap: () => DayEntrySheet.show(
+                          context,
+                          date: AppDateUtils.parseDayKey(
+                            monthEntries[i].dateKey,
+                          ),
+                          existing: monthEntries[i],
+                        ),
                       ),
                     ),
                   ),
@@ -270,10 +337,10 @@ class _QuickStatusBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ExpressSquish(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: Express.fast,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           color: selected
@@ -282,21 +349,26 @@ class _QuickStatusBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? color : context.tokens.cardBorder,
-            width: selected ? 1.6 : 1,
+            width: selected ? 1.8 : 1,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: color,
+            if (selected) ...[
+              Icon(LucideIcons.circleCheckBig, size: 14, color: color),
+              const SizedBox(width: 4),
+            ] else ...[
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: color,
+                ),
               ),
-            ),
-            const SizedBox(width: 5),
+              const SizedBox(width: 5),
+            ],
             Flexible(
               child: Text(
                 sublabel,
@@ -340,6 +412,7 @@ class _EntryLogTile extends StatelessWidget {
     return ExpressCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       radius: 18,
+      haptic: true,
       onTap: onTap,
       child: Row(
         children: [

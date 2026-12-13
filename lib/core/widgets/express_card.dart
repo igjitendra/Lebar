@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ExpressCard extends StatelessWidget {
   const ExpressCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 24,
+    this.radius = Express.cardRadius,
     this.color,
     this.borderColor,
     this.onTap,
+    this.haptic = false,
   });
 
   final Widget child;
@@ -18,14 +21,18 @@ class ExpressCard extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
   final VoidCallback? onTap;
+  final bool haptic;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final effectiveRadius =
+        ExpressSlot.maybeOf(context) ?? BorderRadius.circular(radius);
+
     final box = Container(
       decoration: BoxDecoration(
         color: color ?? context.colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: effectiveRadius,
         border: Border.all(color: borderColor ?? tokens.cardBorder),
       ),
       padding: padding,
@@ -33,12 +40,127 @@ class ExpressCard extends StatelessWidget {
     );
 
     if (onTap == null) return box;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(radius),
-        onTap: onTap,
-        child: box,
+    return ExpressSquish(onTap: onTap, haptic: haptic, child: box);
+  }
+}
+
+class ExpressSlot extends InheritedWidget {
+  const ExpressSlot({super.key, required this.radius, required super.child});
+
+  final BorderRadius radius;
+
+  static BorderRadius? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ExpressSlot>()?.radius;
+
+  @override
+  bool updateShouldNotify(ExpressSlot oldWidget) => oldWidget.radius != radius;
+}
+
+class ExpressGroup extends StatelessWidget {
+  const ExpressGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    const edge = Radius.circular(Express.groupEdge);
+    const joint = Radius.circular(Express.groupJoint);
+    return Column(
+      children: [
+        for (var i = 0; i < children.length; i++)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: i == children.length - 1 ? 0 : Express.groupGap,
+            ),
+            child: ExpressSlot(
+              radius: BorderRadius.only(
+                topLeft: i == 0 ? edge : joint,
+                topRight: i == 0 ? edge : joint,
+                bottomLeft: i == children.length - 1 ? edge : joint,
+                bottomRight: i == children.length - 1 ? edge : joint,
+              ),
+              child: children[i],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class ExpressGroupTile extends StatelessWidget {
+  const ExpressGroupTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.tint,
+    this.trailing,
+    this.busy = false,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Color? tint;
+  final Widget? trailing;
+  final bool busy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = tint ?? context.colors.primary;
+    final tokens = context.tokens;
+
+    return ExpressCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      onTap: busy ? null : onTap,
+      haptic: onTap != null,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 19, color: accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      subtitle!,
+                      style: TextStyle(fontSize: 12, color: tokens.muted),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (busy)
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            trailing ??
+                Icon(LucideIcons.chevronRight, size: 18, color: tokens.muted),
+        ],
       ),
     );
   }

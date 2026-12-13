@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -26,7 +27,11 @@ class EarningsChartCard extends StatelessWidget {
     final expenseColor = tokens.proof;
 
     var maxVal = 1000.0;
+    var sixMonthEarn = 0.0;
+    var sixMonthSpend = 0.0;
     for (final p in points) {
+      sixMonthEarn += p.grossEarnings;
+      sixMonthSpend += p.roomExpense;
       maxVal = math.max(maxVal, math.max(p.grossEarnings, p.roomExpense));
     }
     final topY = (maxVal * 1.2).ceilToDouble();
@@ -41,16 +46,19 @@ class EarningsChartCard extends StatelessWidget {
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
             children: [
               _LegendItem(
                 color: earningsColor,
-                label: strings.chartLegendEarnings,
+                label:
+                    '${strings.chartLegendEarnings}: ${AppFormatters.formatInr(sixMonthEarn, decimalIfNeeded: false)}',
               ),
-              const SizedBox(width: 16),
               _LegendItem(
                 color: expenseColor,
-                label: strings.chartLegendExpense,
+                label:
+                    '${strings.chartLegendExpense}: ${AppFormatters.formatInr(sixMonthSpend, decimalIfNeeded: false)}',
               ),
             ],
           ),
@@ -58,6 +66,8 @@ class EarningsChartCard extends StatelessWidget {
           SizedBox(
             height: 185,
             child: BarChart(
+              duration: Express.normal,
+              curve: Express.settle,
               BarChartData(
                 maxY: topY,
                 alignment: BarChartAlignment.spaceAround,

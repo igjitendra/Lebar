@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/app_lock_gate.dart';
 import 'package:lebar_book/app/theme/app_palette.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -172,6 +174,11 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
     final tokens = context.tokens;
 
     final selectedMonth = attendance.selectedMonth;
+    final selectedMonthLabel = AppDateUtils.formatMonthYear(
+      selectedMonth.year,
+      selectedMonth.month,
+      hindi: strings.hindi,
+    );
     final currentSummary = attendance.summarizeMonth(
       selectedMonth.year,
       selectedMonth.month,
@@ -206,93 +213,105 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                 ),
               ),
               const SizedBox(height: 14),
-              EarningsChartCard(points: trendPoints, strings: strings),
-              const SizedBox(height: 16),
-              Text(
-                strings.exportSectionTitle,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: tokens.muted,
-                ),
+              Entrance(
+                index: 0,
+                child: EarningsChartCard(points: trendPoints, strings: strings),
               ),
-              const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                onTap: _busyPdf ? null : _exportContractorPdf,
-                child: Row(
-                  children: [
-                    _TileIcon(icon: LucideIcons.fileText, color: tokens.absent),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.exportContractorPdf,
+              const SizedBox(height: 18),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  Text(
+                    strings.exportSectionTitle,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: tokens.muted,
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.colors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: tokens.cardBorder),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            attendance.shiftMonth(-1);
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(LucideIcons.chevronLeft, size: 15),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            selectedMonthLabel,
                             style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          Text(
-                            _busyPdf
-                                ? strings.pdfGenerating
-                                : strings.exportContractorPdfSub,
-                            style: TextStyle(fontSize: 12, color: tokens.muted),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            attendance.shiftMonth(1);
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(LucideIcons.chevronRight, size: 15),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Entrance(
+                index: 1,
+                child: ExpressGroup(
+                  children: [
+                    ExpressGroupTile(
+                      icon: LucideIcons.fileText,
+                      tint: tokens.absent,
+                      title: strings.exportContractorPdf,
+                      subtitle: _busyPdf
+                          ? strings.pdfGenerating
+                          : '$selectedMonthLabel • ${strings.exportContractorPdfSub}',
+                      busy: _busyPdf,
+                      trailing: const Icon(LucideIcons.share2, size: 18),
+                      onTap: _exportContractorPdf,
+                    ),
+                    ExpressGroupTile(
+                      icon: LucideIcons.image,
+                      tint: tokens.proof,
+                      title: strings.shareSummaryCard,
+                      subtitle: strings.shareSummaryCardSub,
+                      onTap: () => AttendanceShareCardDialog.show(
+                        context,
+                        workerName: settings.userName,
+                        summary: currentSummary,
+                        strings: strings,
                       ),
                     ),
-                    if (_busyPdf)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    else
-                      const Icon(LucideIcons.share2, size: 18),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                onTap: () => AttendanceShareCardDialog.show(
-                  context,
-                  workerName: settings.userName,
-                  summary: currentSummary,
-                  strings: strings,
-                ),
-                child: Row(
-                  children: [
-                    _TileIcon(icon: LucideIcons.image, color: tokens.proof),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.shareSummaryCard,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            strings.shareSummaryCardSub,
-                            style: TextStyle(fontSize: 12, color: tokens.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(LucideIcons.chevronRight, size: 18),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 strings.salarySettingsTitle,
                 style: TextStyle(
@@ -302,45 +321,24 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                onTap: () => SalarySetupSheet.show(context),
-                child: Row(
+              Entrance(
+                index: 2,
+                child: ExpressGroup(
                   children: [
-                    _TileIcon(
+                    ExpressGroupTile(
                       icon: LucideIcons.wallet,
-                      color: context.colors.primary,
+                      tint: context.colors.primary,
+                      title: settings.userName.isEmpty
+                          ? strings.salarySettingsTitle
+                          : settings.userName,
+                      subtitle: wageSummaryText,
+                      trailing: const Icon(LucideIcons.pencil, size: 17),
+                      onTap: () => SalarySetupSheet.show(context),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            settings.userName.isEmpty
-                                ? strings.salarySettingsTitle
-                                : settings.userName,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            wageSummaryText,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: tokens.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(LucideIcons.pencil, size: 17),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 strings.appPreferencesTitle,
                 style: TextStyle(
@@ -350,122 +348,153 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Entrance(
+                index: 3,
+                child: ExpressGroup(
                   children: [
-                    Text(
-                      strings.languageLabel,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: 'hi', label: Text('हिंदी')),
-                        ButtonSegment(value: 'en', label: Text('English')),
-                      ],
-                      selected: {settings.languageCode},
-                      onSelectionChanged: (v) => settings.setLanguage(v.first),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      strings.themeLabel,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SegmentedButton<int>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(
-                          value: 0,
-                          label: Text(strings.themeSystem),
-                        ),
-                        ButtonSegment(
-                          value: 1,
-                          label: Text(strings.themeLight),
-                        ),
-                        ButtonSegment(value: 2, label: Text(strings.themeDark)),
-                      ],
-                      selected: {settings.themeModeIndex},
-                      onSelectionChanged: (v) =>
-                          settings.setThemeModeIndex(v.first),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            strings.accentColorLabel,
+                    ExpressCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.languageLabel,
                             style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final color in AppPalette.accentOptions)
-                              GestureDetector(
-                                onTap: () => settings.setAccentColor(color),
-                                child: Container(
-                                  width: 26,
-                                  height: 26,
-                                  margin: const EdgeInsets.only(left: 8),
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color:
-                                          settings.accentColor.toARGB32() ==
-                                              color.toARGB32()
-                                          ? context.colors.onSurface
-                                          : Colors.transparent,
-                                      width: 2.5,
-                                    ),
+                          const SizedBox(height: 8),
+                          SegmentedButton<String>(
+                            showSelectedIcon: false,
+                            segments: const [
+                              ButtonSegment(value: 'hi', label: Text('हिंदी')),
+                              ButtonSegment(
+                                value: 'en',
+                                label: Text('English'),
+                              ),
+                            ],
+                            selected: {settings.languageCode},
+                            onSelectionChanged: (v) =>
+                                settings.setLanguage(v.first),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            strings.themeLabel,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SegmentedButton<int>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment(
+                                value: 0,
+                                label: Text(strings.themeSystem),
+                              ),
+                              ButtonSegment(
+                                value: 1,
+                                label: Text(strings.themeLight),
+                              ),
+                              ButtonSegment(
+                                value: 2,
+                                label: Text(strings.themeDark),
+                              ),
+                            ],
+                            selected: {settings.themeModeIndex},
+                            onSelectionChanged: (v) =>
+                                settings.setThemeModeIndex(v.first),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  strings.accentColorLabel,
+                                  style: const TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(width: 8),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final color in AppPalette.accentOptions)
+                                    GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        settings.setAccentColor(color);
+                                      },
+                                      child: AnimatedScale(
+                                        scale:
+                                            settings.accentColor.toARGB32() ==
+                                                color.toARGB32()
+                                            ? 1.15
+                                            : 1.0,
+                                        duration: Express.fast,
+                                        child: Container(
+                                          width: 26,
+                                          height: 26,
+                                          margin: const EdgeInsets.only(
+                                            left: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: color,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color:
+                                                  settings.accentColor
+                                                          .toARGB32() ==
+                                                      color.toARGB32()
+                                                  ? context.colors.onSurface
+                                                  : Colors.transparent,
+                                              width: 2.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    const Divider(),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      secondary: Icon(
-                        LucideIcons.fingerprint,
-                        color: context.colors.primary,
+                    ExpressCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
                       ),
-                      title: Text(
-                        strings.appLockLabel,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
+                      child: SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        secondary: Icon(
+                          LucideIcons.fingerprint,
+                          color: context.colors.primary,
                         ),
+                        title: Text(
+                          strings.appLockLabel,
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        subtitle: Text(
+                          strings.appLockSub,
+                          style: TextStyle(fontSize: 12, color: tokens.muted),
+                        ),
+                        value: settings.appLockEnabled,
+                        onChanged: _toggleAppLock,
                       ),
-                      subtitle: Text(
-                        strings.appLockSub,
-                        style: TextStyle(fontSize: 12, color: tokens.muted),
-                      ),
-                      value: settings.appLockEnabled,
-                      onChanged: _toggleAppLock,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 strings.backupTitle,
                 style: TextStyle(
@@ -475,97 +504,44 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                onTap: _busyBackup ? null : _exportBackup,
-                child: Row(
+              Entrance(
+                index: 4,
+                child: ExpressGroup(
                   children: [
-                    _TileIcon(
+                    ExpressGroupTile(
                       icon: LucideIcons.hardDriveDownload,
-                      color: tokens.present,
+                      tint: tokens.present,
+                      title: strings.exportBackup,
+                      subtitle: strings.exportBackupSub,
+                      busy: _busyBackup,
+                      trailing: const Icon(LucideIcons.share2, size: 17),
+                      onTap: _exportBackup,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.exportBackup,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            strings.exportBackupSub,
-                            style: TextStyle(fontSize: 12, color: tokens.muted),
-                          ),
-                        ],
-                      ),
+                    ExpressGroupTile(
+                      icon: LucideIcons.folderInput,
+                      tint: tokens.halfDay,
+                      title: strings.restoreBackup,
+                      subtitle: strings.restoreBackupSub,
+                      busy: _busyBackup,
+                      onTap: _restoreBackup,
                     ),
-                    const Icon(LucideIcons.share2, size: 17),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              ExpressCard(
-                padding: const EdgeInsets.all(14),
-                radius: 18,
-                onTap: _busyBackup ? null : _restoreBackup,
-                child: Row(
-                  children: [
-                    _TileIcon(
-                      icon: LucideIcons.folderInput,
-                      color: tokens.halfDay,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.restoreBackup,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            strings.restoreBackupSub,
-                            style: TextStyle(fontSize: 12, color: tokens.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(LucideIcons.chevronRight, size: 17),
-                  ],
+              const SizedBox(height: 22),
+              Text(
+                strings.appVersionFooter,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.muted,
                 ),
               ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TileIcon extends StatelessWidget {
-  const _TileIcon({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: 19, color: color),
     );
   }
 }

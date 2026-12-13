@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/core/widgets/photo_viewer_page.dart';
@@ -365,7 +366,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
               if (_photos.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 84,
+                  height: 86,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: _photos.length,
@@ -382,6 +383,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                 MaterialPageRoute<void>(
                                   builder: (_) => PhotoViewerPage(
                                     filePath: path,
+                                    heroTag: path,
                                     title: dateTitle,
                                     onDelete: () {
                                       setState(() => _photos.removeAt(idx));
@@ -393,22 +395,25 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                 ),
                               );
                             },
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: file.existsSync()
-                                  ? Image.file(
-                                      file,
-                                      width: 84,
-                                      height: 84,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : Container(
-                                      width: 84,
-                                      height: 84,
-                                      color:
-                                          context.colors.surfaceContainerHigh,
-                                      child: const Icon(LucideIcons.imageOff),
-                                    ),
+                            child: Hero(
+                              tag: path,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: file.existsSync()
+                                    ? Image.file(
+                                        file,
+                                        width: 84,
+                                        height: 84,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Container(
+                                        width: 84,
+                                        height: 84,
+                                        color:
+                                            context.colors.surfaceContainerHigh,
+                                        child: const Icon(LucideIcons.imageOff),
+                                      ),
+                              ),
                             ),
                           ),
                           Positioned(
@@ -469,10 +474,11 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ExpressSquish(
+      haptic: true,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: Express.fast,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         decoration: BoxDecoration(
           color: selected

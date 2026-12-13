@@ -34,8 +34,11 @@ void main() {
     }
   });
 
-  testWidgets('Onboarding leads to 3-tab HomeShell', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2340);
+  testWidgets('4-step onboarding flows into 3-tab HomeShell cleanly', (
+    tester,
+  ) async {
+    // Compact 360dp phone size catches tight horizontal overflows reliably.
+    tester.view.physicalSize = const Size(900, 1950);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
@@ -56,11 +59,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Onboarding screen is shown initially in Hindi.
-    expect(find.text('लेबर बुक में आपका स्वागत है'), findsOneWidget);
+    // Onboarding Screen 1: Welcome & Promises
+    expect(find.text('लेबर बुक'), findsOneWidget);
+    expect(find.text('100% फ्री, कोई सब्सक्रिप्शन नहीं'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('ऐप शुरू करें'));
-    await tester.tap(find.text('ऐप शुरू करें'));
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+
+    // Onboarding Screen 2: Attendance & Photo Proof Preview
+    expect(find.text('हाजिरी, OT और पक्का फोटो प्रूफ'), findsOneWidget);
+
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+
+    // Onboarding Screen 3: Room Split Preview
+    expect(find.text('रूम का राशन और किराया, बराबर हिसाब'), findsOneWidget);
+
+    await tester.tap(find.text('आगे बढ़ें'));
+    await tester.pumpAndSettle();
+
+    // Onboarding Screen 4: Salary Setup + Live Example
+    expect(find.text('अपनी दिहाड़ी या सैलरी सेट करें'), findsOneWidget);
+    expect(find.textContaining('₹16,600'), findsOneWidget);
+
+    await tester.tap(find.text('लेबर बुक शुरू करें'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 250)),
     );
@@ -75,10 +97,15 @@ void main() {
     await tester.tap(find.text('रूम बुक'));
     await tester.pumpAndSettle();
     expect(find.text('अपना पहला रूम बुक बनाएँ'), findsOneWidget);
+    expect(find.text('1. रूम और रूममेट्स जोड़ें'), findsOneWidget);
 
     // Switch to Reports tab.
     await tester.tap(find.text('रिपोर्ट'));
     await tester.pumpAndSettle();
     expect(find.text('रिपोर्ट और सेटिंग्स'), findsOneWidget);
+    expect(
+      find.text('Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त'),
+      findsOneWidget,
+    );
   });
 }

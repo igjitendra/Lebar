@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -59,15 +61,21 @@ class AppLockGate extends StatefulWidget {
   State<AppLockGate> createState() => _AppLockGateState();
 }
 
-class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
+class _AppLockGateState extends State<AppLockGate>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   bool _locked = false;
   bool _prompting = false;
   bool _wrongPin = false;
   final _pinController = TextEditingController();
+  late final AnimationController _shake;
 
   @override
   void initState() {
     super.initState();
+    _shake = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+    );
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -84,6 +92,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pinController.dispose();
+    _shake.dispose();
     super.dispose();
   }
 
@@ -132,16 +141,22 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   }
 
   void _checkPin(SettingsController settings, String value) {
+    setState(() => _wrongPin = false);
     if (value.length < 4) return;
     if (settings.verifyPin(value)) {
+      HapticFeedback.mediumImpact();
       setState(() {
         _locked = false;
         _wrongPin = false;
       });
       _pinController.clear();
     } else {
+      HapticFeedback.vibrate();
       setState(() => _wrongPin = true);
       _pinController.clear();
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _shake.forward(from: 0);
+      }
     }
   }
 
@@ -149,6 +164,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
     final strings = settings.strings;
+    final pinLen = _pinController.text.length;
 
     return Stack(
       children: [
@@ -186,33 +202,82 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 18),
                       if (settings.hasPin) ...[
-                        SizedBox(
-                          width: 210,
-                          child: TextField(
-                            controller: _pinController,
-                            keyboardType: TextInputType.number,
-                            obscureText: true,
-                            maxLength: 4,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 24,
-                              letterSpacing: 10,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: '••••',
-                              counterText: '',
-                              errorText: _wrongPin ? strings.wrongPin : null,
-                            ),
-                            onChanged: (v) => _checkPin(settings, v),
+                        AnimatedBuilder(
+                          animation: _shake,
+                          builder: (context, child) {
+                            final dx =
+                                math.sin(_shake.value * math.pi * 6) *
+                                8 *
+                                (1 - _shake.value);
+                            return Transform.translate(
+                              offset: Offset(dx, 0),
+                              child: child,
+                            );
+                          },
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  for (var i = 0; i < 4; i++)
+                                    AnimatedContainer(
+                                      duration: Express.fast,
+                                      width: 14,
+                                      height: 14,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _wrongPin
+                                            ? context.tokens.absent
+                                            : (i < pinLen
+                                                  ? context.colors.primary
+                                                  : context.tokens.muted
+                                                        .withValues(
+                                                          alpha: 0.25,
+                                                        )),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: 200,
+                                child: TextField(
+                                  controller: _pinController,
+                                  keyboardType: TextInputType.number,
+                                  obscureText: true,
+                                  maxLength: 4,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    letterSpacing: 10,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: '••••',
+                                    counterText: '',
+                                    errorText: _wrongPin
+                                        ? strings.wrongPin
+                                        : null,
+                                  ),
+                                  onChanged: (v) => _checkPin(settings, v),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 16),
                       ],
-                      FilledButton.icon(
-                        onPressed: _tryBiometric,
-                        icon: const Icon(LucideIcons.fingerprint, size: 18),
-                        label: Text(strings.unlockBiometric),
+                      ExpressSquish(
+                        haptic: true,
+                        onTap: _tryBiometric,
+                        child: FilledButton.icon(
+                          onPressed: _tryBiometric,
+                          icon: const Icon(LucideIcons.fingerprint, size: 18),
+                          label: Text(strings.unlockBiometric),
+                        ),
                       ),
                     ],
                   ),

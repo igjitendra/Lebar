@@ -8,16 +8,26 @@ class PhotoViewerPage extends StatelessWidget {
     super.key,
     required this.filePath,
     required this.title,
+    this.heroTag,
     this.onDelete,
   });
 
   final String filePath;
   final String title;
+  final Object? heroTag;
   final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     final file = File(filePath);
+    final imageWidget = file.existsSync()
+        ? InteractiveViewer(
+            minScale: 0.8,
+            maxScale: 4.5,
+            child: Image.file(file, fit: BoxFit.contain),
+          )
+        : const Icon(LucideIcons.imageOff, color: Colors.white54, size: 54);
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -43,13 +53,9 @@ class PhotoViewerPage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: file.existsSync()
-            ? InteractiveViewer(
-                minScale: 0.8,
-                maxScale: 4.5,
-                child: Image.file(file, fit: BoxFit.contain),
-              )
-            : const Icon(LucideIcons.imageOff, color: Colors.white54, size: 54),
+        child: heroTag != null
+            ? Hero(tag: heroTag!, child: imageWidget)
+            : imageWidget,
       ),
     );
   }

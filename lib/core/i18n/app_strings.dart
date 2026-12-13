@@ -33,21 +33,66 @@ class AppStrings {
   String get done => hindi ? 'हो गया' : 'Done';
   String get share => hindi ? 'शेयर करें' : 'Share';
   String get ok => hindi ? 'ठीक है' : 'OK';
+  String get next => hindi ? 'आगे बढ़ें' : 'Next';
 
-  // Onboarding
-  String get welcomeTitle =>
-      hindi ? 'लेबर बुक में आपका स्वागत है' : 'Welcome to Lebar Book';
+  // Onboarding (4-Step Flow)
+  String get onbKicker =>
+      hindi ? 'आपका डिजिटल हाजिरी रजिस्टर' : 'YOUR OFFLINE WORK LEDGER';
+  String get welcomeTitle => hindi ? 'लेबर बुक' : 'Lebar Book';
   String get welcomeSubtitle => hindi
-      ? 'बिना इंटरनेट के रोज़ की हाजिरी, ओवरटाइम, फोटो प्रूफ और रूम का हिसाब रखें।'
-      : 'Track daily attendance, overtime, photo proof & room expenses 100% offline.';
+      ? 'फैक्ट्री, कंस्ट्रक्शन साइट और रूममेट्स के खर्चों का पक्का हिसाब — बिना इंटरनेट के।'
+      : 'Track site attendance, overtime, photo proofs & room expenses 100% offline.';
+  String get onbFreeTitle =>
+      hindi ? '100% फ्री, कोई सब्सक्रिप्शन नहीं' : '100% Free, No Subscription';
+  String get onbFreeBody => hindi
+      ? 'सभी फीचर्स बिना किसी मंथली चार्ज या विज्ञापन के।'
+      : 'Every feature unlocked with zero ads or monthly fees.';
+  String get onbOfflineTitle =>
+      hindi ? '100% ऑफ़लाइन और प्राइवेट' : '100% Offline & Private';
+  String get onbOfflineBody => hindi
+      ? 'बिना नेटवर्क वाली साइट पर भी चले, डेटा सिर्फ आपके फोन में।'
+      : 'Works at zero-network sites. All records stay on your phone.';
+  String get onbBackupTitle =>
+      hindi ? 'आसान बैकअप और PDF शेयर' : 'Easy Backup & PDF Share';
+  String get onbBackupBody => hindi
+      ? 'ठेकेदार को WhatsApp पर प्रूफ के साथ पक्की रिपोर्ट भेजें।'
+      : 'Share timestamped proof PDFs with contractors on WhatsApp.';
+
+  String onbStepLabel(int step, int total) =>
+      hindi ? 'स्टेप $step / $total' : 'STEP $step OF $total';
+
+  String get onbStep1Title => hindi
+      ? 'हाजिरी, OT और पक्का फोटो प्रूफ'
+      : '1-Tap Attendance & Photo Proof';
+  String get onbStep1Body => hindi
+      ? 'बस 1 टैप में P, HD या A लगाएँ। फोटो खींचते ही तारीख और समय अपने आप छप जाएगा — महीने के अंत में कोई बहस नहीं।'
+      : 'Mark P, HD or A in one tap. Camera proofs stamp date & time automatically so there are zero disputes at payday.';
+
+  String get onbStep2Title => hindi
+      ? 'रूम का राशन और किराया, बराबर हिसाब'
+      : 'Smart Room Expense Auto-Split';
+  String get onbStep2Body => hindi
+      ? 'कौन गांव गया, किसने सब्ज़ी ली — सब ऑटोमैटिक बंटेगा। अंत में साफ दिखेगा किसको कितना देना है।'
+      : 'Exclude roommates who went home and split ration, rent & bills fairly. See exact transfers in one tap.';
+
+  String get onbStep3Title =>
+      hindi ? 'अपनी दिहाड़ी या सैलरी सेट करें' : 'Set Your Wage & OT Rate';
+  String get onbStep3Body => hindi
+      ? 'बाद में आप इसे कभी भी रिपोर्ट टैब से बदल सकते हैं।'
+      : 'You can update your rate anytime later in Reports & Settings.';
+
   String get chooseLanguage => hindi ? 'भाषा चुनें' : 'Choose Language';
   String get yourNameLabel =>
       hindi ? 'आपका नाम (वैकल्पिक)' : 'Your Name (Optional)';
   String get yourNameHint => hindi ? 'जैसे: राहुल कुमार' : 'e.g. Rahul Kumar';
   String get salaryModeTitle =>
       hindi ? 'सैलरी का तरीका चुनें' : 'Select Salary Mode';
-  String get startApp => hindi ? 'ऐप शुरू करें' : 'Start Lebar Book';
+  String get startApp => hindi ? 'लेबर बुक शुरू करें' : 'Start Lebar Book';
   String get skipForNow => hindi ? 'अभी छोड़ें' : 'Skip';
+
+  String onbLiveExample(String formattedTotal) => hindi
+      ? 'उदाहरण (26 दिन + 10h OT): $formattedTotal'
+      : 'Example (26d + 10h OT): $formattedTotal';
 
   // Wage & Salary
   String get dailyWage => hindi ? 'दिहाड़ी (Daily Wage)' : 'Daily Wage';
@@ -84,9 +129,10 @@ class AppStrings {
       hindi ? 'खर्ची / एडवांस (₹)' : 'Kharchi / Advance (₹)';
   String get present => hindi ? 'हाजिर (P)' : 'Present (P)';
   String get halfDay => hindi ? 'आधा दिन (HD)' : 'Half Day (HD)';
-  String get absent => hindi ? 'गैर-हाजिर (A)' : 'Absent (A)';
+  String get absent => hindi ? 'छुट्टी (A)' : 'Absent (A)';
   String get quickMarkToday =>
       hindi ? 'आज की हाजिरी लगाएँ' : 'Mark Today\'s Attendance';
+  String get pendingTodayBadge => hindi ? 'हाजिरी बाकी' : 'Pending';
   String get todayMarked => hindi ? 'आज की हाजिरी दर्ज है' : 'Today is marked';
   String get tapDayHint => hindi
       ? 'किसी भी तारीख पर टैप करके हाजिरी, OT, एडवांस या फोटो प्रूफ जोड़ें'
@@ -112,10 +158,10 @@ class AppStrings {
       hindi ? 'फोटो सेव नहीं हो पाई' : 'Could not save photo';
   String get monthLogTitle => hindi ? 'इस महीने का रिकॉर्ड' : 'This Month Log';
   String get noEntriesYet => hindi
-      ? 'इस महीने अभी कोई हाजिरी दर्ज नहीं है। ऊपर कैलेंडर या आज के बटन से शुरू करें।'
+      ? 'इस महीने अभी कोई हाजिरी दर्ज नहीं है। ऊपर P / HD / A दबाकर आज से शुरुआत करें।'
       : 'No attendance marked this month yet. Tap Today or any date above.';
-  String get clearEntry => hindi ? 'इस दिन का रिकॉर्ड हटाएँ' : 'Clear This Day';
-  String get proofCountBadge => hindi ? 'प्रूफ फोटो' : 'Proof';
+  String get clearEntry => hindi ? 'रिकॉर्ड हटाएँ' : 'Clear This Day';
+  String get proofCountBadge => hindi ? 'प्रूफ' : 'Proof';
 
   String statusText(AttendanceStatus status) => switch (status) {
     AttendanceStatus.present => present,
@@ -129,14 +175,14 @@ class AppStrings {
   String get roomNameLabel => hindi ? 'रूम का नाम' : 'Room Name';
   String get roomNameHint =>
       hindi ? 'जैसे: नोएडा रूम - सेक्टर 62' : 'e.g. Noida Room - Sector 62';
-  String get membersLabel => hindi ? 'रूम के सदस्य' : 'Room Members';
+  String get membersLabel => hindi ? 'सदस्य' : 'Members';
   String get addMember => hindi ? 'सदस्य जोड़ें' : 'Add Member';
   String get memberNameHint => hindi ? 'सदस्य का नाम' : 'Member Name';
   String get memberPhoneHint =>
       hindi ? 'मोबाइल नंबर (वैकल्पिक)' : 'Phone (Optional)';
   String get totalSpend => hindi ? 'कुल खर्चा' : 'Total Spend';
-  String get perPersonAvg => hindi ? 'प्रति व्यक्ति औसत' : 'Per Person';
-  String get expenseCount => hindi ? 'कुल एंट्री' : 'Expenses';
+  String get perPersonAvg => hindi ? 'प्रति व्यक्ति' : 'Per Person';
+  String get expenseCount => hindi ? 'एंट्री' : 'Expenses';
   String get settlementTitle =>
       hindi ? 'किसको कितना देना है' : 'Settlement (Who Owes Whom)';
   String get allSettled => hindi ? 'सब हिसाब बराबर है!' : 'All Settled Up!';
@@ -144,10 +190,10 @@ class AppStrings {
   String get markPaidTitle =>
       hindi ? 'हिसाब चुकता दर्ज करें?' : 'Record Payment?';
   String get whatsappShareHisab =>
-      hindi ? 'WhatsApp पर हिसाब भेजें' : 'Share Hisab on WhatsApp';
+      hindi ? 'WhatsApp पर भेजें' : 'Share on WhatsApp';
   String get shareImageCard => hindi ? 'इमेज कार्ड भेजें' : 'Share Image Card';
   String get closeAndArchiveMonth =>
-      hindi ? 'महीना क्लोज़ करें' : 'Close & Archive Month';
+      hindi ? 'महीना क्लोज़ करें' : 'Close Month';
   String get closeArchiveConfirm => hindi
       ? 'क्या इस रूम का चालू महीना हिस्ट्री में सेव करके नया महीना शुरू करें? (सभी सदस्य नए रूम में बने रहेंगे)'
       : 'Archive this month\'s expenses to history and start a fresh month with the same members?';
@@ -171,13 +217,21 @@ class AppStrings {
       hindi ? 'बिल की फोटो (वैकल्पिक)' : 'Bill Photo (Optional)';
   String get expensesFeedTitle => hindi ? 'खर्चों की लिस्ट' : 'Expenses List';
   String get noExpensesYet => hindi
-      ? 'अभी कोई खर्चा नहीं जुड़ा है। नीचे "+ खर्चा जोड़ें" दबाएँ।'
-      : 'No expenses added yet. Tap "+ Add Expense" below.';
+      ? 'अभी कोई खर्चा नहीं जुड़ा है। ऊपर "+ खर्चा जोड़ें" दबाएँ।'
+      : 'No expenses added yet. Tap "+ Add Expense" above.';
   String get noRoomYetTitle =>
       hindi ? 'अपना पहला रूम बुक बनाएँ' : 'Create Your First Room';
   String get noRoomYetSubtitle => hindi
       ? 'रूममेट्स के साथ राशन, सब्ज़ी, गैस, बिजली और किराए का बराबर हिसाब रखें।'
       : 'Track ration, vegetables, gas, electricity & rent with roommates automatically.';
+  String get roomGuideStep1 =>
+      hindi ? '1. रूम और रूममेट्स जोड़ें' : '1. Create room & add roommates';
+  String get roomGuideStep2 => hindi
+      ? '2. राशन/खर्चा लिखें (गांव जाने वाले को छोड़ें)'
+      : '2. Log expenses (exclude anyone away)';
+  String get roomGuideStep3 => hindi
+      ? '3. जानें किसको कितना देना है व चुकता करें'
+      : '3. See exact transfers & settle up';
   String get switchRoom =>
       hindi ? 'रूम बदलें / मैनेज करें' : 'Switch / Manage Room';
   String get inviteCode => hindi ? 'रूम कोड' : 'Room Code';
@@ -229,7 +283,7 @@ class AppStrings {
       ? 'पूरी हाजिरी, OT, एडवांस और फोटो प्रूफ एक PDF में'
       : 'Full attendance, OT, advance & photo proofs PDF';
   String get shareSummaryCard =>
-      hindi ? 'हाजिरी इमेज कार्ड भेजें' : 'Share Attendance Image Card';
+      hindi ? 'हाजिरी WhatsApp इमेज कार्ड' : 'Attendance WhatsApp Card';
   String get shareSummaryCardSub => hindi
       ? 'WhatsApp पर भेजने के लिए साफ हिंदी समरी कार्ड'
       : 'Clean Hindi/English summary image for WhatsApp';
@@ -279,4 +333,7 @@ class AppStrings {
       hindi ? 'PDF रिपोर्ट बन रही है...' : 'Generating PDF report...';
   String get brandingFooter =>
       hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App';
+  String get appVersionFooter => hindi
+      ? 'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त'
+      : 'Lebar Book v1.0 • 100% Offline & Ad-Free';
 }

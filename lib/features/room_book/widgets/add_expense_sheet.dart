@@ -305,6 +305,31 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           color: context.colors.primary,
                         ),
                       ),
+                    )
+                  else
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          if (_splitIds.length == widget.members.length) {
+                            _splitIds.clear();
+                          } else {
+                            _splitIds = widget.members
+                                .map((m) => m.memberId)
+                                .toSet();
+                          }
+                        });
+                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        _splitIds.length == widget.members.length
+                            ? strings.clear
+                            : (strings.hindi ? 'सभी चुनें' : 'Select All'),
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ),
                 ],
               ),
@@ -372,6 +397,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           MaterialPageRoute<void>(
                             builder: (_) => PhotoViewerPage(
                               filePath: _billPhotoPath,
+                              heroTag: _billPhotoPath,
                               title: _itemCtrl.text.trim(),
                               onDelete: () {
                                 PhotoProofService.deletePhotoIfExists(
@@ -383,16 +409,19 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           ),
                         );
                       },
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: File(_billPhotoPath).existsSync()
-                            ? Image.file(
-                                File(_billPhotoPath),
-                                width: 70,
-                                height: 70,
-                                fit: BoxFit.cover,
-                              )
-                            : const SizedBox(width: 70, height: 70),
+                      child: Hero(
+                        tag: _billPhotoPath,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: File(_billPhotoPath).existsSync()
+                              ? Image.file(
+                                  File(_billPhotoPath),
+                                  width: 70,
+                                  height: 70,
+                                  fit: BoxFit.cover,
+                                )
+                              : const SizedBox(width: 70, height: 70),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),

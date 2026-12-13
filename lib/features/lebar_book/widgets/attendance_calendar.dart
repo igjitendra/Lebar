@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class AttendanceCalendar extends StatelessWidget {
+class AttendanceCalendar extends StatefulWidget {
   const AttendanceCalendar({
     super.key,
     required this.month,
@@ -28,17 +30,32 @@ class AttendanceCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onTapDay;
 
   @override
+  State<AttendanceCalendar> createState() => _AttendanceCalendarState();
+}
+
+class _AttendanceCalendarState extends State<AttendanceCalendar> {
+  int _direction = 1;
+
+  void _shift(int delta) {
+    HapticFeedback.selectionClick();
+    setState(() => _direction = delta >= 0 ? 1 : -1);
+    widget.onShiftMonth(delta);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final month = widget.month;
+    final strings = widget.strings;
     final now = AppDateUtils.dateOnly(DateTime.now());
     final isCurrentMonth = month.year == now.year && month.month == now.month;
     final firstOfMonth = DateTime(month.year, month.month, 1);
-    final leading = (firstOfMonth.weekday - weekStart + 7) % 7;
+    final leading = (firstOfMonth.weekday - widget.weekStart + 7) % 7;
     final totalDays = AppDateUtils.daysInMonth(month.year, month.month);
     final weeks = ((leading + totalDays) / 7).ceil();
     final startGrid = firstOfMonth.subtract(Duration(days: leading));
     final weekdays = AppDateUtils.weekdayLabels(
       hindi: strings.hindi,
-      weekStart: weekStart,
+      weekStart: widget.weekStart,
     );
     final tokens = context.tokens;
 
@@ -63,7 +80,10 @@ class AttendanceCalendar extends StatelessWidget {
               ),
               if (!isCurrentMonth)
                 TextButton(
-                  onPressed: onJumpToday,
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    widget.onJumpToday();
+                  },
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -75,12 +95,12 @@ class AttendanceCalendar extends StatelessWidget {
                   child: Text(strings.today),
                 ),
               IconButton(
-                onPressed: () => onShiftMonth(-1),
+                onPressed: () => _shift(-1),
                 icon: const Icon(LucideIcons.chevronLeft, size: 20),
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
-                onPressed: () => onShiftMonth(1),
+                onPressed: () => _shift(1),
                 icon: const Icon(LucideIcons.chevronRight, size: 20),
                 visualDensity: VisualDensity.compact,
               ),
@@ -104,46 +124,81 @@ class AttendanceCalendar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          for (var row = 0; row < weeks; row++)
-            Padding(
-              padding: EdgeInsets.only(bottom: row == weeks - 1 ? 0 : 6),
-              child: Row(
-                children: [
-                  for (var col = 0; col < 7; col++)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2.5),
-                        child: _DayCell(
-                          date: startGrid.add(Duration(days: row * 7 + col)),
-                          inMonth:
-                              startGrid
-                                  .add(Duration(days: row * 7 + col))
-                                  .month ==
-                              month.month,
-                          isToday: AppDateUtils.isSameDay(
-                            startGrid.add(Duration(days: row * 7 + col)),
-                            now,
+          AnimatedSwitcher(
+            duration: Express.quick,
+            switchInCurve: Express.settle,
+            switchOutCurve: Express.settle,
+            transitionBuilder: (child, animation) {
+              final offset = Tween<Offset>(
+                begin: Offset(0.08 * _direction, 0),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: offset, child: child),
+              );
+            },
+            child: Column(
+              key: ValueKey('${month.year}-${month.month}'),
+              children: [
+                for (var row = 0; row < weeks; row++)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: row == weeks - 1 ? 0 : 6),
+                    child: Row(
+                      children: [
+                        for (var col = 0; col < 7; col++)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 2.5,
+                              ),
+                              child: _DayCell(
+                                date: startGrid.add(
+                                  Duration(days: row * 7 + col),
+                                ),
+                                inMonth:
+                                    startGrid
+                                        .add(Duration(days: row * 7 + col))
+                                        .month ==
+                                    month.month,
+                                isToday: AppDateUtils.isSameDay(
+                                  startGrid.add(Duration(days: row * 7 + col)),
+                                  now,
+                                ),
+                                entry:
+                                    widget.entriesByKey[AppDateUtils.dayKey(
+                                      startGrid.add(
+                                        Duration(days: row * 7 + col),
+                                      ),
+                                    )],
+                                onTap: widget.onTapDay,
+                              ),
+                            ),
                           ),
-                          entry:
-                              entriesByKey[AppDateUtils.dayKey(
-                                startGrid.add(Duration(days: row * 7 + col)),
-                              )],
-                          onTap: onTapDay,
-                        ),
-                      ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 14,
             runSpacing: 6,
             alignment: WrapAlignment.center,
             children: [
-              _LegendDot(color: tokens.present, label: 'P'),
-              _LegendDot(color: tokens.halfDay, label: 'HD'),
-              _LegendDot(color: tokens.absent, label: 'A'),
+              _LegendDot(
+                color: tokens.present,
+                label: strings.hindi ? 'हाजिर (P)' : 'Present (P)',
+              ),
+              _LegendDot(
+                color: tokens.halfDay,
+                label: strings.hindi ? 'आधा (HD)' : 'Half (HD)',
+              ),
+              _LegendDot(
+                color: tokens.absent,
+                label: strings.hindi ? 'छुट्टी (A)' : 'Absent (A)',
+              ),
               _LegendDot(
                 color: tokens.proof,
                 label: strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
@@ -174,7 +229,7 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!inMonth) {
-      return const SizedBox(height: 48);
+      return const SizedBox(height: 50);
     }
 
     final scheme = context.colors;
@@ -199,9 +254,12 @@ class _DayCell extends StatelessWidget {
               ? statusColor.withValues(alpha: 0.55)
               : Colors.transparent);
 
-    return GestureDetector(
+    return ExpressSquish(
+      haptic: true,
+      scale: 0.92,
       onTap: () => onTap(date),
-      child: Container(
+      child: AnimatedContainer(
+        duration: Express.fast,
         height: 50,
         decoration: BoxDecoration(
           color: bgColor,

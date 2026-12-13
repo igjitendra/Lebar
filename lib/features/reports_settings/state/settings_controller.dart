@@ -106,12 +106,14 @@ class SettingsController extends ChangeNotifier {
     required WageType wageType,
     required double baseRate,
     required double otRatePerHour,
+    MonthlyBasis monthlyBasis = MonthlyBasis.calendarDays,
   }) async {
     _languageCode = languageCode;
     _userName = userName.trim();
     _wageType = wageType;
     _baseRate = baseRate;
     _otRatePerHour = otRatePerHour;
+    _monthlyBasis = monthlyBasis;
     _onboardingDone = true;
     notifyListeners();
 
@@ -121,6 +123,7 @@ class SettingsController extends ChangeNotifier {
       LocalStore.writeSetting('wageType', _wageType.name),
       LocalStore.writeSetting('baseRate', _baseRate),
       LocalStore.writeSetting('otRatePerHour', _otRatePerHour),
+      LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name),
       LocalStore.writeSetting('onboardingDone', true),
     ]);
   }

@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 
 class FloatingNavItem {
   const FloatingNavItem({required this.icon, required this.label});
@@ -8,66 +12,169 @@ class FloatingNavItem {
   final String label;
 }
 
-class FloatingNavBar extends StatelessWidget {
+class FloatingNavBar extends StatefulWidget {
   const FloatingNavBar({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelect,
+    required this.compact,
   });
 
   final List<FloatingNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final ValueListenable<bool> compact;
+
+  @override
+  State<FloatingNavBar> createState() => _FloatingNavBarState();
+}
+
+class _FloatingNavBarState extends State<FloatingNavBar>
+    with TickerProviderStateMixin {
+  static const _spring = SpringDescription(
+    mass: 1,
+    stiffness: 420,
+    damping: 32,
+  );
+
+  late final AnimationController _lens;
+  late final AnimationController _fold;
+
+  @override
+  void initState() {
+    super.initState();
+    _lens = AnimationController.unbounded(
+      vsync: this,
+      value: widget.selectedIndex.toDouble(),
+    );
+    _fold = AnimationController(
+      vsync: this,
+      duration: Express.quick,
+      value: widget.compact.value ? 1 : 0,
+    );
+    widget.compact.addListener(_onCompact);
+  }
+
+  void _onCompact() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _fold.value = widget.compact.value ? 1 : 0;
+    } else {
+      widget.compact.value ? _fold.forward() : _fold.reverse();
+    }
+  }
+
+  @override
+  void didUpdateWidget(FloatingNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.compact != oldWidget.compact) {
+      oldWidget.compact.removeListener(_onCompact);
+      widget.compact.addListener(_onCompact);
+    }
+    if (widget.selectedIndex != oldWidget.selectedIndex) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _lens.value = widget.selectedIndex.toDouble();
+      } else {
+        _lens.animateWith(
+          SpringSimulation(
+            _spring,
+            _lens.value,
+            widget.selectedIndex.toDouble(),
+            _lens.velocity,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.compact.removeListener(_onCompact);
+    _lens.dispose();
+    _fold.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final count = widget.items.length;
+    final screenW = MediaQuery.sizeOf(context).width;
+    final maxBarWidth = (screenW - 28).clamp(240.0, 440.0);
+    const pad = 5.0;
 
-    final maxBarWidth = (MediaQuery.sizeOf(context).width - 28).clamp(
-      240.0,
-      480.0,
-    );
+    return AnimatedBuilder(
+      animation: Listenable.merge([_lens, _fold]),
+      builder: (context, _) {
+        final fold = Express.settle.transform(_fold.value);
+        final height = 54.0 - (10.0 * fold);
+        final slotWidth = ((maxBarWidth - pad * 2) / count).clamp(76.0, 140.0);
+        final barWidth = slotWidth * count + pad * 2;
+        final lensPos = _lens.value.clamp(0.0, (count - 1).toDouble());
+        final lensLeft = pad + lensPos * slotWidth;
 
-    return Container(
-      constraints: BoxConstraints(maxWidth: maxBarWidth),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: dark
-            ? const Color(0xFF1E1E22).withValues(alpha: 0.96)
-            : Colors.white.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(34),
-        border: Border.all(
-          color: dark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.07),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < items.length; i++)
-              _NavPill(
-                item: items[i],
-                selected: i == selectedIndex,
-                onTap: () => onSelect(i),
-                activeColor: scheme.primary,
-                activeFg: scheme.onPrimary,
-                inactiveColor: context.tokens.muted,
+        return Container(
+          width: barWidth,
+          height: height,
+          padding: const EdgeInsets.all(pad),
+          decoration: BoxDecoration(
+            color: dark
+                ? const Color(0xFF1E1E22).withValues(alpha: 0.96)
+                : Colors.white.withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(height / 2),
+            border: Border.all(
+              color: dark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.07),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
-          ],
-        ),
-      ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: lensLeft - pad,
+                top: 0,
+                bottom: 0,
+                width: slotWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    borderRadius: BorderRadius.circular((height - pad * 2) / 2),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < count; i++)
+                    SizedBox(
+                      width: slotWidth,
+                      height: height - pad * 2,
+                      child: _NavPill(
+                        item: widget.items[i],
+                        selected: i == widget.selectedIndex,
+                        near: (1 - (lensPos - i).abs()).clamp(0.0, 1.0),
+                        fold: fold,
+                        activeFg: scheme.onPrimary,
+                        inactiveColor: context.tokens.muted,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          widget.onSelect(i);
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -76,53 +183,49 @@ class _NavPill extends StatelessWidget {
   const _NavPill({
     required this.item,
     required this.selected,
-    required this.onTap,
-    required this.activeColor,
+    required this.near,
+    required this.fold,
     required this.activeFg,
     required this.inactiveColor,
+    required this.onTap,
   });
 
   final FloatingNavItem item;
   final bool selected;
-  final VoidCallback onTap;
-  final Color activeColor;
+  final double near;
+  final double fold;
   final Color activeFg;
   final Color inactiveColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final tint = Color.lerp(inactiveColor, activeFg, near)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        height: 44,
-        padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 11),
-        decoration: BoxDecoration(
-          color: selected ? activeColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              item.icon,
-              size: 19,
-              color: selected ? activeFg : inactiveColor,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(item.icon, size: 18 - (fold * 1), color: tint),
+                const SizedBox(width: 5),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12.5 - (fold * 0.8),
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: tint,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 5),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: selected ? activeFg : inactiveColor,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -29,7 +30,7 @@ class RoomBookPage extends StatelessWidget {
 
     if (room == null) {
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,11 +38,13 @@ class RoomBookPage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    strings.tabRoomBook,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                  Expanded(
+                    child: Text(
+                      strings.tabRoomBook,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                   if (roomCtrl.archivedRooms.isNotEmpty)
@@ -51,49 +54,88 @@ class RoomBookPage extends StatelessWidget {
                     ),
                 ],
               ),
-              const Spacer(),
-              ExpressCard(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: context.colors.primary.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
+              const SizedBox(height: 28),
+              Entrance(
+                index: 0,
+                child: ExpressCard(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: context.colors.primary.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          LucideIcons.house,
+                          size: 32,
+                          color: context.colors.primary,
+                        ),
                       ),
-                      child: Icon(
-                        LucideIcons.house,
-                        size: 30,
-                        color: context.colors.primary,
+                      const SizedBox(height: 16),
+                      Text(
+                        strings.noRoomYetTitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      strings.noRoomYetTitle,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w900,
+                      const SizedBox(height: 8),
+                      Text(
+                        strings.noRoomYetSubtitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13.5, color: tokens.muted),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      strings.noRoomYetSubtitle,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13.5, color: tokens.muted),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: () => CreateRoomSheet.show(context),
-                      icon: const Icon(LucideIcons.plus, size: 18),
-                      label: Text(strings.newRoom),
-                    ),
-                  ],
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: context.colors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _GuideStep(
+                              icon: LucideIcons.users,
+                              text: strings.roomGuideStep1,
+                              color: context.colors.primary,
+                            ),
+                            const SizedBox(height: 8),
+                            _GuideStep(
+                              icon: LucideIcons.receipt,
+                              text: strings.roomGuideStep2,
+                              color: tokens.proof,
+                            ),
+                            const SizedBox(height: 8),
+                            _GuideStep(
+                              icon: LucideIcons.handshake,
+                              text: strings.roomGuideStep3,
+                              color: tokens.present,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ExpressSquish(
+                        haptic: true,
+                        onTap: () => CreateRoomSheet.show(context),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => CreateRoomSheet.show(context),
+                            icon: const Icon(LucideIcons.plus, size: 18),
+                            label: Text(strings.newRoom),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const Spacer(),
             ],
           ),
         ),
@@ -163,52 +205,76 @@ class RoomBookPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              ExpressCard(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 8,
-                ),
-                child: MiniStatRow(
-                  children: [
-                    MiniStatTile(
-                      icon: LucideIcons.wallet,
-                      value: AppFormatters.formatInr(
-                        summary.totalSpend,
-                        decimalIfNeeded: false,
+              Entrance(
+                index: 0,
+                child: ExpressCard(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 8,
+                  ),
+                  child: MiniStatRow(
+                    children: [
+                      MiniStatTile(
+                        icon: LucideIcons.wallet,
+                        value: AppFormatters.formatInr(
+                          summary.totalSpend,
+                          decimalIfNeeded: false,
+                        ),
+                        label: strings.totalSpend,
+                        tint: context.colors.primary,
                       ),
-                      label: strings.totalSpend,
-                      tint: context.colors.primary,
-                    ),
-                    MiniStatTile(
-                      icon: LucideIcons.users,
-                      value: AppFormatters.formatInr(
-                        summary.perPersonAverage,
-                        decimalIfNeeded: false,
+                      MiniStatTile(
+                        icon: LucideIcons.users,
+                        value: AppFormatters.formatInr(
+                          summary.perPersonAverage,
+                          decimalIfNeeded: false,
+                        ),
+                        label: strings.perPersonAvg,
+                        tint: tokens.proof,
                       ),
-                      label: strings.perPersonAvg,
-                      tint: tokens.proof,
-                    ),
-                    MiniStatTile(
-                      icon: LucideIcons.receipt,
-                      value: '${summary.expenseCount}',
-                      label: strings.expenseCount,
-                      tint: tokens.halfDay,
-                    ),
-                  ],
+                      MiniStatTile(
+                        icon: LucideIcons.receipt,
+                        value: '${summary.expenseCount}',
+                        label: strings.expenseCount,
+                        tint: tokens.halfDay,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => AddExpenseSheet.show(
-                  context,
-                  roomId: room.roomId,
-                  members: members,
+              Entrance(
+                index: 1,
+                child: ExpressSquish(
+                  haptic: true,
+                  onTap: () => AddExpenseSheet.show(
+                    context,
+                    roomId: room.roomId,
+                    members: members,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => AddExpenseSheet.show(
+                        context,
+                        roomId: room.roomId,
+                        members: members,
+                      ),
+                      icon: const Icon(LucideIcons.plus, size: 19),
+                      label: Text(strings.addExpense),
+                    ),
+                  ),
                 ),
-                icon: const Icon(LucideIcons.plus, size: 19),
-                label: Text(strings.addExpense),
               ),
               const SizedBox(height: 12),
-              SettlementCard(room: room, summary: summary, strings: strings),
+              Entrance(
+                index: 2,
+                child: SettlementCard(
+                  room: room,
+                  summary: summary,
+                  strings: strings,
+                ),
+              ),
               const SizedBox(height: 12),
               if (summary.memberBalances.isNotEmpty) ...[
                 Text(
@@ -220,7 +286,7 @@ class RoomBookPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 76,
+                  height: 84,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: summary.memberBalances.length,
@@ -252,12 +318,20 @@ class RoomBookPage extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${AppFormatters.formatInr(mb.paidAmount, decimalIfNeeded: false)} / ${AppFormatters.formatInr(mb.shareAmount, decimalIfNeeded: false)}',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: tokens.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
                             Text(
                               '${AppFormatters.formatInr(mb.netBalance, showPlus: true, decimalIfNeeded: false)} • $statusTag',
                               style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 color: color,
                               ),
                             ),
@@ -287,24 +361,57 @@ class RoomBookPage extends StatelessWidget {
                   ),
                 )
               else
-                for (final expense in expenses)
+                for (var i = 0; i < expenses.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: _ExpenseTile(
-                      expense: expense,
-                      paidByName: memberById[expense.paidById]?.name ?? '?',
-                      totalMembers: members.length,
-                      strings: strings,
-                      onEdit: () => AddExpenseSheet.show(
-                        context,
-                        roomId: room.roomId,
-                        members: members,
-                        existing: expense,
+                    child: Entrance(
+                      index: i,
+                      child: _ExpenseTile(
+                        expense: expenses[i],
+                        paidByName:
+                            memberById[expenses[i].paidById]?.name ?? '?',
+                        totalMembers: members.length,
+                        strings: strings,
+                        onEdit: () => AddExpenseSheet.show(
+                          context,
+                          roomId: room.roomId,
+                          members: members,
+                          existing: expenses[i],
+                        ),
+                        onDelete: () =>
+                            roomCtrl.deleteExpense(expenses[i].expenseId),
                       ),
-                      onDelete: () => roomCtrl.deleteExpense(expense.expenseId),
                     ),
                   ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuideStep extends StatelessWidget {
+  const _GuideStep({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -348,6 +455,7 @@ class _ExpenseTile extends StatelessWidget {
     return ExpressCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       radius: 18,
+      haptic: true,
       onTap: onEdit,
       child: Row(
         children: [
@@ -396,6 +504,7 @@ class _ExpenseTile extends StatelessWidget {
                   MaterialPageRoute<void>(
                     builder: (_) => PhotoViewerPage(
                       filePath: expense.billPhotoPath,
+                      heroTag: expense.billPhotoPath,
                       title: expense.itemName,
                     ),
                   ),

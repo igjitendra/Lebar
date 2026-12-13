@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/room_settlement.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -135,91 +137,139 @@ class SettlementCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          if (summary.transfers.isEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-              decoration: BoxDecoration(
-                color: tokens.present.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    LucideIcons.circleCheckBig,
-                    size: 18,
-                    color: tokens.present,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    strings.allSettled,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: tokens.present,
+          AnimatedSize(
+            duration: Express.quick,
+            curve: Express.settle,
+            child: AnimatedSwitcher(
+              duration: Express.quick,
+              child: summary.transfers.isEmpty
+                  ? Container(
+                      key: const ValueKey('settled'),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.present.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            LucideIcons.circleCheckBig,
+                            size: 18,
+                            color: tokens.present,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            strings.allSettled,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: tokens.present,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Column(
+                      key: ValueKey('transfers_${summary.transfers.length}'),
+                      children: [
+                        for (final transfer in summary.transfers)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.colors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: tokens.absent.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    child: Text(
+                                      transfer.fromMember.name.isNotEmpty
+                                          ? transfer.fromMember.name[0]
+                                                .toUpperCase()
+                                          : '?',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: tokens.absent,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      strings.owesSentence(
+                                        transfer.fromMember.name,
+                                        transfer.toMember.name,
+                                        AppFormatters.formatInr(
+                                          transfer.amount,
+                                        ),
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ExpressSquish(
+                                    onTap: () async {
+                                      HapticFeedback.mediumImpact();
+                                      await roomCtrl.recordSettlementPayment(
+                                        roomId: room.roomId,
+                                        fromMemberId:
+                                            transfer.fromMember.memberId,
+                                        toMemberId: transfer.toMember.memberId,
+                                        amount: transfer.amount,
+                                      );
+                                      if (context.mounted) {
+                                        AppToast.show(
+                                          context,
+                                          strings.allSettled,
+                                        );
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: tokens.present.withValues(
+                                          alpha: 0.18,
+                                        ),
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Text(
+                                        strings.paidButton,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                          color: tokens.present,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-            )
-          else
-            for (final transfer in summary.transfers)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          strings.owesSentence(
-                            transfer.fromMember.name,
-                            transfer.toMember.name,
-                            AppFormatters.formatInr(transfer.amount),
-                          ),
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton.tonal(
-                        onPressed: () async {
-                          await roomCtrl.recordSettlementPayment(
-                            roomId: room.roomId,
-                            fromMemberId: transfer.fromMember.memberId,
-                            toMemberId: transfer.toMember.memberId,
-                            amount: transfer.amount,
-                          );
-                          if (context.mounted) {
-                            AppToast.show(context, strings.allSettled);
-                          }
-                        },
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          strings.paidButton,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            ),
+          ),
           const SizedBox(height: 6),
           Row(
             children: [
