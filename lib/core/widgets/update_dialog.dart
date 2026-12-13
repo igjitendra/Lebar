@@ -12,10 +12,13 @@ class UpdateDialog extends StatefulWidget {
     super.key,
     required this.installed,
     required this.release,
+    this.initialNeedsInstallPermission = false,
   });
 
   final InstalledAppInfo installed;
   final AppReleaseInfo release;
+  @visibleForTesting
+  final bool initialNeedsInstallPermission;
 
   static Future<void> show(
     BuildContext context, {
@@ -35,7 +38,7 @@ class UpdateDialog extends StatefulWidget {
 
 class _UpdateDialogState extends State<UpdateDialog> {
   bool _downloading = false;
-  bool _needsInstallPermission = false;
+  late bool _needsInstallPermission = widget.initialNeedsInstallPermission;
   double _progress = 0;
   int _receivedBytes = 0;
   int _totalBytes = 0;
@@ -113,6 +116,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     );
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       backgroundColor: scheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
@@ -292,24 +296,28 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 ),
               ),
             ],
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                if (!_downloading)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(strings.laterLabel),
-                    ),
-                  ),
-                if (!_downloading) const SizedBox(width: 10),
-                if (_needsInstallPermission) ...[
+            const SizedBox(height: 16),
+            if (_needsInstallPermission) ...[
+              Row(
+                children: [
                   Expanded(
                     child: FilledButton.tonalIcon(
                       onPressed: () =>
                           AppUpdateService.openInstallPermissionSettings(),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 11,
+                        ),
+                        minimumSize: const Size(0, 44),
+                      ),
                       icon: const Icon(LucideIcons.settings, size: 16),
-                      label: Text(strings.openSettingsLabel),
+                      label: Text(
+                        strings.openSettingsLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -323,11 +331,70 @@ class _UpdateDialogState extends State<UpdateDialog> {
                         onPressed: _downloadedPath == null
                             ? null
                             : () => _triggerInstall(_downloadedPath!, strings),
-                        child: Text(strings.installApkNow),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          minimumSize: const Size(0, 44),
+                        ),
+                        child: Text(
+                          strings.installApkNow,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                       ),
                     ),
                   ),
-                ] else if (!_downloading)
+                ],
+              ),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    strings.laterLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: tokens.muted),
+                  ),
+                ),
+              ),
+            ] else if (_downloading)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    strings.laterLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: tokens.muted),
+                  ),
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        minimumSize: const Size(0, 44),
+                      ),
+                      child: Text(
+                        strings.laterLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     flex: 2,
                     child: ExpressSquish(
@@ -336,16 +403,27 @@ class _UpdateDialogState extends State<UpdateDialog> {
                         onPressed: () => _downloadedPath != null
                             ? _triggerInstall(_downloadedPath!, strings)
                             : _startUpdate(strings),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
+                          ),
+                          minimumSize: const Size(0, 44),
+                        ),
                         icon: const Icon(
                           LucideIcons.hardDriveDownload,
                           size: 16,
                         ),
-                        label: Text(strings.updateNow),
+                        label: Text(
+                          strings.updateNow,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),

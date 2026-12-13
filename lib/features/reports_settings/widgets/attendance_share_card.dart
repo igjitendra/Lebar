@@ -203,7 +203,11 @@ class _AttendanceShareCardDialogState extends State<AttendanceShareCardDialog> {
                   child: FilledButton.icon(
                     onPressed: _sharing ? null : _share,
                     icon: const Icon(LucideIcons.share2, size: 17),
-                    label: Text(s.shareImageCard),
+                    label: Text(
+                      s.shareImageCard,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

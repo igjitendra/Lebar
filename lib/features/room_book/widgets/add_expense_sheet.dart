@@ -373,7 +373,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           ? null
                           : () => _pickBillPhoto(ImageSource.camera),
                       icon: const Icon(LucideIcons.camera, size: 17),
-                      label: Text(strings.takePhoto),
+                      label: Text(
+                        strings.takePhoto,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -383,7 +387,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           ? null
                           : () => _pickBillPhoto(ImageSource.gallery),
                       icon: const Icon(LucideIcons.imagePlus, size: 17),
-                      label: Text(strings.fromGallery),
+                      label: Text(
+                        strings.fromGallery,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ],

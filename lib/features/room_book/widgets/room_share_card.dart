@@ -212,7 +212,11 @@ class _RoomShareCardDialogState extends State<RoomShareCardDialog> {
                   child: FilledButton.icon(
                     onPressed: _sharing ? null : _shareAsImage,
                     icon: const Icon(LucideIcons.share2, size: 17),
-                    label: Text(s.shareImageCard),
+                    label: Text(
+                      s.shareImageCard,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

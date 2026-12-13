@@ -337,6 +337,8 @@ class SettlementCard extends StatelessWidget {
                   icon: const Icon(LucideIcons.archive, size: 17),
                   label: Text(
                     strings.closeAndArchiveMonth,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12.5),
                   ),
                 ),
