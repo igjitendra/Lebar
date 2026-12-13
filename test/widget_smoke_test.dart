@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/app/lebar_app.dart';
 import 'package:lebar_book/core/database/local_store.dart';
+import 'package:lebar_book/core/widgets/qr_code_box.dart';
 import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
@@ -17,6 +18,7 @@ import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -134,9 +136,12 @@ void main() {
     expect(find.textContaining('₹16,600'), findsOneWidget);
 
     await tester.tap(find.text('लेबर बुक शुरू करें'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 250)),
-    );
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && !settings.onboardingDone; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
     await tester.pumpAndSettle();
 
     // HomeShell shows all 3 tabs + Paid Off + Top Settings Icon.
@@ -147,16 +152,28 @@ void main() {
 
     // Quick-mark today Present + +2h OT on Home Page -> total increases by ₹600 + ₹200.
     await tester.tap(find.text('हाजिर'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
-    );
+    await tester.runAsync(() async {
+      final today = DateTime.now();
+      for (var i = 0; i < 40 && attendance.entryForDate(today) == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
     await tester.pumpAndSettle();
     expect(find.text('+2h OT'), findsOneWidget);
 
     await tester.tap(find.text('+2h OT'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)),
-    );
+    await tester.runAsync(() async {
+      final today = DateTime.now();
+      for (
+        var i = 0;
+        i < 40 && (attendance.entryForDate(today)?.otHours ?? 0) < 2;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
     await tester.pumpAndSettle();
     expect(find.textContaining('₹2,'), findsWidgets);
 
@@ -188,6 +205,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Noida Room 62'), findsOneWidget);
     expect(find.text('राशन ₹1,000 (100%)'), findsOneWidget);
+
+    // Open Room QR Share & Live Sync sheet cleanly on 360dp screen.
+    await tester.tap(find.byIcon(LucideIcons.qrCode));
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomQrSyncSheet), findsOneWidget);
+    expect(find.byType(QrCodeBox), findsOneWidget);
+    Navigator.of(tester.element(find.byType(RoomQrSyncSheet))).pop();
+    await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
       find.text('Atta Dal'),
@@ -245,7 +270,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.4 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+      'Lebar Book v1.0.5 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
     );
     await tester.scrollUntilVisible(
       footerFinder,

@@ -390,8 +390,8 @@ class AttendanceController extends ChangeNotifier {
     );
 
     _entries[storageKey] = entry;
-    await LocalStore.writeAttendance(entry, storageKey: storageKey);
     notifyListeners();
+    await LocalStore.writeAttendance(entry, storageKey: storageKey);
   }
 
   Future<int> bulkMarkDates({

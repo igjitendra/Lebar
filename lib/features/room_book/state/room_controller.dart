@@ -8,7 +8,35 @@ import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/data/room_settlement_record.dart';
+import 'package:lebar_book/features/room_book/sync/room_sync_codec.dart';
 import 'package:uuid/uuid.dart';
+
+class RoomMergeStats {
+  const RoomMergeStats({
+    required this.roomCreated,
+    required this.addedMembers,
+    required this.addedExpenses,
+    required this.updatedExpenses,
+    required this.removedExpenses,
+    required this.addedSettlements,
+    required this.totalExpenses,
+  });
+
+  final bool roomCreated;
+  final int addedMembers;
+  final int addedExpenses;
+  final int updatedExpenses;
+  final int removedExpenses;
+  final int addedSettlements;
+  final int totalExpenses;
+
+  int get changedCount =>
+      addedMembers +
+      addedExpenses +
+      updatedExpenses +
+      removedExpenses +
+      addedSettlements;
+}
 
 class RoomController extends ChangeNotifier {
   RoomController() {
@@ -22,6 +50,15 @@ class RoomController extends ChangeNotifier {
   List<RoomExpense> _expenses = [];
   List<RoomSettlementRecord> _settlements = [];
   String _activeRoomId = '';
+  final Map<String, RoomLiveSyncEndpoint> _liveSyncEndpoints = {};
+
+  RoomLiveSyncEndpoint? liveSyncEndpointFor(String roomId) =>
+      _liveSyncEndpoints[roomId];
+
+  void setLiveSyncEndpoint(RoomLiveSyncEndpoint endpoint) {
+    _liveSyncEndpoints[endpoint.roomId] = endpoint;
+    notifyListeners();
+  }
 
   List<RoomGroup> get activeRooms =>
       _groups.where((g) => !g.isArchived).toList();
@@ -173,6 +210,7 @@ class RoomController extends ChangeNotifier {
       billPhotoPath: billPhotoPath,
       isSettled: false,
       createdAtMs: idx >= 0 ? _expenses[idx].createdAtMs : nowMs,
+      updatedAtMs: nowMs,
     );
 
     if (idx >= 0) {
@@ -189,8 +227,13 @@ class RoomController extends ChangeNotifier {
   }
 
   Future<void> deleteExpense(String expenseId) async {
+    final idx = _expenses.indexWhere((e) => e.expenseId == expenseId);
+    final roomId = idx >= 0 ? _expenses[idx].roomId : '';
     _expenses.removeWhere((e) => e.expenseId == expenseId);
     await LocalStore.removeRoomExpense(expenseId);
+    if (roomId.isNotEmpty) {
+      await _recordDeletedId(roomId: roomId, expenseId: expenseId);
+    }
     notifyListeners();
   }
 
@@ -217,9 +260,227 @@ class RoomController extends ChangeNotifier {
   }
 
   Future<void> undoSettlementPayment(String settlementId) async {
+    final idx = _settlements.indexWhere((s) => s.settlementId == settlementId);
+    final roomId = idx >= 0 ? _settlements[idx].roomId : '';
     _settlements.removeWhere((s) => s.settlementId == settlementId);
     await LocalStore.removeRoomSettlement(settlementId);
+    if (roomId.isNotEmpty) {
+      await _recordDeletedId(roomId: roomId, settlementId: settlementId);
+    }
     notifyListeners();
+  }
+
+  Future<void> _recordDeletedId({
+    required String roomId,
+    String? expenseId,
+    String? settlementId,
+  }) async {
+    final gIdx = _groups.indexWhere((g) => g.roomId == roomId);
+    if (gIdx < 0) return;
+    final room = _groups[gIdx];
+    final expIds =
+        expenseId != null && !room.deletedExpenseIds.contains(expenseId)
+        ? _capIds([...room.deletedExpenseIds, expenseId])
+        : room.deletedExpenseIds;
+    final setIds =
+        settlementId != null &&
+            !room.deletedSettlementIds.contains(settlementId)
+        ? _capIds([...room.deletedSettlementIds, settlementId])
+        : room.deletedSettlementIds;
+    final updated = room.copyWith(
+      deletedExpenseIds: expIds,
+      deletedSettlementIds: setIds,
+    );
+    _groups[gIdx] = updated;
+    await LocalStore.writeRoomGroup(updated);
+  }
+
+  static List<String> _capIds(List<String> ids, {int max = 250}) {
+    if (ids.length <= max) return ids;
+    return ids.sublist(ids.length - max);
+  }
+
+  RoomSyncBundle? exportRoomBundle(String roomId) {
+    final idx = _groups.indexWhere((g) => g.roomId == roomId);
+    if (idx < 0) return null;
+    return RoomSyncBundle(
+      room: _groups[idx],
+      members: membersForRoom(roomId),
+      expenses: expensesForRoom(roomId),
+      settlements: settlementsForRoom(roomId),
+    );
+  }
+
+  Future<RoomMergeStats> mergeRoomBundle(
+    RoomSyncBundle incoming, {
+    bool activateRoom = true,
+  }) async {
+    final targetRoomId = incoming.room.roomId;
+    final gIdx = _groups.indexWhere((g) => g.roomId == targetRoomId);
+    final roomCreated = gIdx < 0;
+
+    final deletedExpSet = <String>{...incoming.room.deletedExpenseIds};
+    final deletedSetSet = <String>{...incoming.room.deletedSettlementIds};
+
+    late RoomGroup mergedRoom;
+    if (gIdx >= 0) {
+      final local = _groups[gIdx];
+      deletedExpSet.addAll(local.deletedExpenseIds);
+      deletedSetSet.addAll(local.deletedSettlementIds);
+      final adoptRemoteMeta = incoming.room.createdAtMs > 0;
+      mergedRoom = local.copyWith(
+        roomName: adoptRemoteMeta && incoming.room.roomName.trim().isNotEmpty
+            ? incoming.room.roomName.trim()
+            : local.roomName,
+        roomCode: local.roomCode.isNotEmpty
+            ? local.roomCode
+            : incoming.room.roomCode,
+        createdAtMs: local.createdAtMs > 0
+            ? local.createdAtMs
+            : incoming.room.createdAtMs,
+        isArchived: local.isArchived || incoming.room.isArchived,
+        archivedAtMs: max(local.archivedAtMs, incoming.room.archivedAtMs),
+        cycleLabel: local.cycleLabel.isNotEmpty
+            ? local.cycleLabel
+            : incoming.room.cycleLabel,
+        deletedExpenseIds: _capIds(deletedExpSet.toList()),
+        deletedSettlementIds: _capIds(deletedSetSet.toList()),
+      );
+      _groups[gIdx] = mergedRoom;
+    } else {
+      mergedRoom = incoming.room.copyWith(
+        roomCode: incoming.room.roomCode.isNotEmpty
+            ? incoming.room.roomCode
+            : _generateRoomCode(),
+        deletedExpenseIds: _capIds(deletedExpSet.toList()),
+        deletedSettlementIds: _capIds(deletedSetSet.toList()),
+      );
+      _groups.insert(0, mergedRoom);
+    }
+    await LocalStore.writeRoomGroup(mergedRoom);
+
+    var addedMembers = 0;
+    for (final remoteMember in incoming.members) {
+      final normalized = remoteMember.copyWith(roomId: targetRoomId);
+      final mIdx = _members.indexWhere(
+        (m) => m.memberId == normalized.memberId && m.roomId == targetRoomId,
+      );
+      if (mIdx < 0) {
+        _members.add(normalized);
+        await LocalStore.writeRoomMember(normalized);
+        addedMembers++;
+      } else {
+        final local = _members[mIdx];
+        if (local.name != normalized.name ||
+            local.phone != normalized.phone ||
+            local.isActive != normalized.isActive) {
+          final updated = local.copyWith(
+            name: normalized.name.isNotEmpty ? normalized.name : local.name,
+            phone: normalized.phone.isNotEmpty ? normalized.phone : local.phone,
+            isActive: normalized.isActive,
+          );
+          _members[mIdx] = updated;
+          await LocalStore.writeRoomMember(updated);
+        }
+      }
+    }
+
+    // Apply deletions from merged tombstones first.
+    var removedExpenses = 0;
+    for (final delId in deletedExpSet) {
+      final countBefore = _expenses.length;
+      _expenses.removeWhere(
+        (e) => e.roomId == targetRoomId && e.expenseId == delId,
+      );
+      if (_expenses.length != countBefore) {
+        removedExpenses += countBefore - _expenses.length;
+        await LocalStore.removeRoomExpense(delId);
+      }
+    }
+    for (final delSid in deletedSetSet) {
+      final had = _settlements.any(
+        (s) => s.roomId == targetRoomId && s.settlementId == delSid,
+      );
+      if (had) {
+        _settlements.removeWhere(
+          (s) => s.roomId == targetRoomId && s.settlementId == delSid,
+        );
+        await LocalStore.removeRoomSettlement(delSid);
+      }
+    }
+
+    var addedExpenses = 0;
+    var updatedExpenses = 0;
+    for (final remoteExp in incoming.expenses) {
+      if (deletedExpSet.contains(remoteExp.expenseId)) continue;
+      final normalized = remoteExp.copyWith(roomId: targetRoomId);
+      final eIdx = _expenses.indexWhere(
+        (e) => e.expenseId == normalized.expenseId,
+      );
+      if (eIdx < 0) {
+        _expenses.add(normalized);
+        await LocalStore.writeRoomExpense(normalized);
+        addedExpenses++;
+      } else {
+        final local = _expenses[eIdx];
+        if (normalized.effectiveUpdatedAtMs > local.effectiveUpdatedAtMs) {
+          final mergedExp = normalized.copyWith(
+            billPhotoPath: local.billPhotoPath.isNotEmpty
+                ? local.billPhotoPath
+                : normalized.billPhotoPath,
+          );
+          _expenses[eIdx] = mergedExp;
+          await LocalStore.writeRoomExpense(mergedExp);
+          updatedExpenses++;
+        }
+      }
+    }
+
+    _expenses.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+
+    var addedSettlements = 0;
+    for (final remoteSet in incoming.settlements) {
+      if (deletedSetSet.contains(remoteSet.settlementId)) continue;
+      final sIdx = _settlements.indexWhere(
+        (s) => s.settlementId == remoteSet.settlementId,
+      );
+      if (sIdx < 0) {
+        final normalized = RoomSettlementRecord(
+          settlementId: remoteSet.settlementId,
+          roomId: targetRoomId,
+          fromMemberId: remoteSet.fromMemberId,
+          toMemberId: remoteSet.toMemberId,
+          amount: remoteSet.amount,
+          dateKey: remoteSet.dateKey,
+          note: remoteSet.note,
+          createdAtMs: remoteSet.createdAtMs,
+        );
+        _settlements.add(normalized);
+        await LocalStore.writeRoomSettlement(normalized);
+        addedSettlements++;
+      }
+    }
+
+    _settlements.sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+
+    if (activateRoom && !mergedRoom.isArchived) {
+      _activeRoomId = targetRoomId;
+      await LocalStore.writeSetting('activeRoomId', targetRoomId);
+    }
+    notifyListeners();
+
+    return RoomMergeStats(
+      roomCreated: roomCreated,
+      addedMembers: addedMembers,
+      addedExpenses: addedExpenses,
+      updatedExpenses: updatedExpenses,
+      removedExpenses: removedExpenses,
+      addedSettlements: addedSettlements,
+      totalExpenses: expensesForRoom(targetRoomId).length,
+    );
   }
 
   Future<void> closeAndArchiveRoom({

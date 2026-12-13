@@ -33,6 +33,7 @@ class RoomExpense {
     this.billPhotoPath = '',
     this.isSettled = false,
     this.createdAtMs = 0,
+    this.updatedAtMs = 0,
   });
 
   final String expenseId;
@@ -46,6 +47,9 @@ class RoomExpense {
   final String billPhotoPath;
   final bool isSettled;
   final int createdAtMs;
+  final int updatedAtMs;
+
+  int get effectiveUpdatedAtMs => updatedAtMs > 0 ? updatedAtMs : createdAtMs;
 
   RoomExpense copyWith({
     String? expenseId,
@@ -59,6 +63,7 @@ class RoomExpense {
     String? billPhotoPath,
     bool? isSettled,
     int? createdAtMs,
+    int? updatedAtMs,
   }) => RoomExpense(
     expenseId: expenseId ?? this.expenseId,
     roomId: roomId ?? this.roomId,
@@ -71,6 +76,7 @@ class RoomExpense {
     billPhotoPath: billPhotoPath ?? this.billPhotoPath,
     isSettled: isSettled ?? this.isSettled,
     createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
   );
 
   Map<String, dynamic> toMap() => {
@@ -85,24 +91,29 @@ class RoomExpense {
     'billPhotoPath': billPhotoPath,
     'isSettled': isSettled,
     'createdAt': createdAtMs,
+    'updatedAt': effectiveUpdatedAtMs,
   };
 
-  static RoomExpense fromMap(Map<String, dynamic> map) => RoomExpense(
-    expenseId: (map['expenseId'] as String?) ?? '',
-    roomId: (map['roomId'] as String?) ?? '',
-    dateKey: (map['dateKey'] as String?) ?? '',
-    itemName: (map['itemName'] as String?) ?? '',
-    category: ExpenseCategory.fromName(map['category'] as String?),
-    amount: (map['amount'] as num?)?.toDouble() ?? 0.0,
-    paidById: (map['paidById'] as String?) ?? '',
-    splitMemberIds:
-        (map['splitMemberIds'] as List?)
-            ?.map((e) => e.toString())
-            .where((e) => e.isNotEmpty)
-            .toList() ??
-        const [],
-    billPhotoPath: (map['billPhotoPath'] as String?) ?? '',
-    isSettled: (map['isSettled'] as bool?) ?? false,
-    createdAtMs: (map['createdAt'] as num?)?.toInt() ?? 0,
-  );
+  static RoomExpense fromMap(Map<String, dynamic> map) {
+    final created = (map['createdAt'] as num?)?.toInt() ?? 0;
+    return RoomExpense(
+      expenseId: (map['expenseId'] as String?) ?? '',
+      roomId: (map['roomId'] as String?) ?? '',
+      dateKey: (map['dateKey'] as String?) ?? '',
+      itemName: (map['itemName'] as String?) ?? '',
+      category: ExpenseCategory.fromName(map['category'] as String?),
+      amount: (map['amount'] as num?)?.toDouble() ?? 0.0,
+      paidById: (map['paidById'] as String?) ?? '',
+      splitMemberIds:
+          (map['splitMemberIds'] as List?)
+              ?.map((e) => e.toString())
+              .where((e) => e.isNotEmpty)
+              .toList() ??
+          const [],
+      billPhotoPath: (map['billPhotoPath'] as String?) ?? '',
+      isSettled: (map['isSettled'] as bool?) ?? false,
+      createdAtMs: created,
+      updatedAtMs: (map['updatedAt'] as num?)?.toInt() ?? created,
+    );
+  }
 }

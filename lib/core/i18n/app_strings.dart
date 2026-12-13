@@ -473,4 +473,86 @@ class AppStrings {
   String get pinWidgetFallbackMsg => hindi
       ? 'होम स्क्रीन पर Lebar Book आइकन को दबाकर रखें और Widgets चुनें।'
       : 'Long-press the Lebar Book icon on your home screen and tap Widgets.';
+
+  // Room Book QR Share, Scan & Wi-Fi/Hotspot 2-Way Sync
+  String get scanRoomQr => hindi ? 'QR स्कैन कर रूम जोड़ें' : 'Scan Room QR';
+  String get scanQrShort => hindi ? 'QR स्कैन' : 'Scan QR';
+  String get qrShareAndSync =>
+      hindi ? 'QR शेयर व लाइव सिंक' : 'Room QR & Live Sync';
+  String get offlineQrTab => hindi ? 'ऑफ़लाइन QR' : 'Offline QR';
+  String get liveWifiSyncTab =>
+      hindi ? 'लाइव सिंक (Wi-Fi/Hotspot)' : 'Live Sync (Wi-Fi)';
+  String get sendQrWhatsApp =>
+      hindi ? 'WhatsApp पर QR भेजें' : 'Share QR Image';
+  String get copySyncCode => hindi ? 'कोड कॉपी करें' : 'Copy Sync Code';
+  String get codeCopiedMsg =>
+      hindi ? 'रूम सिंक कोड कॉपी हो गया ✓' : 'Room sync code copied ✓';
+  String get pickQrFromGallery =>
+      hindi ? 'गैलरी से QR फोटो चुनें' : 'Pick QR Photo';
+  String get pasteSyncCode => hindi ? 'सिंक कोड पेस्ट करें' : 'Paste Code';
+  String get pasteCodeHint => hindi
+      ? 'LBROOM1:... या LBSYNC1:... कोड यहाँ पेस्ट करें'
+      : 'Paste LBROOM1:... or LBSYNC1:... code';
+  String get applySyncCode =>
+      hindi ? 'डेटा जोड़ें / सिंक करें' : 'Import & Sync';
+  String get offlineQrHint => hindi
+      ? 'कोई भी रूममेट कैमरा से इस QR को स्कैन करे — सारा रूम व खर्चा बिना इंटरनेट उनके फोन में खुल जाएगा।'
+      : 'Roommates scan this QR to copy & merge all room members & expenses completely offline.';
+  String get liveSyncGuide => hindi
+      ? 'दोनों फोन एक ही Wi-Fi या Hotspot से जोड़ें। स्कैन करते ही दोनों फोन के नए खर्चे आपस में बराबर हो जाएंगे।'
+      : 'Connect phones to the same Wi-Fi or Hotspot. Scanning merges expenses 2-way across both phones.';
+  String get noWifiHotspotDetected => hindi
+      ? 'कोई सक्रिय Wi-Fi या Hotspot नेटवर्क नहीं मिला।'
+      : 'No active Wi-Fi or Hotspot network found.';
+  String get wifiHotspotSteps => hindi
+      ? '1. अपने फोन का Hotspot या Wi-Fi चालू करें\n2. रूममेट को उसी नेटवर्क से जोड़ें\n3. नीचे "दोबारा जांचें" दबाएँ'
+      : '1. Turn on Mobile Hotspot or Wi-Fi\n2. Connect roommates to the same network\n3. Tap Retry below';
+  String get retryLabel => hindi ? 'दोबारा जांचें' : 'Retry';
+  String get syncServerActive =>
+      hindi ? 'लाइव सिंक चालू है' : 'Live Sync Active';
+  String get syncingRoomData => hindi
+      ? 'रूममेट के फोन से डेटा सिंक हो रहा है...'
+      : 'Syncing room data with roommate...';
+  String get invalidRoomQrMsg => hindi
+      ? 'यह मान्य Lebar Book रूम QR नहीं है'
+      : 'Not a valid Lebar Book room QR';
+  String get liveSyncConnectFailed => hindi
+      ? 'रूममेट के फोन से कनेक्ट नहीं हो सका — एक ही Wi-Fi / Hotspot जांचें।'
+      : 'Could not connect — check both phones share Wi-Fi or Hotspot.';
+  String get syncNowButton => hindi ? 'सिंक' : 'Sync';
+  String get cameraScanHint => hindi
+      ? 'रूममेट के फोन पर दिख रहे QR कोड पर कैमरा रखें'
+      : 'Point camera at a roommate’s Room QR code';
+  String get galleryNoQrFound => hindi
+      ? 'चुनी गई फोटो में कोई QR कोड नहीं मिला'
+      : 'No QR code found in selected image';
+
+  String qrTruncatedNote(int shown, int total) => hindi
+      ? 'QR सीमा के कारण ताज़ा $shown/$total खर्चे शामिल हैं। पूरे डेटा के लिए लाइव सिंक या कोड कॉपी करें।'
+      : 'Showing latest $shown of $total expenses in QR. Use Live Sync or Copy Code for full history.';
+
+  String roomMergedSuccess({
+    required String roomName,
+    required int addedExpenses,
+    required int updatedExpenses,
+    required int addedMembers,
+    required int totalExpenses,
+  }) {
+    if (hindi) {
+      if (addedExpenses > 0 || updatedExpenses > 0) {
+        return '"$roomName" सिंक हुआ: +$addedExpenses नए खर्चे, कुल $totalExpenses खर्चे ✓';
+      }
+      if (addedMembers > 0) {
+        return '"$roomName" सिंक हुआ: +$addedMembers नए सदस्य, कुल $totalExpenses खर्चे ✓';
+      }
+      return '"$roomName" पहले से अप-टू-डेट है ($totalExpenses खर्चे) ✓';
+    }
+    if (addedExpenses > 0 || updatedExpenses > 0) {
+      return '"$roomName" synced: +$addedExpenses new, $totalExpenses total expenses ✓';
+    }
+    if (addedMembers > 0) {
+      return '"$roomName" synced: +$addedMembers new members, $totalExpenses expenses ✓';
+    }
+    return '"$roomName" already up to date ($totalExpenses expenses) ✓';
+  }
 }

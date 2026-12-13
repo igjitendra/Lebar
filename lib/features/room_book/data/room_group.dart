@@ -7,6 +7,8 @@ class RoomGroup {
     this.isArchived = false,
     this.archivedAtMs = 0,
     this.cycleLabel = '',
+    this.deletedExpenseIds = const [],
+    this.deletedSettlementIds = const [],
   });
 
   final String roomId;
@@ -16,6 +18,8 @@ class RoomGroup {
   final bool isArchived;
   final int archivedAtMs;
   final String cycleLabel;
+  final List<String> deletedExpenseIds;
+  final List<String> deletedSettlementIds;
 
   RoomGroup copyWith({
     String? roomId,
@@ -25,6 +29,8 @@ class RoomGroup {
     bool? isArchived,
     int? archivedAtMs,
     String? cycleLabel,
+    List<String>? deletedExpenseIds,
+    List<String>? deletedSettlementIds,
   }) => RoomGroup(
     roomId: roomId ?? this.roomId,
     roomName: roomName ?? this.roomName,
@@ -33,6 +39,8 @@ class RoomGroup {
     isArchived: isArchived ?? this.isArchived,
     archivedAtMs: archivedAtMs ?? this.archivedAtMs,
     cycleLabel: cycleLabel ?? this.cycleLabel,
+    deletedExpenseIds: deletedExpenseIds ?? this.deletedExpenseIds,
+    deletedSettlementIds: deletedSettlementIds ?? this.deletedSettlementIds,
   );
 
   Map<String, dynamic> toMap() => {
@@ -43,6 +51,8 @@ class RoomGroup {
     'isArchived': isArchived,
     'archivedAt': archivedAtMs,
     'cycleLabel': cycleLabel,
+    'deletedExpenseIds': List<String>.from(deletedExpenseIds),
+    'deletedSettlementIds': List<String>.from(deletedSettlementIds),
   };
 
   static RoomGroup fromMap(Map<String, dynamic> map) => RoomGroup(
@@ -53,5 +63,17 @@ class RoomGroup {
     isArchived: (map['isArchived'] as bool?) ?? false,
     archivedAtMs: (map['archivedAt'] as num?)?.toInt() ?? 0,
     cycleLabel: (map['cycleLabel'] as String?) ?? '',
+    deletedExpenseIds:
+        (map['deletedExpenseIds'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList() ??
+        const [],
+    deletedSettlementIds:
+        (map['deletedSettlementIds'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList() ??
+        const [],
   );
 }

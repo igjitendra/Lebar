@@ -11,9 +11,13 @@ import 'package:lebar_book/features/reports_settings/state/settings_controller.d
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/sync/room_lan_sync_service.dart';
+import 'package:lebar_book/features/room_book/sync/room_sync_codec.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/archived_rooms_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/room_qr_scanner_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/settlement_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +31,42 @@ class RoomBookPage extends StatefulWidget {
 
 class _RoomBookPageState extends State<RoomBookPage> {
   ExpenseCategory? _selectedCategory;
+  bool _syncingNow = false;
+
+  Future<void> _refreshLiveSync(
+    RoomController roomCtrl,
+    RoomLiveSyncEndpoint endpoint,
+  ) async {
+    if (_syncingNow) return;
+    setState(() => _syncingNow = true);
+    final strings = context.read<SettingsController>().strings;
+    try {
+      final localBundle = roomCtrl.exportRoomBundle(endpoint.roomId);
+      final merged = await RoomLanSyncClient.syncWithHost(
+        endpoint: endpoint,
+        localBundle: localBundle,
+      );
+      if (!mounted) return;
+      if (merged == null) {
+        AppToast.show(context, strings.liveSyncConnectFailed, isError: true);
+        return;
+      }
+      final stats = await roomCtrl.mergeRoomBundle(merged);
+      if (!mounted) return;
+      AppToast.show(
+        context,
+        strings.roomMergedSuccess(
+          roomName: merged.room.roomName,
+          addedExpenses: stats.addedExpenses,
+          updatedExpenses: stats.updatedExpenses,
+          addedMembers: stats.addedMembers,
+          totalExpenses: stats.totalExpenses,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _syncingNow = false);
+    }
+  }
 
   static IconData _iconFor(ExpenseCategory cat) => switch (cat) {
     ExpenseCategory.ration => LucideIcons.shoppingBag,
@@ -83,6 +123,31 @@ class _RoomBookPageState extends State<RoomBookPage> {
                       ),
                     ),
                   ),
+                  ExpressSquish(
+                    haptic: true,
+                    scale: 0.92,
+                    onTap: () => RoomQrScannerSheet.show(context),
+                    child: Tooltip(
+                      message: strings.scanRoomQr,
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: scheme.primary.withValues(alpha: 0.38),
+                          ),
+                        ),
+                        child: Icon(
+                          LucideIcons.scanLine,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   if (roomCtrl.archivedRooms.isNotEmpty) ...[
                     ExpressSquish(
                       haptic: true,
@@ -186,6 +251,15 @@ class _RoomBookPageState extends State<RoomBookPage> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => RoomQrScannerSheet.show(context),
+                          icon: const Icon(LucideIcons.scanLine, size: 18),
+                          label: Text(strings.scanRoomQr),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -272,6 +346,31 @@ class _RoomBookPageState extends State<RoomBookPage> {
                       ),
                     ),
                   ),
+                  ExpressSquish(
+                    haptic: true,
+                    scale: 0.92,
+                    onTap: () => RoomQrSyncSheet.show(context, room),
+                    child: Tooltip(
+                      message: strings.qrShareAndSync,
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(
+                            color: scheme.primary.withValues(alpha: 0.38),
+                          ),
+                        ),
+                        child: Icon(
+                          LucideIcons.qrCode,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   if (roomCtrl.archivedRooms.isNotEmpty) ...[
                     ExpressSquish(
                       haptic: true,
@@ -292,7 +391,7 @@ class _RoomBookPageState extends State<RoomBookPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                   ],
                   ExpressSquish(
                     haptic: true,
@@ -313,7 +412,7 @@ class _RoomBookPageState extends State<RoomBookPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 7),
+                  const SizedBox(width: 6),
                   const SettingsIconButton(),
                 ],
               ),
@@ -417,6 +516,57 @@ class _RoomBookPageState extends State<RoomBookPage> {
                                   color: tokens.muted,
                                 ),
                               ),
+                              if (roomCtrl.liveSyncEndpointFor(room.roomId) !=
+                                  null) ...[
+                                const SizedBox(height: 6),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: _syncingNow
+                                      ? null
+                                      : () => _refreshLiveSync(
+                                          roomCtrl,
+                                          roomCtrl.liveSyncEndpointFor(
+                                            room.roomId,
+                                          )!,
+                                        ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tokens.present.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: tokens.present.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          LucideIcons.refreshCw,
+                                          size: 15,
+                                          color: tokens.present,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          strings.syncNowButton,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: tokens.present,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ],

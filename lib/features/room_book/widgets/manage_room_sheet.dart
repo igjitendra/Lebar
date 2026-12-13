@@ -5,6 +5,8 @@ import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/widgets/room_qr_scanner_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -316,6 +318,40 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        RoomQrSyncSheet.show(context, currentRoom);
+                      },
+                      icon: const Icon(LucideIcons.qrCode, size: 17),
+                      label: Text(
+                        strings.qrShareAndSync,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        RoomQrScannerSheet.show(context);
+                      },
+                      icon: const Icon(LucideIcons.scanLine, size: 17),
+                      label: Text(
+                        strings.scanQrShort,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (activeRooms.length > 1) ...[
                 const SizedBox(height: 16),
