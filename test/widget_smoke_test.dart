@@ -25,6 +25,10 @@ void main() {
   });
 
   testWidgets('Onboarding leads to 3-tab HomeShell', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -40,6 +44,7 @@ void main() {
     // Onboarding screen is shown initially in Hindi.
     expect(find.text('लेबर बुक में आपका स्वागत है'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('ऐप शुरू करें'));
     await tester.tap(find.text('ऐप शुरू करें'));
     await tester.pumpAndSettle();
 
