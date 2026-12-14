@@ -12,7 +12,7 @@
       hero_title: "Work ledger, room splits, and udhaar — without internet.",
       hero_lead:
         "Track daily attendance, overtime salary, timestamped proof photos, roommate expenses, shopping checklists, and personal udhaar completely offline in Hindi or English.",
-      btn_download_apk: "Download Android APK (v1.0.10)",
+      btn_download_apk: "Download Android APK (v1.0.11)",
       btn_view_screens: "View Screenshots",
       hero_meta: "Free · No Subscriptions · Works 100% Offline (Android 7.0+)",
       tab_home: "Hajiri",
@@ -67,7 +67,7 @@
       support_g3:
         "Salary & Overtime Setup: Tap the rate pill on the Lebar Book top bar to choose Daily Wage or Monthly Salary (26, 30, or calendar days) along with Fixed, 1x, 1.5x, or 2x OT rates.",
       support_g4:
-        "In-App GitHub Updates: Direct APK users receive update notices inside Settings -> Check for Updates; Google Play Store builds receive updates directly through Google Play.",
+        "Google Play Store Updates: Lebar Book uses official Google Play Immediate In-App Updates so Play Store users receive a direct mandatory update prompt whenever a new version goes live.",
       support_h2_ads: "2. Free Forever Model & Upcoming AdMob Plan",
       support_p_ads:
         "Lebar Book will never lock your attendance, overtime, or room split tools behind monthly subscriptions. Current initial builds (v1.0.x) run without active ads, and upcoming updates will introduce non-intrusive Google AdMob placements strictly in safe spaces so every feature stays 100% free:",
@@ -106,9 +106,7 @@
       privacy_li_notif:
         "Notifications (POST_NOTIFICATIONS): Used strictly to trigger optional local offline reminders (default 8:00 PM) via Android AlarmManager.",
       privacy_li_net:
-        "Internet (INTERNET): Used when checking api.github.com/repos/igjitendra/Lebar/releases/latest for app updates (and, in upcoming AdMob-enabled releases, loading non-blocking ads). Local Wi-Fi Room Sync works offline between devices on the same Wi-Fi or hotspot.",
-      privacy_li_pkg:
-        "Install Packages (REQUEST_INSTALL_PACKAGES): Present only in direct GitHub APK builds so you can install downloaded .apk updates cleanly; stripped from Google Play Store AAB distribution.",
+        "Internet (INTERNET): Used for Google Play In-App Updates (checking and delivering mandatory app updates via Google Play Store) and, in upcoming AdMob-enabled releases, loading non-blocking ads. Local Wi-Fi Room Sync works offline between devices on the same Wi-Fi or hotspot.",
       privacy_h2_3: "4. Backups, Sharing & Data Deletion",
       privacy_p3:
         "You hold complete control over your records. Export a full .zip backup (including database boxes and proof photos) anytime from Settings, share PDF/WhatsApp summaries explicitly, or clear app storage / uninstall to permanently erase all local data.",
@@ -149,7 +147,7 @@
       hero_title: "हाजिरी, रूम खर्च और उधार खाता — बिना इंटरनेट के।",
       hero_lead:
         "रोज़ की हाजिरी, ओवरटाइम सैलरी, तारीख-समय वाली प्रूफ फोटो, रूममेट्स का हिसाब, खरीददारी चेकलिस्ट और उधार खाता सीधे फोन में रखें — हिंदी व English में।",
-      btn_download_apk: "Android APK डाउनलोड करें (v1.0.10)",
+      btn_download_apk: "Android APK डाउनलोड करें (v1.0.11)",
       btn_view_screens: "स्क्रीनशॉट देखें",
       hero_meta: "100% फ्री · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले (Android 7.0+)",
       tab_home: "हाजिरी",
@@ -204,7 +202,7 @@
       support_g3:
         "सैलरी और OT सेटअप: लेबर बुक के ऊपर बने रेट कार्ड पर टैप करके दिहाड़ी या मासिक (26, 30 या कैलेंडर दिन) सैलरी और Fixed, 1x, 1.5x या 2x OT रेट सेट करें।",
       support_g4:
-        "ऐप अपडेट्स: GitHub APK यूज़र्स Settings -> Check for Updates से सीधे अपडेट जांच सकते हैं; Play Store बिल्ड Google Play के माध्यम से अपडेट होते हैं।",
+        "Google Play Store अपडेट्स: Lebar Book में ऑफिशियल Google Play Immediate In-App Updates लगा है — Play Store पर नया वर्ज़न आते ही ऐप के अंदर सीधा अनिवार्य अपडेट पॉपअप मिल जाता है।",
       support_h2_ads: "2. फ्री-फॉरएवर मॉडल और आगामी AdMob विज्ञापन योजना",
       support_p_ads:
         "लेबर बुक कभी भी हाजिरी, सैलरी या रूम हिसाब पर मासिक सब्सक्रिप्शन (पेड लॉक) नहीं लगाएगा। शुरुआती वर्ज़न (v1.0.x) बिना विज्ञापन के चलते हैं, और आने वाले कुछ अपडेट्स के बाद ऐप को हमेशा फ्री रखने के लिए केवल सुरक्षित व हल्के Google AdMob विज्ञापन जोड़े जाएँगे:",
@@ -243,9 +241,7 @@
       privacy_li_notif:
         "नोटिफिकेशन (POST_NOTIFICATIONS): फोन में ऑफ़लाइन चलने वाले शाम 8 बजे के हाजिरी रिमाइंडर के लिए।",
       privacy_li_net:
-        "इंटरनेट (INTERNET): केवल GitHub पर नया वर्ज़न अपडेट जांचने (और आने वाले AdMob अपडेट्स में विज्ञापन लोड करने) के लिए। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच होता है।",
-      privacy_li_pkg:
-        "पैकेज इंस्टॉल (REQUEST_INSTALL_PACKAGES): केवल GitHub APK यूज़र्स को इन-ऐप अपडेट इंस्टॉल करने के लिए; Play Store AAB बिल्ड में इसकी आवश्यकता नहीं होती।",
+        "इंटरनेट (INTERNET): Google Play In-App Updates के ज़रिए Play Store पर नया वर्ज़न जांचने व अपडेट करने (और आने वाले AdMob अपडेट्स में विज्ञापन लोड करने) के लिए। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच होता है।",
       privacy_h2_3: "4. बैकअप, शेयरिंग और डेटा डिलीट",
       privacy_p3:
         "आपके डेटा पर 100% नियंत्रण आपका है। सेटिंग्स से कभी भी पूरा .zip बैकअप निकालें, अपनी मर्ज़ी से WhatsApp/PDF भेजें, या ऐप का डेटा क्लियर / अनइंस्टॉल करके सारा रिकॉर्ड हमेशा के लिए हटा दें।",

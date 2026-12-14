@@ -68,10 +68,9 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.10',
+    versionName: '1.0.11',
     versionCode: 4,
     packageName: 'com.procsctools.lebarbook',
-    supportedAbis: <String>[],
   );
 
   Future<void> _pinWidget(String type) async {
@@ -99,18 +98,16 @@ class _SettingsPageState extends State<SettingsPage> {
     final strings = context.read<SettingsController>().strings;
     setState(() => _checkingUpdates = true);
     try {
-      final outcome = await AppUpdateService.checkForUpdate(force: true);
+      final outcome = await AppUpdateService.checkAndStartImmediateUpdate(
+        force: true,
+      );
       if (!mounted) return;
-      if (outcome.status == UpdateCheckStatus.available &&
-          outcome.release != null) {
-        await UpdateDialog.show(
-          context,
-          installed: outcome.installed,
-          release: outcome.release!,
-        );
-      } else if (outcome.status == UpdateCheckStatus.upToDate) {
+      if (outcome == PlayUpdateResult.cancelled ||
+          outcome == PlayUpdateResult.failed) {
+        await UpdateDialog.showMandatory(context, installed: _appInfo);
+      } else if (outcome == PlayUpdateResult.upToDate) {
         AppToast.show(context, strings.upToDateMsg);
-      } else {
+      } else if (outcome == PlayUpdateResult.unavailable) {
         AppToast.show(context, strings.updateCheckFailedMsg, isError: true);
       }
     } finally {

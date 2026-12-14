@@ -422,33 +422,24 @@ class AppStrings {
   String get checkForUpdates =>
       hindi ? 'नया अपडेट जांचें' : 'Check for App Updates';
   String checkForUpdatesSub(String currentVersion) => hindi
-      ? 'मौजूदा वर्ज़न: v$currentVersion • GitHub से जांचें'
-      : 'Current version: v$currentVersion • Tap to check';
+      ? 'मौजूदा वर्ज़न: v$currentVersion • Play Store से जांचें'
+      : 'Current version: v$currentVersion • Google Play Updates';
   String get checkingUpdates =>
       hindi ? 'अपडेट जांचा जा रहा है...' : 'Checking for updates...';
   String get upToDateMsg => hindi
-      ? 'आपका ऐप पहले से लेटेस्ट वर्ज़न पर है!'
-      : 'You are already on the latest version!';
+      ? 'आपका ऐप पहले से लेटेस्ट Play Store वर्ज़न पर है!'
+      : 'You are already on the latest Play Store version!';
   String get updateCheckFailedMsg => hindi
-      ? 'अपडेट चेक नहीं हो सका — इंटरनेट जांचें।'
-      : 'Could not check updates — verify internet connection.';
+      ? 'Play Store अपडेट जांच नहीं हो सकी — इंटरनेट व Google Play जांचें।'
+      : 'Could not check Play Store updates — verify internet and Google Play.';
   String get updateAvailableTitle =>
-      hindi ? 'नया अपडेट उपलब्ध है!' : 'New Update Available!';
+      hindi ? 'नया अपडेट ज़रूरी है!' : 'Update Required!';
+  String get mandatoryUpdateDesc => hindi
+      ? 'नए सुधार व सुरक्षा के लिए ऐप को आगे चलाने से पहले Google Play Store से अपडेट करना ज़रूरी है।'
+      : 'Please install the latest update from Google Play Store to continue using Lebar Book.';
   String get updateNow => hindi ? 'अभी अपडेट करें' : 'Update Now';
-  String get laterLabel => hindi ? 'बाद में' : 'Later';
-  String get whatsNewLabel => hindi ? 'नया क्या है:' : 'What’s New:';
-  String get downloadingUpdate =>
-      hindi ? 'नया APK डाउनलोड हो रहा है...' : 'Downloading update APK...';
-  String get installingUpdate =>
-      hindi ? 'इंस्टॉलर खुल रहा है...' : 'Opening Android installer...';
-  String get installPermissionNeeded => hindi
-      ? 'ऐप अपडेट के लिए "Install unknown apps" अनुमति चालू करें और वापस आकर "इंस्टॉल करें" दबाएँ।'
-      : 'Allow "Install unknown apps" for Lebar Book, then return and tap Install.';
-  String get openSettingsLabel => hindi ? 'अनुमति खोलें' : 'Open Settings';
-  String get installApkNow => hindi ? 'इंस्टॉल करें' : 'Install APK';
-  String get downloadFailedMsg => hindi
-      ? 'डाउनलोड पूरा नहीं हो सका। कृपया फिर प्रयास करें।'
-      : 'Download failed. Please try again.';
+  String get openPlayStoreLabel =>
+      hindi ? 'Play Store खोलें' : 'Open Play Store';
 
   // Home Screen Widgets & App Icon Quick Actions
   String get widgetsSectionTitle => hindi

@@ -39,6 +39,7 @@ class _HomeShellState extends State<HomeShell>
   late final AnimationController _swap;
   Timer? _widgetSyncTimer;
   bool _scheduledQuickCheck = false;
+  bool _showingMandatoryUpdate = false;
   SettingsController? _settingsCtrl;
   AttendanceController? _attendanceCtrl;
   RoomController? _roomCtrl;
@@ -50,6 +51,9 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addObserver(this);
     QuickActionHub.instance.addListener(_scheduleQuickActionCheck);
     AppLockGate.isLockedNotifier.addListener(_scheduleQuickActionCheck);
+    AppUpdateService.registerMandatoryBlockCallback(
+      _showMandatoryUpdateBarrier,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _attachStoreSync();
       _syncWidgetsAndConsumeOps();
@@ -176,23 +180,32 @@ class _HomeShellState extends State<HomeShell>
 
   Future<void> _checkStartupUpdate() async {
     try {
-      final outcome = await AppUpdateService.checkForUpdate();
+      final outcome = await AppUpdateService.checkAndStartImmediateUpdate();
       if (!mounted) return;
-      if (outcome.status == UpdateCheckStatus.available &&
-          outcome.release != null) {
-        await UpdateDialog.show(
-          context,
-          installed: outcome.installed,
-          release: outcome.release!,
-        );
+      if (outcome == PlayUpdateResult.cancelled ||
+          outcome == PlayUpdateResult.failed) {
+        await _showMandatoryUpdateBarrier();
       }
     } catch (_) {
       // Ignore transient startup check errors so offline launch stays clean.
     }
   }
 
+  Future<void> _showMandatoryUpdateBarrier() async {
+    if (!mounted || _showingMandatoryUpdate) return;
+    _showingMandatoryUpdate = true;
+    try {
+      final info = await AppUpdateService.getInstalledAppInfo();
+      if (!mounted) return;
+      await UpdateDialog.showMandatory(context, installed: info);
+    } finally {
+      _showingMandatoryUpdate = false;
+    }
+  }
+
   @override
   void dispose() {
+    AppUpdateService.registerMandatoryBlockCallback(null);
     _widgetSyncTimer?.cancel();
     _settingsCtrl?.removeListener(_scheduleWidgetSync);
     _attendanceCtrl?.removeListener(_scheduleWidgetSync);

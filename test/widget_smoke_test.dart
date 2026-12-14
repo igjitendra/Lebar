@@ -344,7 +344,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.10 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.11 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -424,7 +424,7 @@ void main() {
     expect(savedToday!.status, AttendanceStatus.present);
     expect(savedToday.otHours, prevOt + 1.0);
 
-    // Verify UpdateDialog renders cleanly on 360dp compact screen.
+    // Verify mandatory Play UpdateDialog renders cleanly on 360dp compact screen.
     await tester.pumpWidget(
       ChangeNotifierProvider<SettingsController>.value(
         value: settings,
@@ -432,23 +432,9 @@ void main() {
           home: Scaffold(
             body: UpdateDialog(
               installed: InstalledAppInfo(
-                versionName: '1.0.0',
-                versionCode: 1,
+                versionName: '1.0.11',
+                versionCode: 4,
                 packageName: 'com.procsctools.lebarbook',
-                supportedAbis: <String>['arm64-v8a'],
-              ),
-              release: AppReleaseInfo(
-                tagName: 'v1.0.1+2',
-                versionName: '1.0.1',
-                versionCode: 2,
-                title: 'Lebar Book v1.0.1+2',
-                releaseNotes: 'Streak calendar & in-app update dialog',
-                htmlUrl: 'https://github.com/igjitendra/Lebar/releases',
-                asset: ApkAssetInfo(
-                  name: 'LebarBook-arm64-v8a.apk',
-                  downloadUrl: 'https://example.com/LebarBook-arm64-v8a.apk',
-                  sizeBytes: 23500000,
-                ),
               ),
             ),
           ),
@@ -456,50 +442,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('नया अपडेट उपलब्ध है!'), findsOneWidget);
+    expect(find.text('नया अपडेट ज़रूरी है!'), findsOneWidget);
     expect(find.text('अभी अपडेट करें'), findsOneWidget);
-
-    // Verify 3-action install-permission state stays compact (single-line pills <= 50dp).
-    await tester.pumpWidget(
-      ChangeNotifierProvider<SettingsController>.value(
-        value: settings,
-        child: const MaterialApp(
-          home: Scaffold(
-            body: UpdateDialog(
-              key: ValueKey('update_perm_dialog'),
-              initialNeedsInstallPermission: true,
-              installed: InstalledAppInfo(
-                versionName: '1.0.4',
-                versionCode: 20,
-                packageName: 'com.procsctools.lebarbook',
-                supportedAbis: <String>['arm64-v8a'],
-              ),
-              release: AppReleaseInfo(
-                tagName: 'v1.0.6+22',
-                versionName: '1.0.6',
-                versionCode: 22,
-                title: 'Lebar Book v1.0.6+22',
-                releaseNotes: 'Button UI/UX compact polish',
-                htmlUrl: 'https://github.com/igjitendra/Lebar/releases',
-                asset: ApkAssetInfo(
-                  name: 'LebarBook.apk',
-                  downloadUrl: 'https://example.com/LebarBook.apk',
-                  sizeBytes: 85700000,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('अनुमति खोलें'), findsOneWidget);
-    expect(find.text('इंस्टॉल करें'), findsOneWidget);
-    expect(find.text('बाद में'), findsOneWidget);
-    final permBtn = find.ancestor(
-      of: find.text('अनुमति खोलें'),
+    expect(find.text('Play Store खोलें'), findsOneWidget);
+    final updateBtn = find.ancestor(
+      of: find.text('अभी अपडेट करें'),
       matching: find.byType(FilledButton),
     );
-    expect(tester.getSize(permBtn).height, lessThanOrEqualTo(50.0));
+    final playBtn = find.ancestor(
+      of: find.text('Play Store खोलें'),
+      matching: find.byType(OutlinedButton),
+    );
+    expect(tester.getSize(updateBtn).height, lessThanOrEqualTo(50.0));
+    expect(tester.getSize(playBtn).height, lessThanOrEqualTo(50.0));
   });
 }

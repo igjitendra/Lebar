@@ -117,23 +117,23 @@ Zero subscriptions. 100% Offline & Private.
 - **News / Government / COVID-19 / Health / Financial Features:** **No** / **None** (Offline ledger/calculator only; no banking, payments, or loans)
 - **Data Safety:**
   - Does your app collect or share any of the required user data types? **No** (All data stays locally in on-device Hive storage; backups and WhatsApp shares are strictly user-initiated).
-- **Important Note Before Play Review (`REQUEST_INSTALL_PACKAGES`):**
-  - `android/app/src/main/AndroidManifest.xml` currently declares `REQUEST_INSTALL_PACKAGES` for GitHub OTA `.apk` updates. Google Play rejects `.aab` submissions with `REQUEST_INSTALL_PACKAGES` unless it is a browser/file-manager/MDM app, so remove `REQUEST_INSTALL_PACKAGES` (or build a Play-specific `.aab` flavor) before submitting `.aab` to Google Play Production/Testing.
+- **Play Policy Compliance (`REQUEST_INSTALL_PACKAGES` Removed):**
+  - `REQUEST_INSTALL_PACKAGES` and all GitHub `.apk` self-installation code have been completely removed from `AndroidManifest.xml`. App updates now use Google's official Play In-App Updates API (`com.google.android.play:app-update` — Immediate flow), making `LebarBook.aab` 100% ready for Google Play review without Play Policy rejections.
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.10`, Max 500 chars)
+### Release Notes (`v1.0.11`, Max 500 chars)
 
 **Hindi (`hi-IN`):**
 ```text
-• सेटिंग्स में डायरेक्ट सपोर्ट ईमेल (contact@procsctools.in), हेल्प वेबसाइट, प्राइवेसी पॉलिसी व नियम/शर्तें लिंक जोड़े गए
-• नया हार्ड-हैट वर्कर ऐप आइकन और "टूल्स" टैब (उधार खाता + खरीददारी चेकलिस्ट)
-• रूम बुक QR स्कैन / Wi-Fi लाइव सिंक और कैलेंडर OT सुधार
+• Google Play Store ऑफिशियल In-App अपडेट (अनिवार्य / Immediate पॉपअप) जोड़ा गया
+• Play Store नियमों के अनुरूप REQUEST_INSTALL_PACKAGES परमिशन पूरी तरह हटाई गई
+• सेटिंग्स में डायरेक्ट सपोर्ट ईमेल (contact@procsctools.in), हेल्प वेबसाइट, प्राइवेसी पॉलिसी व नियम/शर्तें लिंक
 ```
 
 **English (`en-US`):**
 ```text
-• Added in-app Support Email (contact@procsctools.in), Help Center, Privacy Policy & Terms links in Settings
-• Worker hard-hat app icon & Tools tab (Udhaar Khata + Shopping Checklist)
-• Room Book QR scan / Wi-Fi 2-way sync & calendar OT refinements
+• Integrated official Google Play In-App Updates (mandatory Immediate update flow)
+• Removed REQUEST_INSTALL_PACKAGES for clean Google Play Store AAB compliance
+• Direct Support Email (contact@procsctools.in), Help Website, Privacy Policy & Terms links in Settings
 ```

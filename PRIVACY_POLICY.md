@@ -27,8 +27,7 @@ Once AdMob is enabled in future updates:
 - **Camera (`CAMERA`) / Media Picker:** Used only when you attach timestamped proof photos, expense bills, or scan a roommate's offline QR code.
 - **Biometric Authentication (`USE_BIOMETRIC`):** Optional on-device fingerprint/PIN lock handled directly by Android's biometric prompt.
 - **Notifications (`POST_NOTIFICATIONS`):** Optional offline local daily attendance reminder scheduled on-device (default 8:00 PM).
-- **Internet (`INTERNET`):** Used for GitHub Releases version update checks (`api.github.com/repos/igjitendra/Lebar/releases/latest`) and, in upcoming AdMob-enabled releases, loading non-blocking ads. Local Room Book Wi-Fi sync connects strictly peer-to-peer over your local Wi-Fi or mobile hotspot without internet servers.
-- **Install Packages (`REQUEST_INSTALL_PACKAGES`):** Included only in direct GitHub APK builds for in-app OTA `.apk` updates; stripped from Google Play Store `.aab` submissions.
+- **Internet (`INTERNET`):** Used for Google Play In-App Updates (`AppUpdateManager` checks/delivers mandatory Play Store updates) and, in upcoming AdMob-enabled releases, loading non-blocking ads. Local Room Book Wi-Fi sync connects strictly peer-to-peer over your local Wi-Fi or mobile hotspot without internet servers.
 
 ## 5. Backups & Data Deletion
 Export a full `.zip` backup (including local databases and proof photos) anytime via **Settings → Backup**, restore onto any device offline, or uninstall / clear app storage to permanently erase all local records.
