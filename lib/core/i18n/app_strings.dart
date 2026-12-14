@@ -46,8 +46,9 @@ class AppStrings {
       : 'Attendance, overtime, proofs & room expenses.';
   String get onbFreeTitle =>
       hindi ? '100% फ्री, कोई सब्सक्रिप्शन नहीं' : '100% Free, No Subscription';
-  String get onbFreeBody =>
-      hindi ? 'बिना किसी चार्ज या विज्ञापन के' : 'Zero fees, zero ads';
+  String get onbFreeBody => hindi
+      ? 'सभी कोर फीचर्स बिना किसी मासिक चार्ज के'
+      : 'Core features unlocked without subscriptions';
   String get onbOfflineTitle =>
       hindi ? '100% ऑफ़लाइन और प्राइवेट' : '100% Offline & Private';
   String get onbOfflineBody => hindi
@@ -412,12 +413,12 @@ class AppStrings {
   String get brandingFooter =>
       hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App';
   String get appVersionFooter => hindi
-      ? 'Lebar Book v1.0 • 100% ऑफ़लाइन और विज्ञापन-मुक्त'
-      : 'Lebar Book v1.0 • 100% Offline & Ad-Free';
+      ? 'Lebar Book v1.0 • 100% ऑफ़लाइन व सुरक्षित'
+      : 'Lebar Book v1.0 • 100% Offline & Private';
 
   String versionFooter(String versionName) => hindi
-      ? 'Lebar Book v$versionName • 100% ऑफ़लाइन और विज्ञापन-मुक्त'
-      : 'Lebar Book v$versionName • 100% Offline & Ad-Free';
+      ? 'Lebar Book v$versionName • 100% ऑफ़लाइन व सुरक्षित'
+      : 'Lebar Book v$versionName • 100% Offline & Private';
   String get checkForUpdates =>
       hindi ? 'नया अपडेट जांचें' : 'Check for App Updates';
   String checkForUpdatesSub(String currentVersion) => hindi
@@ -656,4 +657,28 @@ class AppStrings {
   String get totalGivenLabel => hindi ? 'कुल दिया' : 'Total Given';
   String get totalReceivedLabel => hindi ? 'कुल मिला' : 'Total Got';
   String get entrySavedMsg => hindi ? 'एंट्री सेव हो गई ✓' : 'Entry saved ✓';
+
+  // Support & Legal
+  static const String supportEmail = 'contact@procsctools.in';
+  static const String websiteUrl = 'https://lebarbook.procsctools.in';
+  static const String supportUrl =
+      'https://lebarbook.procsctools.in/support.html';
+  static const String privacyUrl =
+      'https://lebarbook.procsctools.in/privacy.html';
+  static const String termsUrl = 'https://lebarbook.procsctools.in/terms.html';
+
+  String get supportSectionTitle =>
+      hindi ? 'सहायता और कानूनी जानकारी' : 'Support & Legal';
+  String get emailSupportTitle =>
+      hindi ? 'सपोर्ट ईमेल (Support)' : 'Support Email';
+  String get websiteSupportTitle =>
+      hindi ? 'सहायता और वेबसाइट (FAQ)' : 'Help & Website';
+  String get websiteSupportSub => 'lebarbook.procsctools.in/support.html';
+  String get privacyPolicyTitle =>
+      hindi ? 'प्राइवेसी पॉलिसी' : 'Privacy Policy';
+  String get privacyPolicySub => 'lebarbook.procsctools.in/privacy.html';
+  String get termsTitle => hindi ? 'नियम और शर्तें' : 'Terms of Use';
+  String get termsSub => 'lebarbook.procsctools.in/terms.html';
+  String linkCopiedMsg(String text) =>
+      hindi ? 'कॉपी किया गया: $text' : 'Copied: $text';
 }

@@ -116,7 +116,7 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.9"),
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.10"),
                                     "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                     "packageName" to packageName,
                                     "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
@@ -182,6 +182,22 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(true)
                         } catch (e: Exception) {
                             result.error("INSTALL_FAILED", e.message, null)
+                        }
+                    }
+                    "openUrl" -> {
+                        val url = call.argument<String>("url")?.trim()
+                        if (url.isNullOrEmpty()) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
                         }
                     }
                     else -> result.notImplemented()

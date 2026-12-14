@@ -344,7 +344,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.9 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+      'Lebar Book v1.0.10 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -355,6 +355,9 @@ void main() {
       ),
     );
     expect(footerFinder, findsOneWidget);
+    expect(find.text('contact@procsctools.in'), findsOneWidget);
+    expect(find.text('प्राइवेसी पॉलिसी'), findsOneWidget);
+    expect(find.text('नियम और शर्तें'), findsOneWidget);
 
     // Return to Reports & scroll to Month Breakdown section.
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));

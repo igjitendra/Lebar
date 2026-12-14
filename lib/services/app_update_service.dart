@@ -69,6 +69,18 @@ class UpdateCheckOutcome {
 
 class AppUpdateService {
   static const _channel = MethodChannel('lebar_book/updater');
+
+  static Future<bool> openExternalUrl(String url) async {
+    try {
+      final opened = await _channel.invokeMethod<bool>('openUrl', {'url': url});
+      return opened == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   static const String latestReleaseApi =
       'https://api.github.com/repos/igjitendra/Lebar/releases/latest';
 
@@ -83,7 +95,7 @@ class AppUpdateService {
             ? abisRaw.map((e) => e.toString()).toList()
             : const <String>['arm64-v8a'];
         return InstalledAppInfo(
-          versionName: (raw['versionName'] as String?) ?? '1.0.9',
+          versionName: (raw['versionName'] as String?) ?? '1.0.10',
           versionCode: (raw['versionCode'] as int?) ?? 4,
           packageName:
               (raw['packageName'] as String?) ?? 'com.procsctools.lebarbook',
@@ -96,7 +108,7 @@ class AppUpdateService {
       // Ignore platform errors and return fallback below.
     }
     return const InstalledAppInfo(
-      versionName: '1.0.9',
+      versionName: '1.0.10',
       versionCode: 4,
       packageName: 'com.procsctools.lebarbook',
       supportedAbis: <String>['arm64-v8a', 'armeabi-v7a'],

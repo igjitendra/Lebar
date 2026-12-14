@@ -27,4 +27,10 @@ flutter test
 flutter build apk --release --split-per-abi
 ```
 
-Or push to GitHub on `main` / `master`: `.github/workflows/build-apk.yml` automatically analyzes, tests, and uploads `LebarBook-arm64-v8a.apk`, `LebarBook-armeabi-v7a.apk`, and `LebarBook-x86_64.apk` as build artifacts.
+Or push to GitHub on `main` / `master`: `.github/workflows/build-apk.yml` automatically analyzes, tests, and creates signed `LebarBook.apk` and `LebarBook.aab` releases.
+
+## Support, Website & Legal
+- **Website:** https://lebarbook.procsctools.in
+- **Support & Help:** https://lebarbook.procsctools.in/support.html · `contact@procsctools.in`
+- **Privacy Policy:** https://lebarbook.procsctools.in/privacy.html · [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
+- **Terms of Use:** https://lebarbook.procsctools.in/terms.html

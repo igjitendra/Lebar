@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lebar_book/app/app_lock_gate.dart';
 import 'package:lebar_book/app/theme/app_palette.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -67,7 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.9',
+    versionName: '1.0.10',
     versionCode: 4,
     packageName: 'com.procsctools.lebarbook',
     supportedAbis: <String>[],
@@ -114,6 +115,19 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     } finally {
       if (mounted) setState(() => _checkingUpdates = false);
+    }
+  }
+
+  Future<void> _openOrCopy({
+    required String url,
+    required String fallbackCopyText,
+  }) async {
+    final strings = context.read<SettingsController>().strings;
+    final opened = await AppUpdateService.openExternalUrl(url);
+    if (!opened) {
+      await Clipboard.setData(ClipboardData(text: fallbackCopyText));
+      if (!mounted) return;
+      AppToast.show(context, strings.linkCopiedMsg(fallbackCopyText));
     }
   }
 
@@ -596,6 +610,64 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+            _SectionLabel(
+              icon: LucideIcons.lifeBuoy,
+              text: strings.supportSectionTitle,
+            ),
+            const SizedBox(height: 8),
+            Entrance(
+              index: 5,
+              child: ExpressGroup(
+                children: [
+                  ExpressGroupTile(
+                    icon: LucideIcons.mail,
+                    tint: scheme.primary,
+                    title: strings.emailSupportTitle,
+                    subtitle: AppStrings.supportEmail,
+                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    onTap: () => _openOrCopy(
+                      url:
+                          'mailto:${AppStrings.supportEmail}?subject=Lebar%20Book%20Support%20(v${_appInfo.versionName})',
+                      fallbackCopyText: AppStrings.supportEmail,
+                    ),
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.globe,
+                    tint: AppPalette.proofBlue,
+                    title: strings.websiteSupportTitle,
+                    subtitle: strings.websiteSupportSub,
+                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    onTap: () => _openOrCopy(
+                      url: AppStrings.supportUrl,
+                      fallbackCopyText: AppStrings.supportUrl,
+                    ),
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.shieldCheck,
+                    tint: AppPalette.presentGreen,
+                    title: strings.privacyPolicyTitle,
+                    subtitle: strings.privacyPolicySub,
+                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    onTap: () => _openOrCopy(
+                      url: AppStrings.privacyUrl,
+                      fallbackCopyText: AppStrings.privacyUrl,
+                    ),
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.fileText,
+                    tint: AppPalette.halfDayAmber,
+                    title: strings.termsTitle,
+                    subtitle: strings.termsSub,
+                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    onTap: () => _openOrCopy(
+                      url: AppStrings.termsUrl,
+                      fallbackCopyText: AppStrings.termsUrl,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 22),
             Text(
               strings.versionFooter(_appInfo.versionName),
@@ -603,6 +675,16 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
+                color: tokens.muted,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${AppStrings.supportEmail} · lebarbook.procsctools.in',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
                 color: tokens.muted,
               ),
             ),

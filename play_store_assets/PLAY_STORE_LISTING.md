@@ -3,7 +3,10 @@
 Package ID: `com.procsctools.lebarbook`  
 Target SDK: `35` (Android 15) · Min SDK: `24`  
 Website: `https://lebarbook.procsctools.in`  
-Privacy Policy URL: `https://lebarbook.procsctools.in/privacy.html` (or `https://github.com/igjitendra/Lebar/blob/main/PRIVACY_POLICY.md`)
+Support URL: `https://lebarbook.procsctools.in/support.html`  
+Support Email: `contact@procsctools.in`  
+Privacy Policy URL: `https://lebarbook.procsctools.in/privacy.html` (or `https://github.com/igjitendra/Lebar/blob/main/PRIVACY_POLICY.md`)  
+Terms of Use URL: `https://lebarbook.procsctools.in/terms.html`
 
 ---
 
@@ -60,7 +63,7 @@ Privacy Policy URL: `https://lebarbook.procsctools.in/privacy.html` (or `https:/
 • होम स्क्रीन विजेट और लॉन्चर क्विक शॉर्टकट्स।
 • फिंगरप्रिंट / PIN ऐप लॉक, शाम 8 बजे ऑफ़लाइन रिमाइंडर और .zip पूरा डेटा बैकअप।
 
-100% फ्री · कोई सब्सक्रिप्शन नहीं · कोई विज्ञापन नहीं · 100% ऑफ़लाइन।
+100% फ्री · कोई सब्सक्रिप्शन नहीं · 100% ऑफ़लाइन।
 ```
 
 ---
@@ -92,7 +95,7 @@ KEY FEATURES:
 • Udhaar Khata & Shopping Checklist: Record money given/received with quick worker/room contacts, settle full balances in one tap, and turn bought checklist items directly into Room Book expenses.
 • Analytics, PDF Reports & Backup: 12-week activity heatmap, earnings vs. room spend charts, contractor attendance + proof PDF export, home screen widgets, fingerprint/PIN app lock, and full `.zip` backup/restore.
 
-Zero subscriptions. Zero ads. 100% Offline & Private.
+Zero subscriptions. 100% Offline & Private.
 ```
 
 ---
@@ -103,10 +106,12 @@ Zero subscriptions. Zero ads. 100% Offline & Private.
 - **App Category:** Productivity
 - **Tags:** Productivity, Time tracking, Expense tracking, Personal finance
 - **Website (Store Listing):** `https://lebarbook.procsctools.in`
-- **Support Email:** `Jitendraeditiz@gmail.com`
+- **Support URL:** `https://lebarbook.procsctools.in/support.html`
+- **Support Email:** `contact@procsctools.in`
 - **Privacy Policy URL:** `https://lebarbook.procsctools.in/privacy.html`
+- **Terms of Use URL:** `https://lebarbook.procsctools.in/terms.html`
 - **App Access:** All functionality is available without special access (No login/OTP required)
-- **Ads Declaration:** **No, my app does not contain ads.**
+- **Ads Declaration:** **No** for initial `v1.0.x` builds without AdMob SDK (**switch to "Yes, my app contains ads"** in Play Console App Content BEFORE uploading any future update that integrates Google AdMob, and add `com.google.android.gms.permission.AD_ID` + Data Safety Device IDs disclosure at that time).
 - **Target Audience:** `18 and over` (Workplace & household ledger utility)
 - **Content Rating (IARC):** Utility / Productivity → all sensitive questions **No** (`Everyone` / `3+`)
 - **News / Government / COVID-19 / Health / Financial Features:** **No** / **None** (Offline ledger/calculator only; no banking, payments, or loans)
@@ -117,20 +122,18 @@ Zero subscriptions. Zero ads. 100% Offline & Private.
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.9`, Max 500 chars)
+### Release Notes (`v1.0.10`, Max 500 chars)
 
 **Hindi (`hi-IN`):**
 ```text
-• नया हार्ड-हैट वर्कर ऐप आइकन
-• नया "टूल्स" टैब: उधार / खाता बुक और खरीददारी चेकलिस्ट (1-टैप रूम खर्चा में भेजें)
-• 4-टैब नया फ्लोटिंग नेविगेशन बार और लॉन्चर क्विक शॉर्टकट्स
-• रूम बुक QR स्कैन व Wi-Fi लाइव सिंक और कैलेंडर OT सुधार
+• सेटिंग्स में डायरेक्ट सपोर्ट ईमेल (contact@procsctools.in), हेल्प वेबसाइट, प्राइवेसी पॉलिसी व नियम/शर्तें लिंक जोड़े गए
+• नया हार्ड-हैट वर्कर ऐप आइकन और "टूल्स" टैब (उधार खाता + खरीददारी चेकलिस्ट)
+• रूम बुक QR स्कैन / Wi-Fi लाइव सिंक और कैलेंडर OT सुधार
 ```
 
 **English (`en-US`):**
 ```text
-• New hard-hat Worker App Icon
-• New Tools tab with Udhaar Khata ledger & Shopping Checklist (1-tap send to Room Book)
-• Updated 4-tab floating navigation bar & Android launcher quick shortcuts
-• Room Book QR scan / Wi-Fi 2-way sync & calendar OT label polish
+• Added in-app Support Email (contact@procsctools.in), Help Center, Privacy Policy & Terms links in Settings
+• Worker hard-hat app icon & Tools tab (Udhaar Khata + Shopping Checklist)
+• Room Book QR scan / Wi-Fi 2-way sync & calendar OT refinements
 ```
