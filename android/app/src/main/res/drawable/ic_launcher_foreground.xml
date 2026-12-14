@@ -3,20 +3,39 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Ledger card -->
+    <!-- White ledger card -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,26 L74,26 C77.3,26 80,28.7 80,32 L80,76 C80,79.3 77.3,82 74,82 L34,82 C30.7,82 28,79.3 28,76 L28,32 C28,28.7 30.7,26 34,26 Z"/>
+        android:pathData="M38.5,28 H72.5 C75.54,28 78,30.46 78,33.5 V74.5 C78,77.54 75.54,80 72.5,80 H38.5 Z" />
     <!-- Spine bar -->
     <path
         android:fillColor="#15803D"
-        android:pathData="M28,32 C28,28.7 30.7,26 34,26 L38,26 L38,82 L34,82 C30.7,82 28,79.3 28,76 Z"/>
-    <!-- Check mark inside ledger -->
+        android:pathData="M35.5,28 H39.5 V80 H35.5 C32.46,80 30,77.54 30,74.5 V33.5 C30,30.46 32.46,28 35.5,28 Z" />
+    <!-- Worker safety hard hat dome -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M49.5,45.5 C49.5,39.4 53.4,35.5 59,35.5 C64.6,35.5 68.5,39.4 68.5,45.5 Z" />
+    <!-- Hard hat center safety rib -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M57,34.4 C57,33.85 57.45,33.4 58,33.4 H60 C60.55,33.4 61,33.85 61,34.4 V44.5 H57 Z" />
+    <!-- Hard hat visor brim -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M47,44.8 C47,43.9 47.7,43.3 48.6,43.3 H69.4 C70.3,43.3 71,43.9 71,44.8 C71,45.9 70.2,46.6 69.1,46.6 H48.9 C47.8,46.6 47,45.9 47,44.8 Z" />
+    <!-- Worker head -->
     <path
         android:fillColor="#16A34A"
-        android:pathData="M53.5,61.2 L45.8,53.5 L42.5,56.8 L53.5,67.8 L72.5,48.8 L69.2,45.5 Z"/>
-    <!-- Top accent line -->
+        android:pathData="M53.0,47.9 H65.0 V51.1 C65.0,54.9 62.3,57.8 59.0,57.8 C55.7,57.8 53.0,54.9 53.0,51.1 Z" />
+    <!-- Worker shoulders & vest torso -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M45.5,72.2 C45.5,64.2 50.6,60.0 55.2,59.7 L59.0,64.5 L62.8,59.7 C67.4,60.0 72.5,64.2 72.5,72.2 C72.5,73.6 71.4,74.7 70.0,74.7 H48.0 C46.6,74.7 45.5,73.6 45.5,72.2 Z" />
+    <!-- High-vis vest vertical stripes -->
     <path
         android:fillColor="#BBF7D0"
-        android:pathData="M44,36 L72,36 L72,40 L44,40 Z"/>
+        android:pathData="M50.8,63.3 H52.8 V74.7 H50.8 Z" />
+    <path
+        android:fillColor="#BBF7D0"
+        android:pathData="M65.2,63.3 H67.2 V74.7 H65.2 Z" />
 </vector>
