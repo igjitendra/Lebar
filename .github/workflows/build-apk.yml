@@ -3,6 +3,13 @@ name: Build Lebar Book APK
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'website/**'
+      - 'play_store_assets/**'
+      - 'wrangler.jsonc'
+      - 'PRIVACY_POLICY.md'
+      - 'README.md'
+      - '.github/workflows/deploy-website.yml'
   pull_request:
     branches: [main, master]
   workflow_dispatch:

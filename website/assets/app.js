@@ -4,107 +4,51 @@
   const I18N = {
     en: {
       brand_name: "Lebar Book",
-      nav_features: "Modules",
-      nav_screens: "Screens",
-      nav_download: "Download",
+      nav_features: "Features",
+      nav_screens: "Screenshots",
       nav_privacy: "Privacy Policy",
       nav_terms: "Terms",
-      hero_release: "Release v1.0.9+25 • Offline-First Android",
       hero_title: "Work ledger, room splits, and udhaar — without internet.",
       hero_lead:
-        "Built for factory teams, construction sites, contractors, and shared rooms. Record attendance, overtime, timestamped proof photos, room expenses, and personal udhaar entirely offline in Hindi or English.",
-      btn_download_apk: "Download APK (v1.0.9+25)",
-      btn_verify_sha: "Verify SHA-256",
-      btn_play_soon: "Google Play (Preparing)",
-      spec_pkg_lbl: "Package ID",
-      spec_sdk_lbl: "Android Support",
-      spec_size_lbl: "Universal APK Size",
-      spec_model_lbl: "Business Model",
-      spec_model_val: "Free • Zero Ads",
-      tab_home: "Hajiri Home",
-      tab_cal: "Calendar",
-      tab_day: "OT & Proof",
+        "Track daily attendance, overtime salary, timestamped proof photos, roommate expenses, shopping checklists, and personal udhaar completely offline in Hindi or English.",
+      btn_download_apk: "Download Android APK (v1.0.9)",
+      btn_view_screens: "View Screenshots",
+      hero_meta: "Free · No Ads · Works 100% Offline (Android 7.0+)",
+      tab_home: "Hajiri",
       tab_room: "Room Book",
       tab_udhaar: "Udhaar",
-      tab_check: "Checklist",
       tab_reports: "Reports",
-      tab_settings: "Settings",
-      mod_title: "Four practical books inside one offline app",
+      mod_title: "Everything workers & roommates need",
       mod_sub:
-        "Every record lives in fast on-device Hive storage with snapshot rates so old monthly settlements never shift when your wage changes.",
-      m1_badge: "Attendance & Payroll",
-      m1_title: "Lebar Book — Daily Hajiri, OT & Proof",
+        "Simple enough for 1-tap daily marking, accurate enough for monthly settlements without contractor disputes.",
+      m1_badge: "Lebar Book",
+      m1_title: "Hajiri, Overtime & Photo Proof",
       m1_desc:
-        "Mark today's duty in one tap, log fractional overtime and cash advances, and lock proof photos with automatic time and date stamps.",
-      m1_p1: "Present (P), Half Day (HD), Paid Off (PH), Absent (A) + Bulk Mark",
-      m1_p2: "Daily Wage & Monthly Salary modes (26d, 30d, or calendar days)",
-      m1_p3: "Fixed ₹/hr OT, 1x / 1.5x / 2x multipliers & per-day custom rate overrides",
-      m1_p4: "Timestamped camera/gallery photos resized & stamped off the UI thread",
-      m1_p5: "Cash advance (Kharchi) deduction with live net payable calculation",
-      m1_p6: "Contractor Team Mode to manage attendance & payroll for multiple workers",
-      m2_badge: "Roommates & P2P Sync",
-      m2_title: "Room Book — Shared Expenses & QR Sync",
+        "Mark Present, Half Day, Paid Holiday, or Absent in one tap. Calculate daily or monthly payroll, 1x/1.5x/2x OT rates, cash advances, contractor worker teams, and timestamped photo proofs.",
+      m2_badge: "Room Book",
+      m2_title: "Room Expenses & QR Live Sync",
       m2_desc:
-        "Track ration, sabzi, gas, electricity, and room rent together. Exclude roommates away in their village and sync across phones over QR or local Wi-Fi.",
-      m2_p1: "Equal or custom per-expense member split checkboxes",
-      m2_p2: "Paise-accurate greedy minimum-transfer settlement list",
-      m2_p3: "Offline QR snapshot transfer (LBROOM1) with no internet server",
-      m2_p4: "Two-way Wi-Fi / Hotspot LAN sync (LBSYNC1) merging edits & bill photos",
-      m2_p5: "One-tap Paid / Chuktah recording and WhatsApp summary cards",
-      m2_p6: "Close & archive finished months while keeping room members active",
-      m3_badge: "Daily Tools Tab",
-      m3_title: "Udhaar Khata & Smart Shopping Checklist",
+        "Log ration, vegetables, gas, and rent together. Exclude roommates away in the village, see exact \"who owes whom\" settlements, and sync across phones via QR scan or Wi-Fi.",
+      m3_badge: "Tools Hub",
+      m3_title: "Udhaar Khata & Shopping Checklist",
       m3_desc:
-        "Keep clean personal loan ledgers for workers or shops and build quick ration or site material lists that convert into Room expenses in one tap.",
-      m3_p1: "Given vs Received udhaar tracking with normalized quick contacts",
-      m3_p2: "Green 'To Receive' and red 'To Give' per-person balance filters",
-      m3_p3: "Full settlement confirmation button & WhatsApp statement export",
-      m3_p4: "One-tap Indian ration & hardware picks with estimated ₹ totals",
-      m3_p5: "Category tags (Ration, Veg, Site Tools, Other) & progress bar",
-      m3_p6: "Send bought checklist items straight into active Room Book expenses",
-      m4_badge: "Analytics, Widgets & Vault",
-      m4_title: "Reports, Home Widgets & Encrypted Zip Backup",
+        "Keep clear given/received loan ledgers with one-tap Full Settle and WhatsApp share, plus quick shopping checklists that send bought items straight into Room Book.",
+      m4_badge: "Reports & Vault",
+      m4_title: "PDF Export, Widgets & Backup",
       m4_desc:
-        "Review 12-week work consistency, generate contractor-ready PDF sheets with embedded proofs, and safeguard records with biometrics and local backups.",
-      m4_p1: "12-week activity heatmap, streak counters & attendance percentage",
-      m4_p2: "Earnings vs Room Spend vs Advance grouped trend charts (1M to 1Y)",
-      m4_p3: "Contractor A4 PDF export embedding attendance table & proof photos",
-      m4_p4: "Android Home Screen widgets (Attendance & Room) + 4 app-icon shortcuts",
-      m4_p5: "Biometric / 4-digit PIN app lock & offline 8:00 PM daily reminder",
-      m4_p6: "Complete .zip archive export & restore including all proof & bill photos",
-      gal_title: "Real screens from v1.0.9",
-      gal_sub:
-        "Captured directly from the compiled Flutter widget tree with live Hindi numerals and dark-surface contrast.",
-      gal_c1: "Home — One-tap Hajiri & Live Salary",
-      gal_c2: "Streak Calendar & Bulk Mark",
-      gal_c3: "Overtime, Advance & Proof Entry",
-      gal_c4: "Room Book Expenses & Settlement",
+        "View 12-week heatmaps and earnings vs spend charts, send Contractor PDF reports with photos, pin Home Screen widgets, and keep data safe with PIN/Fingerprint lock and .zip backups.",
+      gal_title: "App Screenshots",
+      gal_sub: "Clean dark interface built for bright sites and night rooms alike.",
+      gal_c1: "1-Tap Hajiri & Salary",
+      gal_c2: "Calendar & Bulk Mark",
+      gal_c3: "OT, Advance & Proof",
+      gal_c4: "Room Split & Settle",
       gal_c5: "Udhaar Khata Ledger",
-      gal_c6: "Shopping & Site Checklist",
-      gal_c7: "12-Week Heatmap & Analytics",
-      gal_c8: "Biometric Lock, Widgets & Zip Backup",
-      dl_title: "Verified release & Play Store compliance",
-      dl_sub:
-        "Verify every APK download against GitHub's official SHA-256 digest and inspect every Android permission declared in our manifest.",
-      dl_box_title: "Official Release Verification",
-      dl_box_desc:
-        "Signed with our permanent release keystore (com.procsctools.lebarbook). Verify checksum after downloading LebarBook.apk (86,318,114 bytes / 82.3 MiB).",
-      btn_copy_sha: "Copy SHA-256 Checksum",
-      btn_github_release: "Open GitHub Release v1.0.9+25",
-      perm_box_title: "Declared Android Permissions",
-      perm_box_desc:
-        "Exact <uses-permission> entries from AndroidManifest.xml. None collect or sell data.",
-      perm_col_perm: "Permission",
-      perm_col_why: "Why Lebar Book Declares It",
-      p_camera: "Capture attendance proof photos, expense bills, and scan Room Book QR codes.",
-      p_bio: "Unlock optional on-device fingerprint/PIN privacy protection (local_auth).",
-      p_notif: "Deliver optional 8:00 PM offline local daily attendance reminders.",
-      p_net: "Check GitHub Releases API for app updates (plus local Wi-Fi P2P room sync).",
-      p_install: "Used only in direct GitHub APK builds for in-app OTA APK installation.",
-      play_note_text:
-        "Google Play compliance note: REQUEST_INSTALL_PACKAGES is declared in the GitHub APK manifest for self-updates and will be stripped in the Google Play Store .aab flavor since Google Play manages app updates natively.",
+      gal_c6: "Shopping Checklist",
+      gal_c7: "Heatmap & PDF Reports",
+      gal_c8: "Lock, Widgets & Backup",
       foot_copy:
-        "Lebar Book (com.procsctools.lebarbook) · Built by Jitendra Kumar · Free, Offline & Zero Ads.",
+        "Lebar Book (com.procsctools.lebarbook) · Jitendra Kumar · Free, Offline & Zero Ads.",
       privacy_kicker: "Legal & Google Play Data Safety",
       privacy_title: "Privacy Policy",
       privacy_intro:
@@ -141,7 +85,7 @@
         "This app does not process payments, hold funds, provide loans, or act as a certified accounting or tax platform. Marked 'Paid' entries and Udhaar records are personal memory aids only.",
       terms_h2_3: "3. Local Data & Backup Responsibility",
       terms_p3:
-        "Because Lebar Book stores everything offline with zero cloud servers, losing or wiping your phone without exporting a .zip backup means records cannot be recovered remotely. Keep regular backups inside Google Drive or safe storage via Settings → Backup.",
+        "Because Lebar Book stores everything offline with zero cloud servers, losing or wiping your phone without exporting a .zip backup means records cannot be recovered remotely. Keep regular backups inside Google Drive or safe storage via Settings -> Backup.",
       terms_h2_4: "4. Contact",
       terms_p4:
         "Questions or feedback? Contact Jitendra Kumar at Jitendraeditiz@gmail.com.",
@@ -154,103 +98,47 @@
       brand_name: "लेबर बुक",
       nav_features: "फीचर्स",
       nav_screens: "स्क्रीनशॉट",
-      nav_download: "डाउनलोड",
       nav_privacy: "प्राइवेसी पॉलिसी",
       nav_terms: "नियम व शर्तें",
-      hero_release: "रिलीज़ v1.0.9+25 • 100% ऑफ़लाइन Android",
-      hero_title: "हाजिरी, ओवरटाइम, रूम खर्च और उधार — बिना इंटरनेट के।",
+      hero_title: "हाजिरी, रूम खर्च और उधार खाता — बिना इंटरनेट के।",
       hero_lead:
-        "फैक्ट्री वर्कर्स, कंस्ट्रक्शन लेबर, ठेकेदारों और रूममेट्स के लिए बनाया गया डिजिटल रजिस्टर। अपनी पगार, तारीख-समय वाली प्रूफ फोटो, रूम का हिसाब और उधार खाता सीधे फोन में रखें।",
-      btn_download_apk: "APK डाउनलोड करें (v1.0.9+25)",
-      btn_verify_sha: "SHA-256 जांचें",
-      btn_play_soon: "Google Play (तैयारी में)",
-      spec_pkg_lbl: "पैकेज ID",
-      spec_sdk_lbl: "Android सपोर्ट",
-      spec_size_lbl: "APK फाइल साइज़",
-      spec_model_lbl: "चार्ज व विज्ञापन",
-      spec_model_val: "100% फ्री • बिना Ads",
-      tab_home: "हाजिरी होम",
-      tab_cal: "कैलेंडर",
-      tab_day: "OT व प्रूफ",
+        "रोज़ की हाजिरी, ओवरटाइम सैलरी, तारीख-समय वाली प्रूफ फोटो, रूममेट्स का हिसाब, खरीददारी चेकलिस्ट और उधार खाता सीधे फोन में रखें — हिंदी व English में।",
+      btn_download_apk: "Android APK डाउनलोड करें (v1.0.9)",
+      btn_view_screens: "स्क्रीनशॉट देखें",
+      hero_meta: "100% फ्री · कोई विज्ञापन नहीं · बिना इंटरनेट चले (Android 7.0+)",
+      tab_home: "हाजिरी",
       tab_room: "रूम बुक",
       tab_udhaar: "उधार खाता",
-      tab_check: "चेकलिस्ट",
       tab_reports: "रिपोर्ट",
-      tab_settings: "सेटिंग्स",
-      mod_title: "एक ही ऑफ़लाइन ऐप में 4 ज़रूरी हिसाब किताब",
+      mod_title: "मज़दूरों और रूममेट्स के काम की हर चीज़",
       mod_sub:
-        "सारा डेटा आपके फोन के सुरक्षित लोकल Hive स्टोरेज में रहता है — पुरानी तारीखों का सैलरी रेट कभी नहीं बिगड़ता।",
-      m1_badge: "हाजिरी और पगार",
-      m1_title: "लेबर बुक — रोज़ की हाजिरी, OT और फोटो प्रूफ",
+        "1-टैप में रोज़ाना एंट्री और महीने के अंत में ठेकेदार व रूममेट्स के साथ पक्का हिसाब।",
+      m1_badge: "लेबर बुक",
+      m1_title: "हाजिरी, ओवरटाइम और फोटो प्रूफ",
       m1_desc:
-        "1 टैप में आज की हाजिरी लगाएँ, ओवरटाइम घंटे व एडवांस लिखें और काम की फोटो पर अपने आप तारीख-समय छपवाएँ।",
-      m1_p1: "हाजिर (P), आधा दिन (HD), पेड ऑफ (PH), छुट्टी (A) + 1 साथ (Bulk) मार्क",
-      m1_p2: "दिहाड़ी व मासिक सैलरी मोड (26 दिन, 30 दिन या कैलेंडर दिन)",
-      m1_p3: "फिक्स प्रति घंटा OT, 1x / 1.5x / 2x रेट और कस्टम दिन-रेट बदलाव",
-      m1_p4: "कैमरा/गैलरी फोटो पर ऑटो Timestamp वॉटरमार्क और बैकग्राउंड कंप्रेशन",
-      m1_p5: "खर्ची / एडवांस कटौती और तुरंत लाइव बकाया सैलरी गणना",
-      m1_p6: "ठेकेदार टीम मोड: अपने नीचे कई मजदूरों की अलग हाजिरी व सैलरी संभालें",
-      m2_badge: "रूममेट्स व ऑफ़लाइन सिंक",
-      m2_title: "रूम बुक — राशन, किराया और QR लाइव सिंक",
+        "1 टैप में P, HD, PH या A लगाएँ। दिहाड़ी या मासिक सैलरी, 1x/1.5x/2x OT रेट, खर्ची कटौती, ठेकेदार टीम मोड और तारीख-समय छपी प्रूफ फोटो सेव करें।",
+      m2_badge: "रूम बुक",
+      m2_title: "रूम का राशन, किराया और QR सिंक",
       m2_desc:
-        "राशन, सब्ज़ी, गैस, बिजली व किराया लिखें। जो सदस्य गांव गया है उसे अनचेक करें और बिना इंटरनेट QR या Wi-Fi से सबके फोन में सिंक करें।",
-      m2_p1: "सभी सदस्यों में बराबर या कस्टम खर्चा बांटने का विकल्प",
-      m2_p2: "कम से कम लेन-देन में साफ हिसाब — किसको किसको कितने रुपये देने हैं",
-      m2_p3: "बिना इंटरनेट के QR स्कैन (LBROOM1) से रूम हिसाब शेयर करें",
-      m2_p4: "Wi-Fi / Hotspot 2-वे लाइव सिंक (LBSYNC1) बदलाव व बिल फोटो सहित",
-      m2_p5: "चुकता (Paid) बटन और WhatsApp टेक्स्ट व इमेज कार्ड शेयर",
-      m2_p6: "महीना क्लोज़ कर हिस्ट्री में सेव करें और नए महीने की शुरुआत करें",
-      m3_badge: "डेली टूल्स टैब",
-      m3_title: "उधार खाता और स्मार्ट खरीददारी चेकलिस्ट",
+        "राशन, सब्ज़ी, गैस व किराया जोड़ें। गांव गए सदस्य को अनचेक करें, जानें किसे किसको रुपये देने हैं और QR या Wi-Fi से सबके फोन में सिंक करें।",
+      m3_badge: "टूल्स टैब",
+      m3_title: "उधार खाता और खरीददारी चेकलिस्ट",
       m3_desc:
-        "मजदूरों, दोस्तों या दुकान के उधार लेन-देन लिखें और राशन-साइट सामान की चेकलिस्ट बनाकर सीधे रूम बुक खर्चे में जोड़ें।",
-      m3_p1: "उधार दिया और जमा/मिला का साफ रिकॉर्ड — टीम व रूम से क्विक नाम",
-      m3_p2: "हरे 'लेना है' और लाल 'देना है' फ़िल्टर व नाम खोजने की सुविधा",
-      m3_p3: "एक टैप में 'चुकता (हिसाब बराबर)' बटन व WhatsApp स्टेटमेंट भेजें",
-      m3_p4: "आटा, दाल, तेल, सीमेंट जैसे 1-टैप क्विक टैग्स व अनुमानित खर्च ₹",
-      m3_p5: "राशन, सब्ज़ी, साइट सामान कैटेगरी टैग्स और प्रोग्रेस बार",
-      m3_p6: "खरीदे गए आइटम 1 ही टैप में रूम बुक खर्चे में जोड़ने की सुविधा",
-      m4_badge: "रिपोर्ट, विजेट और सुरक्षा",
-      m4_title: "एडवांस रिपोर्ट, होम स्क्रीन विजेट व .zip बैकअप",
+        "किसको उधार दिया और कितना मिला — 1-टैप में चुकता करें व WhatsApp स्टेटमेंट भेजें। राशन-सामान चेकलिस्ट से खरीदा सामान सीधे रूम खर्चे में जोड़ें।",
+      m4_badge: "रिपोर्ट व बैकअप",
+      m4_title: "PDF रिपोर्ट, विजेट्स और .zip बैकअप",
       m4_desc:
-        "12-सप्ताह का हीटमैप, 6-माह कमाई ग्राफ और ठेकेदार को भेजने के लिए फोटो प्रूफ सहित PDF रिपोर्ट पाएँ।",
-      m4_p1: "12-सप्ताह हाजिरी हीटमैप, लगातार काम (Streak) और उपस्थिति प्रतिशत",
-      m4_p2: "1 माह से 1 साल तक कमाई बनाम रूम खर्च और एडवांस ग्राफ",
-      m4_p3: "ठेकेदार के लिए हाजिरी टेबल व फोटो प्रूफ वाली A4 PDF रिपोर्ट",
-      m4_p4: "फोन होम स्क्रीन के लिए लाइव हाजिरी व रूम विजेट + 4 क्विक शॉर्टकट",
-      m4_p5: "फ़िंगरप्रिंट / 4-अंक PIN ऐप लॉक और शाम 8 बजे ऑफ़लाइन रिमाइंडर",
-      m4_p6: "सभी फोटो व रिकॉर्ड सहित पूरा .zip डेटा बैकअप और रिस्टोर",
-      gal_title: "ऐप के असली स्क्रीनशॉट (v1.0.9)",
-      gal_sub:
-        "बिना किसी एडिटिंग के सीधे असली ऐप इंटरफ़ेस से लिए गए स्क्रीनशॉट।",
-      gal_c1: "होम — 1-टैप हाजिरी व सैलरी",
-      gal_c2: "स्ट्रीक कैलेंडर व एक साथ मार्किंग",
-      gal_c3: "OT घंटे, एडवांस व फोटो प्रूफ",
-      gal_c4: "रूम बुक खर्चा व सेटलमेंट",
-      gal_c5: "उधार / खाता बुक लेज़र",
-      gal_c6: "खरीददारी व साइट चेकलिस्ट",
-      gal_c7: "सालाना हीटमैप व कमाई ग्राफ",
-      gal_c8: "ऐप लॉक, विजेट्स व .zip बैकअप",
-      dl_title: "वेरिफ़ाइड डाउनलोड और Play Store जानकारी",
-      dl_sub:
-        "APK डाउनलोड करने के बाद नीचे दिए गए SHA-256 से जांच करें और ऐप द्वारा इस्तेमाल की जाने वाली Android अनुमतियों की पूरी जानकारी पढ़ें।",
-      dl_box_title: "ऑफ़िशियल रिलीज़ वेरिफ़िकेशन",
-      dl_box_desc:
-        "स्थायी रिलीज़ कीस्टोर (com.procsctools.lebarbook) से साइन किया गया यूनिवर्सल APK (86,318,114 बाइट्स / 82.3 MiB)।",
-      btn_copy_sha: "SHA-256 कॉपी करें",
-      btn_github_release: "GitHub Release v1.0.9+25 खोलें",
-      perm_box_title: "घोषित Android अनुमतियाँ (Permissions)",
-      perm_box_desc:
-        "AndroidManifest.xml में दर्ज सभी वास्तविक अनुमतियाँ — कोई डेटा सर्वर पर नहीं जाता।",
-      perm_col_perm: "अनुमति (Permission)",
-      perm_col_why: "किस काम के लिए उपयोग",
-      p_camera: "हाजिरी फोटो प्रूफ, बिल फोटो खींचने और Room Book QR कोड स्कैन करने के लिए।",
-      p_bio: "ऐप लॉक चालू करने पर फ़िंगरप्रिंट से सुरक्षा के लिए (local_auth)।",
-      p_notif: "शाम 8 बजे बिना इंटरनेट लोकल हाजिरी रिमाइंडर दिखाने के लिए।",
-      p_net: "GitHub Releases से ऐप अपडेट जांचने के लिए (रूम सिंक लोकल Wi-Fi पर ही होता है)।",
-      p_install: "सीधे GitHub APK में इन-ऐप अपडेट इंस्टॉल करने के लिए।",
-      play_note_text:
-        "Play Store अनुपालन नोट: REQUEST_INSTALL_PACKAGES केवल डायरेक्ट GitHub APK बिल्ड के लिए है; Google Play Store के .aab बिल्ड से इसे हटाया जाता है क्योंकि Play Store अपडेट खुद देता है।",
+        "12-सप्ताह हीटमैप और कमाई ग्राफ देखें, ठेकेदार को फोटो प्रूफ सहित PDF भेजें, होम स्क्रीन विजेट लगाएँ और फ़िंगरप्रिंट लॉक व .zip बैकअप रखें।",
+      gal_title: "ऐप के असली स्क्रीनशॉट",
+      gal_sub: "तेज़ धूप और कम रोशनी दोनों में साफ दिखने वाला डार्क इंटरफ़ेस।",
+      gal_c1: "1-टैप हाजिरी व सैलरी",
+      gal_c2: "कैलेंडर व एक साथ मार्क",
+      gal_c3: "OT, एडवांस व प्रूफ",
+      gal_c4: "रूम हिसाब व चुकता",
+      gal_c5: "उधार खाता लेज़र",
+      gal_c6: "खरीददारी चेकलिस्ट",
+      gal_c7: "हीटमैप व PDF रिपोर्ट",
+      gal_c8: "लॉक, विजेट व बैकअप",
       foot_copy:
         "Lebar Book (com.procsctools.lebarbook) · Jitendra Kumar · 100% फ्री, ऑफ़लाइन और विज्ञापन-मुक्त।",
       privacy_kicker: "कानूनी जानकारी व Google Play Data Safety",
@@ -361,28 +249,6 @@
     });
   }
 
-  function initCopyHash() {
-    const btn = document.getElementById("copy-sha-btn");
-    const hashEl = document.getElementById("sha256-value");
-    const toast = document.getElementById("toast-msg");
-    if (!btn || !hashEl) return;
-
-    btn.addEventListener("click", async () => {
-      const val = hashEl.textContent.trim();
-      try {
-        await navigator.clipboard.writeText(val);
-        if (toast) {
-          toast.textContent =
-            document.documentElement.lang === "hi"
-              ? "SHA-256 कॉपी हो गया ✓"
-              : "SHA-256 copied to clipboard";
-          toast.classList.add("show");
-          window.setTimeout(() => toast.classList.remove("show"), 2200);
-        }
-      } catch (_) {}
-    });
-  }
-
   function initMobileMenu() {
     const toggle = document.getElementById("mobile-menu-btn");
     const nav = document.getElementById("site-nav");
@@ -402,7 +268,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     initLang();
     initScreenSwitcher();
-    initCopyHash();
     initMobileMenu();
   });
 })();
