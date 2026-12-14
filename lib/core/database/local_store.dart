@@ -6,6 +6,8 @@ import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/data/room_settlement_record.dart';
+import 'package:lebar_book/features/tools/data/checklist_item.dart';
+import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
 
 class LocalStore {
   const LocalStore._();
@@ -17,6 +19,8 @@ class LocalStore {
   static const roomMembersBoxName = 'roomMembersBox';
   static const roomExpensesBoxName = 'roomExpensesBox';
   static const roomSettlementsBoxName = 'roomSettlementsBox';
+  static const checklistBoxName = 'checklistBox';
+  static const udhaarBoxName = 'udhaarBox';
 
   static late Box<dynamic> _settings;
   static late Box<dynamic> _attendance;
@@ -25,6 +29,8 @@ class LocalStore {
   static late Box<dynamic> _roomMembers;
   static late Box<dynamic> _roomExpenses;
   static late Box<dynamic> _roomSettlements;
+  static late Box<dynamic> _checklist;
+  static late Box<dynamic> _udhaar;
 
   static Future<void> init({String? testDir}) async {
     if (testDir != null) {
@@ -39,6 +45,8 @@ class LocalStore {
     _roomMembers = await Hive.openBox<dynamic>(roomMembersBoxName);
     _roomExpenses = await Hive.openBox<dynamic>(roomExpensesBoxName);
     _roomSettlements = await Hive.openBox<dynamic>(roomSettlementsBoxName);
+    _checklist = await Hive.openBox<dynamic>(checklistBoxName);
+    _udhaar = await Hive.openBox<dynamic>(udhaarBoxName);
   }
 
   // Settings Box
@@ -198,12 +206,62 @@ class LocalStore {
   static Future<void> removeRoomSettlement(String settlementId) =>
       _roomSettlements.delete(settlementId);
 
+  // Shopping Checklist Box
+  static List<ChecklistItem> readChecklist() {
+    final list = <ChecklistItem>[];
+    for (final raw in _checklist.values) {
+      if (raw is! Map) continue;
+      try {
+        final item = ChecklistItem.fromMap(Map<String, dynamic>.from(raw));
+        if (item.itemId.isNotEmpty) list.add(item);
+      } catch (e) {
+        debugPrint('Skipped unreadable checklist item: $e');
+      }
+    }
+    list.sort((a, b) {
+      if (a.isDone != b.isDone) return a.isDone ? 1 : -1;
+      return b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    return list;
+  }
+
+  static Future<void> writeChecklistItem(ChecklistItem item) =>
+      _checklist.put(item.itemId, item.toMap());
+
+  static Future<void> removeChecklistItem(String itemId) =>
+      _checklist.delete(itemId);
+
+  // Udhaar Khata Box
+  static List<UdhaarEntry> readUdhaarEntries() {
+    final list = <UdhaarEntry>[];
+    for (final raw in _udhaar.values) {
+      if (raw is! Map) continue;
+      try {
+        final entry = UdhaarEntry.fromMap(Map<String, dynamic>.from(raw));
+        if (entry.entryId.isNotEmpty) list.add(entry);
+      } catch (e) {
+        debugPrint('Skipped unreadable udhaar entry: $e');
+      }
+    }
+    list.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    return list;
+  }
+
+  static Future<void> writeUdhaarEntry(UdhaarEntry entry) =>
+      _udhaar.put(entry.entryId, entry.toMap());
+
+  static Future<void> removeUdhaarEntry(String entryId) =>
+      _udhaar.delete(entryId);
+
   // Full Backup Export / Restore
   static Map<String, Object?> exportBackupPayload() {
     final attendanceMap = readAttendance();
     return {
       'app': 'lebar_book',
-      'version': 2,
+      'version': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'settings': exportSettingsMap(),
       'workers': readWorkers().map((w) => w.toMap()).toList(),
@@ -215,6 +273,8 @@ class LocalStore {
       'roomMembers': readRoomMembers().map((m) => m.toMap()).toList(),
       'roomExpenses': readRoomExpenses().map((e) => e.toMap()).toList(),
       'roomSettlements': readRoomSettlements().map((s) => s.toMap()).toList(),
+      'checklist': readChecklist().map((c) => c.toMap()).toList(),
+      'udhaar': readUdhaarEntries().map((u) => u.toMap()).toList(),
     };
   }
 
@@ -229,6 +289,8 @@ class LocalStore {
     await _roomMembers.clear();
     await _roomExpenses.clear();
     await _roomSettlements.clear();
+    await _checklist.clear();
+    await _udhaar.clear();
     await _settings.clear();
 
     final settings = payload['settings'];
@@ -311,6 +373,30 @@ class LocalStore {
           );
           if (item.settlementId.isNotEmpty) {
             await writeRoomSettlement(item);
+          }
+        }
+      }
+    }
+
+    final checklist = payload['checklist'];
+    if (checklist is List) {
+      for (final raw in checklist) {
+        if (raw is Map) {
+          final item = ChecklistItem.fromMap(Map<String, dynamic>.from(raw));
+          if (item.itemId.isNotEmpty) {
+            await writeChecklistItem(item);
+          }
+        }
+      }
+    }
+
+    final udhaar = payload['udhaar'];
+    if (udhaar is List) {
+      for (final raw in udhaar) {
+        if (raw is Map) {
+          final item = UdhaarEntry.fromMap(Map<String, dynamic>.from(raw));
+          if (item.entryId.isNotEmpty) {
+            await writeUdhaarEntry(item);
           }
         }
       }

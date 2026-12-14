@@ -1,5 +1,6 @@
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
+import 'package:lebar_book/features/tools/data/checklist_item.dart';
 
 class AppStrings {
   const AppStrings({required this.hindi});
@@ -17,6 +18,7 @@ class AppStrings {
   // Tabs
   String get tabLebarBook => hindi ? 'लेबर बुक' : 'Lebar Book';
   String get tabRoomBook => hindi ? 'रूम बुक' : 'Room Book';
+  String get tabTools => hindi ? 'टूल्स' : 'Tools';
   String get tabReports => hindi ? 'रिपोर्ट' : 'Reports';
 
   // Common
@@ -555,4 +557,103 @@ class AppStrings {
     }
     return '"$roomName" already up to date ($totalExpenses expenses) ✓';
   }
+
+  // Daily Tools Hub: Shopping Checklist & Udhaar Khata
+  String get toolsTitle => hindi ? 'टूल्स व उधार खाता' : 'Tools & Udhaar';
+  String get toolsSubtitle => hindi
+      ? 'खरीददारी चेकलिस्ट और लेन-देन / उधार हिसाब'
+      : 'Shopping checklist & worker udhaar ledger';
+  String get udhaarTabLabel => hindi ? 'उधार खाता' : 'Udhaar Khata';
+  String get checklistTabLabel => hindi ? 'चेकलिस्ट' : 'Checklist';
+
+  // Checklist
+  String get checklistTitle =>
+      hindi ? 'खरीददारी चेकलिस्ट' : 'Shopping Checklist';
+  String get checklistEmpty => hindi
+      ? 'अभी लिस्ट खाली है — ऊपर सामान लिखें या त्वरित टैग दबाएँ।'
+      : 'Checklist is empty — add items above or tap quick picks.';
+  String get itemTitleHint =>
+      hindi ? 'सामान (जैसे: आटा, सीमेंट)' : 'Item (e.g. Atta, Cement)';
+  String get qtyHint => hindi ? 'मात्रा (2kg)' : 'Qty (2kg)';
+  String get estCostHint => hindi ? '₹ अनुमान' : '₹ Est.';
+  String get quickPicksLabel =>
+      hindi ? 'झटपट जोड़ें (1-टैप):' : 'Quick Add Picks:';
+  String get boughtLabel => hindi ? 'खरीदा' : 'Bought';
+  String get estimatedLabel => hindi ? 'अनुमान' : 'Est.';
+  String get clearDoneLabel => hindi ? 'खरीदा साफ़' : 'Clear Done';
+  String get sendToRoomBookLabel =>
+      hindi ? 'रूम खर्चा में जोड़ें' : 'Add to Room Book';
+  String get sentToRoomSuccess => hindi
+      ? 'खरीदे गए सामान रूम बुक खर्चे में जुड़े ✓'
+      : 'Added bought items to Room Book ✓';
+  String get shareChecklistLabel => hindi ? 'लिस्ट भेजें' : 'Share List';
+
+  List<String> get checklistQuickPicks => hindi
+      ? const [
+          'आटा',
+          'चावल',
+          'दाल',
+          'सरसों तेल',
+          'गैस',
+          'सब्ज़ी',
+          'दूध',
+          'चाय-चीनी',
+          'सीमेंट',
+          'कील/तार',
+        ]
+      : const [
+          'Atta',
+          'Rice',
+          'Dal',
+          'Oil',
+          'Gas',
+          'Vegetables',
+          'Milk',
+          'Tea/Sugar',
+          'Cement',
+          'Nails',
+        ];
+
+  String checklistCatLabel(ChecklistCategory cat) => switch (cat) {
+    ChecklistCategory.ration => hindi ? 'राशन' : 'Ration',
+    ChecklistCategory.vegetables => hindi ? 'सब्ज़ी' : 'Veg',
+    ChecklistCategory.siteTools => hindi ? 'साइट सामान' : 'Site',
+    ChecklistCategory.other => hindi ? 'अन्य' : 'Other',
+  };
+
+  // Udhaar Khata
+  String get udhaarTotalToGet => hindi ? 'लेना है (+)' : 'To Receive (+)';
+  String get udhaarTotalToGive => hindi ? 'देना है (−)' : 'To Give (−)';
+  String get udhaarGivenBtn => hindi ? '+ उधार दिया' : '+ Gave Udhaar';
+  String get udhaarReceivedBtn => hindi ? '+ जमा / मिला' : '+ Got Money';
+  String get udhaarGivenTag => hindi ? 'दिया' : 'Gave';
+  String get udhaarReceivedTag => hindi ? 'मिला' : 'Got';
+  String get udhaarWillGet => hindi ? 'लेना है' : 'Will Get';
+  String get udhaarWillGive => hindi ? 'देना है' : 'Will Give';
+  String get udhaarSettled => hindi ? 'बराबर ✓' : 'Settled ✓';
+  String get udhaarEmptyTitle =>
+      hindi ? 'अभी कोई उधार खाता दर्ज नहीं है' : 'No Udhaar ledger entries yet';
+  String get udhaarEmptySub => hindi
+      ? 'किसी लेबर, दोस्त या दुकानदार को उधार दिया या लिया हो तो ऊपर "+ उधार दिया / मिला" से लिखें।'
+      : 'Record money lent or borrowed with workers, roommates or shops using the buttons above.';
+  String get personNameLabel =>
+      hindi ? 'व्यक्ति / लेबर का नाम' : 'Person / Worker Name';
+  String get personNameHint =>
+      hindi ? 'जैसे: रमेश कुमार, किराना दुकान' : 'e.g. Ramesh Kumar';
+  String get quickPeopleLabel =>
+      hindi ? 'टीम / रूम / पुराने नाम:' : 'Quick Contacts:';
+  String get udhaarAmountLabel => hindi ? 'रकम (₹)' : 'Amount (₹)';
+  String get udhaarNoteHint =>
+      hindi ? 'नोट (जैसे: दवाई, नाश्ता, एडवांस)' : 'Note (e.g. food, advance)';
+  String get udhaarSearchHint => hindi ? 'नाम खोजें...' : 'Search name...';
+  String get filterToGet => hindi ? 'लेना है' : 'To Get';
+  String get filterToGive => hindi ? 'देना है' : 'To Give';
+  String get filterSettled => hindi ? 'बराबर' : 'Settled';
+  String get settleFullBtn => hindi ? 'चुकता (हिसाब बराबर)' : 'Settle Full';
+  String get settleConfirmMsg => hindi
+      ? 'क्या बचा हुआ पूरा बैलेंस चुकता दर्ज करके हिसाब 0 कर दें?'
+      : 'Record full clearing payment to settle this ledger to ₹0?';
+  String get totalGivenLabel => hindi ? 'कुल दिया' : 'Total Given';
+  String get totalReceivedLabel => hindi ? 'कुल मिला' : 'Total Got';
+  String get entrySavedMsg => hindi ? 'एंट्री सेव हो गई ✓' : 'Entry saved ✓';
 }

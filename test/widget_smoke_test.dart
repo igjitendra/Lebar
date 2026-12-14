@@ -19,6 +19,10 @@ import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
+import 'package:lebar_book/features/tools/pages/tools_page.dart';
+import 'package:lebar_book/features/tools/state/checklist_controller.dart';
+import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
+import 'package:lebar_book/features/tools/widgets/add_udhaar_sheet.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -61,9 +65,13 @@ void main() {
     late SettingsController settings;
     late AttendanceController attendance;
     late RoomController rooms;
+    late ChecklistController checklist;
+    late UdhaarController udhaar;
     await tester.runAsync(() async {
       settings = SettingsController();
       attendance = AttendanceController();
+      checklist = ChecklistController();
+      udhaar = UdhaarController();
       final today = DateTime.now();
       final startDay = today.day >= 4 ? 1 : 10;
       final d1 = DateTime(today.year, today.month, startDay);
@@ -112,6 +120,8 @@ void main() {
           ChangeNotifierProvider<SettingsController>.value(value: settings),
           ChangeNotifierProvider<AttendanceController>.value(value: attendance),
           ChangeNotifierProvider<RoomController>.value(value: rooms),
+          ChangeNotifierProvider<ChecklistController>.value(value: checklist),
+          ChangeNotifierProvider<UdhaarController>.value(value: udhaar),
         ],
         child: const LebarApp(),
       ),
@@ -144,9 +154,10 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    // HomeShell shows all 3 tabs + Paid Off + Top Settings Icon.
+    // HomeShell shows all 4 tabs + Paid Off.
     expect(find.text('लेबर बुक'), findsWidgets);
     expect(find.text('रूम बुक'), findsOneWidget);
+    expect(find.text('टूल्स'), findsOneWidget);
     expect(find.text('रिपोर्ट'), findsOneWidget);
     expect(find.text('पेड ऑफ'), findsOneWidget);
 
@@ -227,6 +238,69 @@ void main() {
     expect(find.text('Atta Dal'), findsOneWidget);
     expect(find.text('राशन (1)'), findsOneWidget);
 
+    // Switch to Tools tab: verify Udhaar Khata & Shopping Checklist on 360dp screen.
+    await tester.tap(find.text('टूल्स'));
+    await tester.pumpAndSettle();
+    expect(find.text('टूल्स व उधार खाता'), findsOneWidget);
+    expect(find.text('उधार खाता'), findsOneWidget);
+    expect(find.text('चेकलिस्ट'), findsOneWidget);
+
+    await tester.tap(find.text('+ उधार दिया'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddUdhaarSheet), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'व्यक्ति / लेबर का नाम'),
+      'Ramesh',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'रकम (₹)'), '500');
+    await tester.tap(find.widgetWithText(FilledButton, 'सेव करें'));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && udhaar.allEntries.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Ramesh'), findsOneWidget);
+    expect(find.text('₹500'), findsWidgets);
+    // Let the floating entry-saved toast dismiss naturally before interacting lower down.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('चेकलिस्ट'));
+    await tester.pumpAndSettle();
+    expect(find.text('खरीददारी चेकलिस्ट'), findsOneWidget);
+    await tester.tap(find.text('आटा').first);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && checklist.items.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('0/1 खरीदा'), findsOneWidget);
+
+    await tester.drag(
+      find.descendant(
+        of: find.byType(ToolsPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      ),
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('आटा').last);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && checklist.doneCount == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('1/1 खरीदा'), findsOneWidget);
+    expect(find.text('रूम खर्चा में जोड़ें'), findsOneWidget);
+
     // Switch to Reports tab (Streak Analytics) & switch period to 1Y.
     await tester.tap(find.text('रिपोर्ट'));
     await tester.pumpAndSettle();
@@ -270,7 +344,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.6 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
+      'Lebar Book v1.0.7 • 100% ऑफ़लाइन और विज्ञापन-मुक्त',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -317,6 +391,16 @@ void main() {
     expect(find.byType(DayEntrySheet), findsOneWidget);
     Navigator.of(tester.element(find.byType(DayEntrySheet))).pop();
     await tester.pumpAndSettle();
+
+    QuickActionHub.instance.dispatch(QuickActionType.addUdhaar);
+    await tester.pumpAndSettle();
+    expect(find.byType(AddUdhaarSheet), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AddUdhaarSheet))).pop();
+    await tester.pumpAndSettle();
+
+    QuickActionHub.instance.dispatch(QuickActionType.openChecklist);
+    await tester.pumpAndSettle();
+    expect(find.text('खरीददारी चेकलिस्ट'), findsOneWidget);
 
     // Verify widget background tap queue op updates exact date in AttendanceController.
     final targetDate = DateTime.now();

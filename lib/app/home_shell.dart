@@ -16,6 +16,9 @@ import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
+import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
+import 'package:lebar_book/features/tools/pages/tools_page.dart';
+import 'package:lebar_book/features/tools/widgets/add_udhaar_sheet.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -32,6 +35,7 @@ class _HomeShellState extends State<HomeShell>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int _index = 0;
   final _compact = ValueNotifier<bool>(false);
+  final _toolsSubTabNotifier = ValueNotifier<int>(0);
   late final AnimationController _swap;
   Timer? _widgetSyncTimer;
   bool _scheduledQuickCheck = false;
@@ -148,8 +152,17 @@ class _HomeShellState extends State<HomeShell>
             members: activeMembers.isNotEmpty ? activeMembers : allMembers,
           );
         }
-      case QuickActionType.openReports:
+      case QuickActionType.addUdhaar:
+        _toolsSubTabNotifier.value = 0;
         _selectTab(2);
+        AddUdhaarSheet.show(context, initialType: UdhaarType.given);
+      case QuickActionType.openChecklist:
+        _toolsSubTabNotifier.value = 1;
+        _selectTab(2);
+      case QuickActionType.openTools:
+        _selectTab(2);
+      case QuickActionType.openReports:
+        _selectTab(3);
     }
   }
 
@@ -188,6 +201,7 @@ class _HomeShellState extends State<HomeShell>
     AppLockGate.isLockedNotifier.removeListener(_scheduleQuickActionCheck);
     WidgetsBinding.instance.removeObserver(this);
     _compact.dispose();
+    _toolsSubTabNotifier.dispose();
     _swap.dispose();
     super.dispose();
   }
@@ -253,10 +267,11 @@ class _HomeShellState extends State<HomeShell>
                   },
                   child: IndexedStack(
                     index: _index,
-                    children: const [
-                      LebarBookPage(),
-                      RoomBookPage(),
-                      ReportsSettingsPage(),
+                    children: [
+                      const LebarBookPage(),
+                      const RoomBookPage(),
+                      ToolsPage(tabNotifier: _toolsSubTabNotifier),
+                      const ReportsSettingsPage(),
                     ],
                   ),
                 ),
@@ -278,6 +293,10 @@ class _HomeShellState extends State<HomeShell>
                       FloatingNavItem(
                         icon: LucideIcons.house,
                         label: strings.tabRoomBook,
+                      ),
+                      FloatingNavItem(
+                        icon: LucideIcons.walletCards,
+                        label: strings.tabTools,
                       ),
                       FloatingNavItem(
                         icon: LucideIcons.chartColumn,

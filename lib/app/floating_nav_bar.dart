@@ -101,14 +101,14 @@ class _FloatingNavBarState extends State<FloatingNavBar>
     final dark = Theme.of(context).brightness == Brightness.dark;
     final count = widget.items.length;
     final screenW = MediaQuery.sizeOf(context).width;
-    final maxBarWidth = (screenW - 24).clamp(260.0, 440.0);
+    final maxBarWidth = (screenW - (count >= 4 ? 16 : 24)).clamp(260.0, 460.0);
     const pad = 5.0;
 
     return AnimatedBuilder(
       animation: Listenable.merge([_lens, _fold]),
       builder: (context, _) {
         final fold = Express.settle.transform(_fold.value);
-        final height = 58.0 - (10.0 * fold);
+        final height = (count >= 4 ? 60.0 : 58.0) - (10.0 * fold);
         final slotWidth = ((maxBarWidth - pad * 2 - 2) / count).clamp(
           72.0,
           140.0,
@@ -169,6 +169,7 @@ class _FloatingNavBarState extends State<FloatingNavBar>
                               selected: i == widget.selectedIndex,
                               near: (1 - (lensPos - i).abs()).clamp(0.0, 1.0),
                               fold: fold,
+                              stacked: count >= 4,
                               activeFg: scheme.onPrimary,
                               inactiveColor: context.tokens.muted,
                               onTap: () {
@@ -196,6 +197,7 @@ class _NavPill extends StatelessWidget {
     required this.selected,
     required this.near,
     required this.fold,
+    required this.stacked,
     required this.activeFg,
     required this.inactiveColor,
     required this.onTap,
@@ -205,6 +207,7 @@ class _NavPill extends StatelessWidget {
   final bool selected;
   final double near;
   final double fold;
+  final bool stacked;
   final Color activeFg;
   final Color inactiveColor;
   final VoidCallback onTap;
@@ -217,25 +220,47 @@ class _NavPill extends StatelessWidget {
       onTap: onTap,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: EdgeInsets.symmetric(horizontal: stacked ? 4 : 6),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(item.icon, size: 20 - (fold * 1.5), color: tint),
-                const SizedBox(width: 6),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13.0 - (fold * 0.8),
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: tint,
+            child: stacked
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(item.icon, size: 19 - (fold * 1.5), color: tint),
+                      SizedBox(height: 2 - (fold * 1.0)),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5 - (fold * 0.5),
+                          fontWeight: selected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                          color: tint,
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(item.icon, size: 20 - (fold * 1.5), color: tint),
+                      const SizedBox(width: 6),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 13.0 - (fold * 0.8),
+                          fontWeight: selected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                          color: tint,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

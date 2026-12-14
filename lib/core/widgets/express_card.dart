@@ -258,6 +258,7 @@ class AppToast {
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
@@ -265,6 +266,8 @@ class AppToast {
           message,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, keyboardOpen ? 16 : 84),
         backgroundColor: isError ? context.tokens.absent : null,
         duration: const Duration(seconds: 2),
       ),

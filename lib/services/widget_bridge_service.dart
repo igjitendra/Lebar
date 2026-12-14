@@ -15,6 +15,9 @@ enum QuickActionType {
   addAdvance('add_advance'),
   addRoomExpense('add_room_expense'),
   openRoom('open_room'),
+  addUdhaar('add_udhaar'),
+  openChecklist('open_checklist'),
+  openTools('open_tools'),
   openReports('open_reports');
 
   const QuickActionType(this.id);
