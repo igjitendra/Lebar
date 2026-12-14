@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lebar-book-site",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./website",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "lebarbook.procsctools.in",
+      "custom_domain": true
+    }
+  ]
+}

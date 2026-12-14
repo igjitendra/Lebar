@@ -2,7 +2,8 @@
 
 Package ID: `com.procsctools.lebarbook`  
 Target SDK: `35` (Android 15) · Min SDK: `24`  
-Privacy Policy URL (GitHub): `https://github.com/igjitendra/Lebar/blob/main/PRIVACY_POLICY.md`
+Website: `https://lebarbook.procsctools.in`  
+Privacy Policy URL: `https://lebarbook.procsctools.in/privacy.html` (or `https://github.com/igjitendra/Lebar/blob/main/PRIVACY_POLICY.md`)
 
 ---
 
@@ -24,7 +25,7 @@ Privacy Policy URL (GitHub): `https://github.com/igjitendra/Lebar/blob/main/PRIV
 लेबर बुक - हाजिरी, रूम व उधार
 ```
 
-### Short Description (Max 80 chars — `77 chars`)
+### Short Description (Max 80 chars — `76 chars`)
 ```text
 ऑफ़लाइन हाजिरी, ओवरटाइम सैलरी, फोटो प्रूफ, रूम खर्च व उधार खाता — 100% फ्री!
 ```
@@ -96,19 +97,40 @@ Zero subscriptions. Zero ads. 100% Offline & Private.
 
 ---
 
-## 4. Play Console Declarations & Setup
+## 4. Play Console Declarations & Store Settings
 
-- **App Category:** Productivity (or Business)
-- **Tags:** Productivity, Personal Finance, Time Tracking, Expense Sharing
-- **Target Audience:** 18+ / General Workers & Adults
+- **App / Game:** App
+- **App Category:** Productivity
+- **Tags:** Productivity, Time tracking, Expense tracking, Personal finance
+- **Website (Store Listing):** `https://lebarbook.procsctools.in`
+- **Support Email:** `Jitendraeditiz@gmail.com`
+- **Privacy Policy URL:** `https://lebarbook.procsctools.in/privacy.html`
+- **App Access:** All functionality is available without special access (No login/OTP required)
 - **Ads Declaration:** **No, my app does not contain ads.**
+- **Target Audience:** `18 and over` (Workplace & household ledger utility)
+- **Content Rating (IARC):** Utility / Productivity → all sensitive questions **No** (`Everyone` / `3+`)
+- **News / Government / COVID-19 / Health / Financial Features:** **No** / **None** (Offline ledger/calculator only; no banking, payments, or loans)
 - **Data Safety:**
   - Does your app collect or share any of the required user data types? **No** (All data stays locally in on-device Hive storage; backups and WhatsApp shares are strictly user-initiated).
+- **Important Note Before Play Review (`REQUEST_INSTALL_PACKAGES`):**
+  - `android/app/src/main/AndroidManifest.xml` currently declares `REQUEST_INSTALL_PACKAGES` for GitHub OTA `.apk` updates. Google Play rejects `.aab` submissions with `REQUEST_INSTALL_PACKAGES` unless it is a browser/file-manager/MDM app, so remove `REQUEST_INSTALL_PACKAGES` (or build a Play-specific `.aab` flavor) before submitting `.aab` to Google Play Production/Testing.
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.9`)
-- Added crisp hard-hat Worker App Icon across adaptive and legacy launcher icons
-- Added Tools tab with Udhaar Khata ledger and Shopping Checklist (+ 1-tap send to Room Book)
-- Upgraded 4-tab floating navigation bar and Android launcher quick shortcuts
-- Improved Room Book QR scan & Wi-Fi 2-way sync and fixed calendar OT label formatting (`+2h`)
+### Release Notes (`v1.0.9`, Max 500 chars)
+
+**Hindi (`hi-IN`):**
+```text
+• नया हार्ड-हैट वर्कर ऐप आइकन
+• नया "टूल्स" टैब: उधार / खाता बुक और खरीददारी चेकलिस्ट (1-टैप रूम खर्चा में भेजें)
+• 4-टैब नया फ्लोटिंग नेविगेशन बार और लॉन्चर क्विक शॉर्टकट्स
+• रूम बुक QR स्कैन व Wi-Fi लाइव सिंक और कैलेंडर OT सुधार
+```
+
+**English (`en-US`):**
+```text
+• New hard-hat Worker App Icon
+• New Tools tab with Udhaar Khata ledger & Shopping Checklist (1-tap send to Room Book)
+• Updated 4-tab floating navigation bar & Android launcher quick shortcuts
+• Room Book QR scan / Wi-Fi 2-way sync & calendar OT label polish
+```

@@ -1,7 +1,10 @@
 # Privacy Policy — Lebar Book (`com.procsctools.lebarbook`)
 
 **Effective Date:** December 14, 2026  
-**Developer Contact:** GitHub Repository — https://github.com/igjitendra/Lebar
+**Developer:** Jitendra Kumar (`Jitendraeditiz@gmail.com`)  
+**Website:** https://lebarbook.procsctools.in  
+**Privacy Policy URL:** https://lebarbook.procsctools.in/privacy.html  
+**GitHub Repository:** https://github.com/igjitendra/Lebar
 
 ## 1. Overview
 **Lebar Book** ("लेबर बुक") is built with an **Offline-First, Zero-Tracking** architecture. Your attendance register, overtime calculations, salary rates, photo proofs, room expenses, shopping checklists, and Udhaar Khata ledger stay **exclusively on your Android device**.

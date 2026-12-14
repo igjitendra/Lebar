@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lebar Book (लेबर बुक) — Offline Attendance, Overtime, Room Split &amp; Udhaar</title>
+  <meta name="description" content="Free offline-first Android ledger for workers, contractors, and roommates. Track attendance, overtime, timestamp photo proofs, room expenses, QR/Wi-Fi sync, shopping checklists, and udhaar khata.">
+  <meta name="theme-color" content="#090C0A">
+  <link rel="canonical" href="https://lebarbook.procsctools.in/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lebar Book — Offline Attendance, Room Book &amp; Udhaar">
+  <meta property="og:description" content="100% free offline Android work register, overtime payroll, photo proof PDF, roommate expense split, and udhaar ledger.">
+  <meta property="og:url" content="https://lebarbook.procsctools.in/">
+  <meta property="og:image" content="https://lebarbook.procsctools.in/assets/og-banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/favicon.svg" alt="Lebar Book worker ledger icon" width="36" height="36">
+        <span class="brand-name" data-i18n="brand_name">Lebar Book</span>
+        <span class="brand-tag">v1.0.9+25</span>
+      </a>
+
+      <nav class="nav-links" id="site-nav" aria-label="Primary navigation">
+        <a href="#modules" data-i18n="nav_features">Modules</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screens</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="/privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="/terms.html" data-i18n="nav_terms">Terms</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <button type="button" class="menu-toggle" id="mobile-menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="release-pill">
+            <span class="release-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_release">Release v1.0.9+25 • Offline-First Android</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero_title">Work ledger, room splits, and udhaar — without internet.</h1>
+
+          <p class="hero-lead" data-i18n="hero_lead">
+            Built for factory teams, construction sites, contractors, and shared rooms. Record attendance, overtime, timestamped proof photos, room expenses, and personal udhaar entirely offline in Hindi or English.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/igjitendra/Lebar/releases/download/v1.0.9%2B25/LebarBook.apk" rel="noopener">
+              <span data-i18n="btn_download_apk">Download APK (v1.0.9+25)</span>
+            </a>
+            <a class="btn btn-ghost" href="#download">
+              <span data-i18n="btn_verify_sha">Verify SHA-256</span>
+            </a>
+            <a class="btn btn-ghost" href="/privacy.html">
+              <span data-i18n="btn_play_soon">Google Play (Preparing)</span>
+            </a>
+          </div>
+
+          <div class="spec-ledger" aria-label="Technical specifications">
+            <div class="spec-cell">
+              <span class="spec-label" data-i18n="spec_pkg_lbl">Package ID</span>
+              <span class="spec-val">com.procsctools.lebarbook</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label" data-i18n="spec_sdk_lbl">Android Support</span>
+              <span class="spec-val">API 24–35 (Android 7–15)</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label" data-i18n="spec_size_lbl">Universal APK Size</span>
+              <span class="spec-val">82.3 MiB (86.3 MB)</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-label" data-i18n="spec_model_lbl">Business Model</span>
+              <span class="spec-val" data-i18n="spec_model_val">Free • Zero Ads</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-device-col">
+          <div class="phone-frame">
+            <img id="hero-screen-img" src="/assets/screens/01_home.webp" alt="Lebar Book home screen showing today's quick attendance and live monthly salary calculation" width="540" height="1170">
+          </div>
+          <div class="screen-switcher" role="tablist" aria-label="Switch app preview screen">
+            <button type="button" class="screen-tab" role="tab" aria-selected="true" data-src="/assets/screens/01_home.webp" data-i18n="tab_home">Hajiri Home</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/02_calendar.webp" data-i18n="tab_cal">Calendar</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/03_day_entry.webp" data-i18n="tab_day">OT &amp; Proof</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/04_room_book.webp" data-i18n="tab_room">Room Book</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/05_udhaar.webp" data-i18n="tab_udhaar">Udhaar</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/06_checklist.webp" data-i18n="tab_check">Checklist</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/07_reports.webp" data-i18n="tab_reports">Reports</button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/08_settings.webp" data-i18n="tab_settings">Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="modules">
+      <div class="container">
+        <div class="band-head">
+          <h2 class="band-title" data-i18n="mod_title">Four practical books inside one offline app</h2>
+          <p class="band-sub" data-i18n="mod_sub">
+            Every record lives in fast on-device Hive storage with snapshot rates so old monthly settlements never shift when your wage changes.
+          </p>
+        </div>
+
+        <div class="feature-ledger">
+          <article class="feature-row">
+            <div class="feature-head">
+              <span class="feature-badge" data-i18n="m1_badge">Attendance &amp; Payroll</span>
+              <h3 data-i18n="m1_title">Lebar Book — Daily Hajiri, OT &amp; Proof</h3>
+              <p data-i18n="m1_desc">
+                Mark today's duty in one tap, log fractional overtime and cash advances, and lock proof photos with automatic time and date stamps.
+              </p>
+            </div>
+            <ul class="feature-points">
+              <li data-i18n="m1_p1">Present (P), Half Day (HD), Paid Off (PH), Absent (A) + Bulk Mark</li>
+              <li data-i18n="m1_p2">Daily Wage &amp; Monthly Salary modes (26d, 30d, or calendar days)</li>
+              <li data-i18n="m1_p3">Fixed ₹/hr OT, 1x / 1.5x / 2x multipliers &amp; per-day custom rate overrides</li>
+              <li data-i18n="m1_p4">Timestamped camera/gallery photos resized &amp; stamped off the UI thread</li>
+              <li data-i18n="m1_p5">Cash advance (Kharchi) deduction with live net payable calculation</li>
+              <li data-i18n="m1_p6">Contractor Team Mode to manage attendance &amp; payroll for multiple workers</li>
+            </ul>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-head">
+              <span class="feature-badge" data-i18n="m2_badge">Roommates &amp; P2P Sync</span>
+              <h3 data-i18n="m2_title">Room Book — Shared Expenses &amp; QR Sync</h3>
+              <p data-i18n="m2_desc">
+                Track ration, sabzi, gas, electricity, and room rent together. Exclude roommates away in their village and sync across phones over QR or local Wi-Fi.
+              </p>
+            </div>
+            <ul class="feature-points">
+              <li data-i18n="m2_p1">Equal or custom per-expense member split checkboxes</li>
+              <li data-i18n="m2_p2">Paise-accurate greedy minimum-transfer settlement list</li>
+              <li data-i18n="m2_p3">Offline QR snapshot transfer (LBROOM1) with no internet server</li>
+              <li data-i18n="m2_p4">Two-way Wi-Fi / Hotspot LAN sync (LBSYNC1) merging edits &amp; bill photos</li>
+              <li data-i18n="m2_p5">One-tap Paid / Chuktah recording and WhatsApp summary cards</li>
+              <li data-i18n="m2_p6">Close &amp; archive finished months while keeping room members active</li>
+            </ul>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-head">
+              <span class="feature-badge" data-i18n="m3_badge">Daily Tools Tab</span>
+              <h3 data-i18n="m3_title">Udhaar Khata &amp; Smart Shopping Checklist</h3>
+              <p data-i18n="m3_desc">
+                Keep clean personal loan ledgers for workers or shops and build quick ration or site material lists that convert into Room expenses in one tap.
+              </p>
+            </div>
+            <ul class="feature-points">
+              <li data-i18n="m3_p1">Given vs Received udhaar tracking with normalized quick contacts</li>
+              <li data-i18n="m3_p2">Green 'To Receive' and red 'To Give' per-person balance filters</li>
+              <li data-i18n="m3_p3">Full settlement confirmation button &amp; WhatsApp statement export</li>
+              <li data-i18n="m3_p4">One-tap Indian ration &amp; hardware picks with estimated ₹ totals</li>
+              <li data-i18n="m3_p5">Category tags (Ration, Veg, Site Tools, Other) &amp; progress bar</li>
+              <li data-i18n="m3_p6">Send bought checklist items straight into active Room Book expenses</li>
+            </ul>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-head">
+              <span class="feature-badge" data-i18n="m4_badge">Analytics, Widgets &amp; Vault</span>
+              <h3 data-i18n="m4_title">Reports, Home Widgets &amp; Encrypted Zip Backup</h3>
+              <p data-i18n="m4_desc">
+                Review 12-week work consistency, generate contractor-ready PDF sheets with embedded proofs, and safeguard records with biometrics and local backups.
+              </p>
+            </div>
+            <ul class="feature-points">
+              <li data-i18n="m4_p1">12-week activity heatmap, streak counters &amp; attendance percentage</li>
+              <li data-i18n="m4_p2">Earnings vs Room Spend vs Advance grouped trend charts (1M to 1Y)</li>
+              <li data-i18n="m4_p3">Contractor A4 PDF export embedding attendance table &amp; proof photos</li>
+              <li data-i18n="m4_p4">Android Home Screen widgets (Attendance &amp; Room) + 4 app-icon shortcuts</li>
+              <li data-i18n="m4_p5">Biometric / 4-digit PIN app lock &amp; offline 8:00 PM daily reminder</li>
+              <li data-i18n="m4_p6">Complete .zip archive export &amp; restore including all proof &amp; bill photos</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="screenshots">
+      <div class="container">
+        <div class="band-head">
+          <h2 class="band-title" data-i18n="gal_title">Real screens from v1.0.9</h2>
+          <p class="band-sub" data-i18n="gal_sub">
+            Captured directly from the compiled Flutter widget tree with live Hindi numerals and dark-surface contrast.
+          </p>
+        </div>
+
+        <div class="gallery-rail">
+          <figure class="gallery-item">
+            <img src="/assets/screens/01_home.webp" alt="Lebar Book Home screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c1">Home — One-tap Hajiri &amp; Live Salary</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/02_calendar.webp" alt="Streak Calendar screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c2">Streak Calendar &amp; Bulk Mark</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/03_day_entry.webp" alt="Day entry bottom sheet" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c3">Overtime, Advance &amp; Proof Entry</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/04_room_book.webp" alt="Room Book settlement screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c4">Room Book Expenses &amp; Settlement</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/05_udhaar.webp" alt="Udhaar Khata screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c5">Udhaar Khata Ledger</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/06_checklist.webp" alt="Shopping Checklist screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c6">Shopping &amp; Site Checklist</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/07_reports.webp" alt="Reports analytics screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c7">12-Week Heatmap &amp; Analytics</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="/assets/screens/08_settings.webp" alt="Settings and backup screen" loading="lazy" width="540" height="1170">
+            <figcaption data-i18n="gal_c8">Biometric Lock, Widgets &amp; Zip Backup</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="download">
+      <div class="container">
+        <div class="band-head">
+          <h2 class="band-title" data-i18n="dl_title">Verified release &amp; Play Store compliance</h2>
+          <p class="band-sub" data-i18n="dl_sub">
+            Verify every APK download against GitHub's official SHA-256 digest and inspect every Android permission declared in our manifest.
+          </p>
+        </div>
+
+        <div class="vault-grid">
+          <div class="vault-panel">
+            <h3 data-i18n="dl_box_title">Official Release Verification</h3>
+            <p data-i18n="dl_box_desc">
+              Signed with our permanent release keystore (com.procsctools.lebarbook). Verify checksum after downloading LebarBook.apk (86,318,114 bytes / 82.3 MiB).
+            </p>
+            <div class="hash-box" id="sha256-value">c5ad663f14f730104b11b08ab8c4edaec12e977c6d7d6786963b076c20b25f49</div>
+            <div class="cta-row">
+              <button type="button" class="btn btn-primary" id="copy-sha-btn" data-i18n="btn_copy_sha">Copy SHA-256 Checksum</button>
+              <a class="btn btn-ghost" href="https://github.com/igjitendra/Lebar/releases/tag/v1.0.9%2B25" rel="noopener" data-i18n="btn_github_release">Open GitHub Release v1.0.9+25</a>
+            </div>
+          </div>
+
+          <div class="vault-panel">
+            <h3 data-i18n="perm_box_title">Declared Android Permissions</h3>
+            <p data-i18n="perm_box_desc">
+              Exact &lt;uses-permission&gt; entries from AndroidManifest.xml. None collect or sell data.
+            </p>
+            <table class="perm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="perm_col_perm">Permission</th>
+                  <th data-i18n="perm_col_why">Why Lebar Book Declares It</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="perm-code">CAMERA</code></td>
+                  <td data-i18n="p_camera">Capture attendance proof photos, expense bills, and scan Room Book QR codes.</td>
+                </tr>
+                <tr>
+                  <td><code class="perm-code">USE_BIOMETRIC</code></td>
+                  <td data-i18n="p_bio">Unlock optional on-device fingerprint/PIN privacy protection (local_auth).</td>
+                </tr>
+                <tr>
+                  <td><code class="perm-code">POST_NOTIFICATIONS</code></td>
+                  <td data-i18n="p_notif">Deliver optional 8:00 PM offline local daily attendance reminders.</td>
+                </tr>
+                <tr>
+                  <td><code class="perm-code">INTERNET</code></td>
+                  <td data-i18n="p_net">Check GitHub Releases API for app updates (plus local Wi-Fi P2P room sync).</td>
+                </tr>
+                <tr>
+                  <td><code class="perm-code">REQUEST_INSTALL_PACKAGES</code></td>
+                  <td data-i18n="p_install">Used only in direct GitHub APK builds for in-app OTA APK installation.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="play-notice" data-i18n="play_note_text">
+              Google Play compliance note: REQUEST_INSTALL_PACKAGES is declared in the GitHub APK manifest for self-updates and will be stripped in the Google Play Store .aab flavor since Google Play manages app updates natively.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <p data-i18n="foot_copy">Lebar Book (com.procsctools.lebarbook) · Built by Jitendra Kumar · Free, Offline &amp; Zero Ads.</p>
+      <div class="footer-links">
+        <a href="mailto:Jitendraeditiz@gmail.com">Jitendraeditiz@gmail.com</a>
+        <a href="https://github.com/igjitendra/Lebar" rel="noopener">GitHub</a>
+        <a href="/privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="/terms.html" data-i18n="nav_terms">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast-msg" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
