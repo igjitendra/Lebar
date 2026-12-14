@@ -87,9 +87,12 @@ jobs:
       - name: Run tests
         run: flutter test --timeout 60s -r expanded
 
-      - name: Build release APK
+      - name: Build release APK & Play Store AAB
         run: |
           flutter build apk --release \
+            --build-name="${APP_VERSION_NAME}" \
+            --build-number="${APP_VERSION_CODE}"
+          flutter build appbundle --release \
             --build-name="${APP_VERSION_NAME}" \
             --build-number="${APP_VERSION_CODE}"
 
@@ -97,16 +100,23 @@ jobs:
         if: always()
         run: rm -f android/app/release-keystore.jks android/key.properties
 
-      - name: Rename APK
+      - name: Rename APK & AAB
         run: |
-          cd build/app/outputs/flutter-apk
-          mv app-release.apk LebarBook.apk
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/LebarBook.apk
+          mv build/app/outputs/bundle/release/app-release.aab build/app/outputs/bundle/release/LebarBook.aab
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: lebar-book-apk
           path: build/app/outputs/flutter-apk/LebarBook.apk
+          if-no-files-found: error
+
+      - name: Upload Play Store AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lebar-book-aab
+          path: build/app/outputs/bundle/release/LebarBook.aab
           if-no-files-found: error
 
       - name: Publish GitHub Release

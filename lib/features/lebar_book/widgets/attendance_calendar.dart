@@ -604,7 +604,7 @@ class _StreakDayCell extends StatelessWidget {
     final subText = entry == null
         ? null
         : (entry!.otHours > 0
-              ? '+${AppFormatters.formatHours(entry!.otHours)}h'
+              ? '+${AppFormatters.formatHours(entry!.otHours)}'
               : entry!.status.shortCode);
 
     return ExpressSquish(
