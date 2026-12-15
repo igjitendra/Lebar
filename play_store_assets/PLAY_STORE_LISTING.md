@@ -68,34 +68,52 @@ Terms of Use URL: `https://lebarbook.procsctools.in/terms.html`
 
 ---
 
-## 3. Store Listing Copy — English (`en-IN` / `en-US`)
+## 3. Store Listing Copy — English (`en-US` / `en-IN`)
 
 ### App Name (Max 30 chars — `27 chars`)
 ```text
 Lebar Book - Hajiri & Hisab
 ```
 
-### Short Description (Max 80 chars — `80 chars`)
+### Short Description (Max 80 chars — `78 chars`)
 ```text
-Offline worker attendance, overtime, timestamp proof, room split & udhaar ledger
+Offline worker attendance, overtime pay, photo proof, room split & udhaar book
 ```
 
-### Full Description (English)
+### Full Description (English — Max 4,000 chars — `3,347 chars`, Plain Text)
 ```text
-Lebar Book is a 100% free, offline-first attendance register, overtime salary tracker, roommate expense splitter, and daily udhaar ledger built specifically for factory workers, construction teams, contractors, and shared room groups.
+Lebar Book is a free, offline-first digital register built for factory workers, construction staff, daily-wage earners, site contractors, and roommates sharing living expenses.
 
-Works smoothly without mobile internet inside factories and job sites—your data stays private on your phone.
+Record daily attendance, overtime hours, advance payments, timestamped photo proofs, room expenses, shopping lists, and personal udhaar (credit/loan) ledgers directly on your phone — no internet connection or account login required.
 
-KEY FEATURES:
-• One-Tap Hajiri & Streak Calendar: Mark Present (P), Half Day (HD), Paid Holiday (PH), or Absent (A), or bulk-fill multiple dates cleanly.
-• Overtime & Accurate Payroll: Supports Daily Wage and Monthly Salary modes (26/30/Calendar days), fixed OT rates or 1x/1.5x/2x shift multipliers, advance deductions, and custom day overrides.
-• Timestamp Photo Proofs: Capture site work or attendance register photos stamped automatically with exact date & time so contractor settlements remain dispute-free.
-• Contractor Team Mode: Track attendance, overtime, advances, and net salary across multiple workers under one roof.
-• Room Book + QR/Wi-Fi Live Sync: Split ration, vegetables, gas, electricity, and rent evenly or exclude away roommates. Scan QR codes or sync offline over Wi-Fi hotspot across every roommate's phone, and see simplified "Who Owes Whom" transfers.
-• Udhaar Khata & Shopping Checklist: Record money given/received with quick worker/room contacts, settle full balances in one tap, and turn bought checklist items directly into Room Book expenses.
-• Analytics, PDF Reports & Backup: 12-week activity heatmap, earnings vs. room spend charts, contractor attendance + proof PDF export, home screen widgets, fingerprint/PIN app lock, and full `.zip` backup/restore.
+WHY WORKERS & ROOMMATES USE LEBAR BOOK
 
-Zero subscriptions. 100% Offline & Private.
+1. Lebar Book — Attendance, Overtime & Salary Register
+• One-Tap Daily Marking: Mark Present (P), Half Day (HD), Paid Holiday (PH), or Absent (A) in seconds on a color-coded streak calendar.
+• Bulk Attendance Tool: Fill multiple missed dates across a week or month at once.
+• Flexible Payroll Calculator: Supports both Daily Wage and Monthly Salary modes (26-day, 30-day, or calendar-month divisors) plus custom per-day rate overrides.
+• Overtime (OT) Tracking: Log extra shift hours using fixed hourly rates or 1x, 1.5x, and 2x wage multipliers.
+• Advance (Kharchi) Tracking: Deduct mid-month cash advances automatically to see your exact net payable salary.
+• Timestamp Photo Proofs: Attach camera or gallery photos of work progress or site registers automatically stamped with date and time to prevent end-of-month disputes.
+• Contractor Team Mode: Switch to manage individual attendance, overtime, advances, and payouts for multiple workers under one contractor view.
+
+2. Room Book — Shared Ration & Rent Splitter
+• Fast Group Expense Entry: Log groceries, vegetables, gas, electricity, milk, water, and rent with optional bill photos.
+• Smart Exclusion Splits: Split evenly among roommates or uncheck members who traveled home or skipped an expense.
+• Minimal Settlement Plan: Automatically calculates net balances and exact transfers ("Who pays whom") to settle debts in the fewest payments, with one-tap Mark Paid tracking and monthly archive history.
+• Offline QR Scan & Local Wi-Fi Sync: Sync room expenses and member balances across roommates' phones over QR codes or a shared local Wi-Fi / hotspot without cloud servers.
+
+3. Tools Hub — Udhaar Khata & Shopping Checklist
+• Udhaar Khata Ledger: Track money given or received per person with quick contacts, instant balance status, one-tap Full Settle, and WhatsApp statement sharing.
+• Smart Shopping Checklist: Build ration or site supply lists with quantity and estimated cost, check items off, and send bought items straight into Room Book expenses in one tap.
+
+4. Reports, Home Widgets & Full Data Control
+• Visual Analytics: 12-week attendance heatmap, 6-month Earnings vs. Room Spend charts, consistency stats, and monthly breakdown cards.
+• Contractor PDF & WhatsApp Reports: Generate clean A4 attendance, overtime, advance, and photo-proof PDF statements ready to share via WhatsApp.
+• Home Screen Widgets & Quick Shortcuts: Pin interactive Attendance and Room Expense widgets or long-press the app icon to jump straight into daily entries.
+• Privacy & Backup Vault: Works completely offline with Hindi and English language switching, Dark & Light themes, optional Fingerprint/PIN App Lock, local 8:00 PM offline daily reminders, and full .zip backup & restore (including all proof photos).
+
+Built for real worksites: works without mobile data, keeps your records private on your device, and charges zero monthly subscriptions.
 ```
 
 ---
@@ -131,9 +149,10 @@ Zero subscriptions. 100% Offline & Private.
 • सेटिंग्स में डायरेक्ट सपोर्ट ईमेल (contact@procsctools.in), हेल्प वेबसाइट, प्राइवेसी पॉलिसी व नियम/शर्तें लिंक
 ```
 
-**English (`en-US`):**
+**English (`en-US` / `en-IN` — `328 / 500 chars`):**
 ```text
-• Integrated official Google Play In-App Updates (mandatory Immediate update flow)
-• Removed REQUEST_INSTALL_PACKAGES for clean Google Play Store AAB compliance
-• Direct Support Email (contact@procsctools.in), Help Website, Privacy Policy & Terms links in Settings
+• Integrated official Google Play In-App Updates (mandatory update flow)
+• Removed REQUEST_INSTALL_PACKAGES for clean Google Play Store compliance
+• Added Support Email (contact@procsctools.in), Help Center, Privacy Policy & Terms links in Settings
+• Polished Hindi & English UI, Room Book QR/Wi-Fi sync, Tools tab & PDF reports
 ```
