@@ -12,7 +12,7 @@
       hero_title: "Work ledger, room splits, and udhaar — without internet.",
       hero_lead:
         "Track daily attendance, overtime salary, timestamped proof photos, roommate expenses, shopping checklists, and personal udhaar completely offline in Hindi or English.",
-      btn_download_apk: "Download Android APK (v1.0.11)",
+      btn_download_apk: "Download Android APK (v1.0.12)",
       btn_view_screens: "View Screenshots",
       hero_meta: "Free · No Subscriptions · Works 100% Offline (Android 7.0+)",
       tab_home: "Hajiri",
@@ -147,7 +147,7 @@
       hero_title: "हाजिरी, रूम खर्च और उधार खाता — बिना इंटरनेट के।",
       hero_lead:
         "रोज़ की हाजिरी, ओवरटाइम सैलरी, तारीख-समय वाली प्रूफ फोटो, रूममेट्स का हिसाब, खरीददारी चेकलिस्ट और उधार खाता सीधे फोन में रखें — हिंदी व English में।",
-      btn_download_apk: "Android APK डाउनलोड करें (v1.0.11)",
+      btn_download_apk: "Android APK डाउनलोड करें (v1.0.12)",
       btn_view_screens: "स्क्रीनशॉट देखें",
       hero_meta: "100% फ्री · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले (Android 7.0+)",
       tab_home: "हाजिरी",

@@ -1,7 +1,7 @@
 # Lebar Book — Google Play Store Listing & Release Checklist
 
 Package ID: `com.procsctools.lebarbook`  
-Target SDK: `35` (Android 15) · Min SDK: `24`  
+Target SDK: `36` (Android 16) · Min SDK: `24`  
 Website: `https://lebarbook.procsctools.in`  
 Support URL: `https://lebarbook.procsctools.in/support.html`  
 Support Email: `contact@procsctools.in`  
@@ -140,7 +140,7 @@ Built for real worksites: works without mobile data, keeps your records private 
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.11`, Max 500 chars)
+### Release Notes (`v1.0.12`, Max 500 chars)
 
 **Hindi (`hi-IN`):**
 ```text
