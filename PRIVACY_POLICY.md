@@ -1,6 +1,6 @@
 # Privacy Policy — Lebar Book (`com.procsctools.lebarbook`)
 
-**Effective Date:** December 14, 2026  
+**Effective Date:** December 16, 2026  
 **Developer & Support Email:** `contact@procsctools.in` (Jitendra Kumar)  
 **Website:** https://lebarbook.procsctools.in  
 **Support URL:** https://lebarbook.procsctools.in/support.html  
@@ -9,30 +9,24 @@
 **GitHub Repository:** https://github.com/igjitendra/Lebar
 
 ## 1. Overview & On-Device Storage
-**Lebar Book** ("लेबर बुक") is built with an **Offline-First** architecture. Your attendance register, overtime calculations, salary rates, photo proofs, room expenses, shopping checklists, and Udhaar Khata ledger stay **exclusively on your Android device** inside private local app storage.
+**Lebar Book** ("लेबर बुक") is built with an **Offline-First** architecture. Your attendance register, overtime calculations, salary rates, photo proofs, room expenses, shopping checklists, and Udhaar Khata records stay **exclusively on your Android device** inside private local storage.
 
-## 2. Personal Data & Zero Ledger Selling
-- **No Cloud Account or Ledger Collection:** We do **not** require registration and never collect, upload, store on external servers, or sell your name, phone numbers, salary figures, attendance entries, room expenses, photos, or contacts.
-- **User-Initiated Sharing Only:** PDF reports, WhatsApp text summaries, Room Book QR/Wi-Fi local sync, and `.zip` backups occur only when explicitly triggered by you.
+## 2. Personal Data & Zero Ads / Tracking in Current Releases
+- **No Cloud Account or Ledger Collection:** We do **not** require login accounts and never collect, upload, store on external servers, or sell your name, phone numbers, wages, attendance entries, room expenses, photos, or contacts.
+- **Zero Ads & Zero Ad Trackers Currently:** Current releases contain **no advertising SDKs** and **no paid subscriptions**. If optional ad-supported sustainability is ever added in a future update, this Privacy Policy and Google Play Data Safety disclosures will be updated before release.
+- **On-Device QR Scanning & Official Play Services:** Room Book QR scanning uses bundled on-device barcode recognition (`Google ML Kit`). App updates use official `Google Play In-App Updates` directly through Google Play Services (`AppInfo` diagnostics/update metadata handled under Google Play Services Privacy Policy).
+- **User-Initiated Sharing Only:** PDF reports, WhatsApp summaries, Room Book local Wi-Fi sync (peer-to-peer on the same router/hotspot), and `.zip` backups happen only when explicitly started by you.
 
-## 3. Advertising Policy & Upcoming Google AdMob Roadmap
-Lebar Book contains **zero monthly subscriptions**. Initial versions (`v1.0.x`) ship without active ad SDKs. To keep every feature permanently free as updates grow, upcoming versions will integrate **Google AdMob** in non-intrusive placements (bottom summary banners away from primary buttons, clearly labeled native cards, and occasional post-export interstitials after finishing a PDF/report export).
-
-Once AdMob is enabled in future updates:
-- **Ad Telemetry Only:** Google Mobile Ads SDK may automatically process Device/Other IDs (`AD_ID`), approximate IP-derived region, basic ad interaction events, and crash telemetry solely for ad serving, frequency capping, and fraud prevention under Google's Privacy & Terms (`https://policies.google.com/technologies/ads`).
-- **Ledger Stays Isolated:** Google AdMob never reads or accesses your attendance, wage rates, room splits, proof photos, or Udhaar Khata records.
-- **Opt-Out Control:** You can opt out of personalized ads or reset/delete your Advertising ID anytime via **Android Settings → Google → Ads**.
-
-## 4. Permissions Used
-- **Camera (`CAMERA`) / Media Picker:** Used only when you attach timestamped proof photos, expense bills, or scan a roommate's offline QR code.
-- **Biometric Authentication (`USE_BIOMETRIC`):** Optional on-device fingerprint/PIN lock handled directly by Android's biometric prompt.
+## 3. Permissions Used
+- **Camera (`CAMERA`):** Used only when you attach timestamped work/bill proof photos or scan a roommate's offline QR code.
+- **Biometric Authentication (`USE_BIOMETRIC` / `USE_FINGERPRINT`):** Optional on-device fingerprint/PIN lock handled directly by Android's system biometric prompt.
 - **Notifications (`POST_NOTIFICATIONS`):** Optional offline local daily attendance reminder scheduled on-device (default 8:00 PM).
-- **Internet (`INTERNET`):** Used for Google Play In-App Updates (`AppUpdateManager` checks/delivers mandatory Play Store updates) and, in upcoming AdMob-enabled releases, loading non-blocking ads. Local Room Book Wi-Fi sync connects strictly peer-to-peer over your local Wi-Fi or mobile hotspot without internet servers.
+- **Internet (`INTERNET`) & Network State (`ACCESS_NETWORK_STATE`):** Used for Google Play In-App Updates (`AppUpdateManager`) and opening support or policy links when tapped by you. Local Room Book Wi-Fi sync connects strictly peer-to-peer over your local Wi-Fi or mobile hotspot without internet servers.
 
-## 5. Backups & Data Deletion
-Export a full `.zip` backup (including local databases and proof photos) anytime via **Settings → Backup**, restore onto any device offline, or uninstall / clear app storage to permanently erase all local records.
+## 4. Backups & Data Deletion
+Export a full `.zip` backup (including local records and proof photos) anytime via **Settings → Backup**, restore onto any device offline, or uninstall / clear app storage to permanently erase all local records.
 
-## 6. Children's Privacy & Contact
+## 5. Children's Privacy & Contact
 Lebar Book is designed for working adults and contractors (18+) and does not knowingly collect personal data from children under 13.
 
 For support, privacy inquiries, or Play Store compliance verification, contact **`contact@procsctools.in`** or visit **https://lebarbook.procsctools.in/support.html**.

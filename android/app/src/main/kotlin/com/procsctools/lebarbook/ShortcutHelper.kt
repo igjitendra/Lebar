@@ -38,7 +38,7 @@ object ShortcutHelper {
                     context = context,
                     id = "add_udhaar",
                     shortLabel = if (hindi) "+ उधार / खाता" else "+ Udhaar Entry",
-                    longLabel = if (hindi) "लेबर या दोस्त का उधार लिखें" else "Record worker udhaar or credit",
+                    longLabel = if (hindi) "लेबर या दोस्त का उधार लिखें" else "Record personal udhaar or advance notes",
                     iconRes = R.drawable.ic_shortcut_advance,
                     rank = 2,
                 ),

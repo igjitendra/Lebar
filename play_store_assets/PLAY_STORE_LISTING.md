@@ -84,7 +84,7 @@ Offline worker attendance, overtime pay, photo proof, room split & udhaar book
 ```text
 Lebar Book is a free, offline-first digital register built for factory workers, construction staff, daily-wage earners, site contractors, and roommates sharing living expenses.
 
-Record daily attendance, overtime hours, advance payments, timestamped photo proofs, room expenses, shopping lists, and personal udhaar (credit/loan) ledgers directly on your phone — no internet connection or account login required.
+Record daily attendance, overtime hours, advance payments, timestamped photo proofs, room expenses, shopping lists, and personal udhaar (money-owed/advance) notes directly on your phone — no internet connection or account login required.
 
 WHY WORKERS & ROOMMATES USE LEBAR BOOK
 
@@ -132,15 +132,16 @@ Built for real worksites: works without mobile data, keeps your records private 
 - **Ads Declaration:** **No** for initial `v1.0.x` builds without AdMob SDK (**switch to "Yes, my app contains ads"** in Play Console App Content BEFORE uploading any future update that integrates Google AdMob, and add `com.google.android.gms.permission.AD_ID` + Data Safety Device IDs disclosure at that time).
 - **Target Audience:** `18 and over` (Workplace & household ledger utility)
 - **Content Rating (IARC):** Utility / Productivity → all sensitive questions **No** (`Everyone` / `3+`)
-- **News / Government / COVID-19 / Health / Financial Features:** **No** / **None** (Offline ledger/calculator only; no banking, payments, or loans)
-- **Data Safety:**
-  - Does your app collect or share any of the required user data types? **No** (All data stays locally in on-device Hive storage; backups and WhatsApp shares are strictly user-initiated).
+- **News / Government / COVID-19 / Health / Financial Features:** **No** / **None** (Offline ledger/calculator only; does not offer money transfers, wallets, lending, or payment processing)
+- **Data Safety Form Guidance (IMPORTANT):**
+  - **Recommended First Check:** Under *Data safety* in Play Console, see if Google Play flags `com.google.mlkit` / `com.google.android.datatransport` (`Diagnostics`). If Play Console displays NO SDK alert, set **Does your app collect or share any user data?** → **No**.
+  - **If Play Console asks about Google ML Kit / `datatransport` SDK:** Declare **Yes → App info and performance (Diagnostics & Crash logs)** as *Collected* ephemerally by Google ML Kit / Google Play Services SDK only (Encrypted in transit, not shared with third parties, not linked to identity). Never declare personal user files/financial data because none leave the device.
 - **Play Policy Compliance (`REQUEST_INSTALL_PACKAGES` Removed):**
-  - `REQUEST_INSTALL_PACKAGES` and all GitHub `.apk` self-installation code have been completely removed from `AndroidManifest.xml`. App updates now use Google's official Play In-App Updates API (`com.google.android.play:app-update` — Immediate flow), making `LebarBook.aab` 100% ready for Google Play review without Play Policy rejections.
+  - `REQUEST_INSTALL_PACKAGES` and all GitHub `.apk` self-installation code have been completely removed from `AndroidManifest.xml`. App updates now use Google's official Play In-App Updates API (`com.google.android.play:app-update` — Immediate flow), targeting Android 16 (`targetSdk = 36`) with R8 deobfuscation mapping bundled inside `.aab`.
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.12`, Max 500 chars)
+### Release Notes (`v1.0.13`, Max 500 chars)
 
 **Hindi (`hi-IN`):**
 ```text

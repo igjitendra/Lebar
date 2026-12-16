@@ -1,5 +1,4 @@
--keepattributes Signature
--keepattributes *Annotation*
+-keepattributes Exceptions,InnerClasses,Signature,Deprecated,SourceFile,LineNumberTable,*Annotation*,EnclosingMethod
 -keep class com.procsctools.lebarbook.** { *; }
 -keep class com.google.android.play.core.** { *; }
 -keep class androidx.core.content.FileProvider { *; }

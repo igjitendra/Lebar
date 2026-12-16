@@ -344,7 +344,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.12 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.13 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -432,7 +432,7 @@ void main() {
           home: Scaffold(
             body: UpdateDialog(
               installed: InstalledAppInfo(
-                versionName: '1.0.12',
+                versionName: '1.0.13',
                 versionCode: 4,
                 packageName: 'com.procsctools.lebarbook',
               ),

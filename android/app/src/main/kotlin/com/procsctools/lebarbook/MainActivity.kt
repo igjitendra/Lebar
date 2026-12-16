@@ -52,6 +52,8 @@ class MainActivity : FlutterFragmentActivity() {
                 } catch (_: Exception) {
                 }
             }
+        }.addOnFailureListener {
+            // Ignore when offline or outside Play Store distribution.
         }
     }
 
@@ -163,7 +165,7 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.12"),
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.13"),
                                     "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                     "packageName" to packageName,
                                     "supportedAbis" to Build.SUPPORTED_ABIS.toList(),

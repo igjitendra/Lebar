@@ -12,7 +12,7 @@
       hero_title: "Work ledger, room splits, and udhaar — without internet.",
       hero_lead:
         "Track daily attendance, overtime salary, timestamped proof photos, roommate expenses, shopping checklists, and personal udhaar completely offline in Hindi or English.",
-      btn_download_apk: "Download Android APK (v1.0.12)",
+      btn_download_apk: "Download Android APK (v1.0.13)",
       btn_view_screens: "View Screenshots",
       hero_meta: "Free · No Subscriptions · Works 100% Offline (Android 7.0+)",
       tab_home: "Hajiri",
@@ -33,7 +33,7 @@
       m3_badge: "Tools Hub",
       m3_title: "Udhaar Khata & Shopping Checklist",
       m3_desc:
-        "Keep clear given/received loan ledgers with one-tap Full Settle and WhatsApp share, plus quick shopping checklists that send bought items straight into Room Book.",
+        "Keep clear given/received hisab records with one-tap Full Settle and WhatsApp share, plus quick shopping checklists that send bought items straight into Room Book.",
       m4_badge: "Reports & Vault",
       m4_title: "PDF Export, Widgets & Backup",
       m4_desc:
@@ -68,17 +68,9 @@
         "Salary & Overtime Setup: Tap the rate pill on the Lebar Book top bar to choose Daily Wage or Monthly Salary (26, 30, or calendar days) along with Fixed, 1x, 1.5x, or 2x OT rates.",
       support_g4:
         "Google Play Store Updates: Lebar Book uses official Google Play Immediate In-App Updates so Play Store users receive a direct mandatory update prompt whenever a new version goes live.",
-      support_h2_ads: "2. Free Forever Model & Upcoming AdMob Plan",
+      support_h2_ads: "2. 100% Free Utility — Zero Subscriptions",
       support_p_ads:
-        "Lebar Book will never lock your attendance, overtime, or room split tools behind monthly subscriptions. Current initial builds (v1.0.x) run without active ads, and upcoming updates will introduce non-intrusive Google AdMob placements strictly in safe spaces so every feature stays 100% free:",
-      support_ad_1:
-        "Safe Banner Slots: Compact bottom banners outside active Attendance (P/HD/A), Calculator inputs, and QR camera screens so nothing shifts under your thumb.",
-      support_ad_2:
-        "Labeled Inline Cards: Clean native cards clearly marked as Sponsored inside secondary lists (never inside confirmation dialogs).",
-      support_ad_3:
-        "Post-Export Interstitial Only: Occasional full-screen ad only AFTER a Contractor PDF export or Monthly Report image save finishes — never on app startup or mid-entry.",
-      support_ad_4:
-        "Private Ledger Guarantee: Advertising partners only process standard AdMob device/ad identifiers (AD_ID) if enabled in those future updates and never access your wages, phone contacts, photos, room expenses, or Udhaar entries.",
+        "Lebar Book will never lock your attendance, overtime, or room split tools behind paid plans or monthly subscriptions. The current Google Play release runs completely ad-free and offline-first; if any future version introduces optional ad-supported sustainability, full disclosures and Play Data Safety updates will be published in advance.",
       support_h2_links: "3. Official Legal & Project Links",
       privacy_kicker: "Legal & Google Play Data Safety",
       privacy_title: "Privacy Policy",
@@ -87,17 +79,9 @@
       privacy_h2_1: "1. On-Device Data Storage & Zero Ledger Selling",
       privacy_p1:
         "We do not require login accounts, do not run cloud databases, and never collect, upload, or sell your personal attendance, salary, overtime, room expenses, photos, contacts, or Udhaar records. Everything you write in the app remains strictly under your local device storage.",
-      privacy_h2_ads: "2. Advertising Policy & Upcoming Google AdMob Disclosure",
+      privacy_h2_ads: "2. Zero Ads & Zero Tracking in Current Releases",
       privacy_p_ads:
-        "Initial builds (v1.0.x) ship without active ad SDKs. To keep Lebar Book permanently free with zero subscriptions, future updates will integrate Google AdMob in limited non-intrusive placements (bottom summary banners, labeled inline cards, and post-export interstitials — never blocking core hajiri taps). When AdMob is active in those updates:",
-      privacy_ad_li1:
-        "Technical Ad Telemetry Only: Google Mobile Ads SDK may automatically collect or process Device/Other IDs (Android Advertising ID / AD_ID), approximate IP-derived region, basic ad interaction events, and crash diagnostics strictly for ad delivery, frequency capping, and fraud prevention.",
-      privacy_ad_li2:
-        "Ledger Stays 100% Private: AdMob NEVER reads, uploads, or targets ads using your worker names, salary rates, attendance logs, room expenses, proof photos, or Udhaar Khata entries.",
-      privacy_ad_li3:
-        "Google Policies & Consent: Ad serving is governed by Google Privacy & Terms (policies.google.com/technologies/ads) and applicable regional consent prompts where required.",
-      privacy_ad_li4:
-        "Your Ad Choices: You can opt out of personalized ads or reset/delete your Advertising ID anytime via Android Settings -> Google -> Ads.",
+        "The current release of Lebar Book contains zero third-party advertising SDKs, zero ad networks, and zero analytics trackers. If optional, non-intrusive ad support is ever added in a future update to keep the app subscription-free, this Privacy Policy and our Google Play Data Safety disclosures will be updated before that release ships — and your personal attendance, wages, room expenses, photos, and udhaar notes will always stay private on your device.",
       privacy_h2_2: "3. Exact Permissions & On-Device Usage",
       privacy_li_cam:
         "Camera (CAMERA): Used strictly when you capture site attendance proofs, bill images, or scan a roommate's offline QR code. Proof images are compressed and stamped locally.",
@@ -106,7 +90,7 @@
       privacy_li_notif:
         "Notifications (POST_NOTIFICATIONS): Used strictly to trigger optional local offline reminders (default 8:00 PM) via Android AlarmManager.",
       privacy_li_net:
-        "Internet (INTERNET): Used for Google Play In-App Updates (checking and delivering mandatory app updates via Google Play Store) and, in upcoming AdMob-enabled releases, loading non-blocking ads. Local Wi-Fi Room Sync works offline between devices on the same Wi-Fi or hotspot.",
+        "Internet (INTERNET): Used solely for Google Play In-App Updates (checking and installing official updates through Google Play Store) and opening support or policy links when tapped. Room Book QR and Wi-Fi sync run locally between devices on your shared Wi-Fi/hotspot without cloud servers.",
       privacy_h2_3: "4. Backups, Sharing & Data Deletion",
       privacy_p3:
         "You hold complete control over your records. Export a full .zip backup (including database boxes and proof photos) anytime from Settings, share PDF/WhatsApp summaries explicitly, or clear app storage / uninstall to permanently erase all local data.",
@@ -120,15 +104,15 @@
       terms_h2_1: "1. Personal Ledger & Calculator Tool",
       terms_p1:
         "Lebar Book helps workers, contractors, and roommates track attendance, overtime, split expenses, and udhaar balances locally. Calculations follow formulas you configure (Daily/Monthly rate, OT multiplier, and split selections). Always verify totals against site registers before final payroll or cash settlements.",
-      terms_h2_2: "2. Not a Financial or Banking Service",
+      terms_h2_2: "2. Personal Offline Ledger Only",
       terms_p2:
-        "This app does not process payments, hold funds, provide loans, or act as a certified accounting or tax platform. Marked 'Paid' entries and Udhaar records are personal memory aids only.",
+        "This app does not process digital payments, transfer funds, hold money, or act as a certified accounting or tax platform. Marked 'Paid' entries and Udhaar notes are personal offline reminders only.",
       terms_h2_3: "3. Local Data & Backup Responsibility",
       terms_p3:
         "Because Lebar Book stores everything offline with zero cloud servers, losing or wiping your phone without exporting a .zip backup means records cannot be recovered remotely. Keep regular backups inside Google Drive or safe storage via Settings -> Backup.",
-      terms_h2_ads: "4. Free App Model & Upcoming Ad-Supported Updates",
+      terms_h2_ads: "4. Free App Model & Updates",
       terms_p_ads:
-        "Lebar Book does not sell recurring subscriptions. Early builds operate ad-free while later updates will introduce non-intrusive Google AdMob placements (safe bottom banners, labeled native cards, and optional post-export interstitials) to sustain ongoing maintenance and free distribution. Core offline functionality remains available without network access.",
+        "Lebar Book does not sell recurring subscriptions. Current Google Play releases run ad-free and offline-first. Any future update adding optional ads to sustain free maintenance will be disclosed in advance in our Privacy Policy and Play Store listing.",
       terms_h2_4: "5. Support & Contact",
       terms_p4:
         "Questions, bug reports, or feedback? Contact Jitendra Kumar at contact@procsctools.in or visit lebarbook.procsctools.in/support.html.",
@@ -147,7 +131,7 @@
       hero_title: "हाजिरी, रूम खर्च और उधार खाता — बिना इंटरनेट के।",
       hero_lead:
         "रोज़ की हाजिरी, ओवरटाइम सैलरी, तारीख-समय वाली प्रूफ फोटो, रूममेट्स का हिसाब, खरीददारी चेकलिस्ट और उधार खाता सीधे फोन में रखें — हिंदी व English में।",
-      btn_download_apk: "Android APK डाउनलोड करें (v1.0.12)",
+      btn_download_apk: "Android APK डाउनलोड करें (v1.0.13)",
       btn_view_screens: "स्क्रीनशॉट देखें",
       hero_meta: "100% फ्री · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले (Android 7.0+)",
       tab_home: "हाजिरी",
@@ -203,17 +187,9 @@
         "सैलरी और OT सेटअप: लेबर बुक के ऊपर बने रेट कार्ड पर टैप करके दिहाड़ी या मासिक (26, 30 या कैलेंडर दिन) सैलरी और Fixed, 1x, 1.5x या 2x OT रेट सेट करें।",
       support_g4:
         "Google Play Store अपडेट्स: Lebar Book में ऑफिशियल Google Play Immediate In-App Updates लगा है — Play Store पर नया वर्ज़न आते ही ऐप के अंदर सीधा अनिवार्य अपडेट पॉपअप मिल जाता है।",
-      support_h2_ads: "2. फ्री-फॉरएवर मॉडल और आगामी AdMob विज्ञापन योजना",
+      support_h2_ads: "2. 100% फ्री ऐप — कोई सब्सक्रिप्शन नहीं",
       support_p_ads:
-        "लेबर बुक कभी भी हाजिरी, सैलरी या रूम हिसाब पर मासिक सब्सक्रिप्शन (पेड लॉक) नहीं लगाएगा। शुरुआती वर्ज़न (v1.0.x) बिना विज्ञापन के चलते हैं, और आने वाले कुछ अपडेट्स के बाद ऐप को हमेशा फ्री रखने के लिए केवल सुरक्षित व हल्के Google AdMob विज्ञापन जोड़े जाएँगे:",
-      support_ad_1:
-        "सुरक्षित बैनर जगह: सक्रिय P/HD/A हाजिरी बटन, कैलकुलेटर या QR स्कैन स्क्रीन पर कभी कोई बैनर नहीं आएगा ताकि काम में रुकावट न हो।",
-      support_ad_2:
-        "स्पष्ट लेबल वाले नेटिव कार्ड: द्वितीयक लिस्ट में स्पष्ट 'Sponsored' लेबल के साथ साफ कार्ड।",
-      support_ad_3:
-        "सिर्फ एक्सपोर्ट के बाद इंटरस्टिशियल: ठेकेदार PDF रिपोर्ट या मासिक स्टेटमेंट सेव होने के बाद ही कभी-कभार विज्ञापन — ऐप खोलते समय या एंट्री के बीच कभी नहीं।",
-      support_ad_4:
-        "निजी हिसाब 100% सुरक्षित: आगामी अपडेट्स में AdMob सक्रिय होने पर भी आपकी सैलरी, हाजिरी, कॉन्टैक्ट्स, फोटो, रूम खर्च या उधार डेटा विज्ञापन नेटवर्क को कभी नहीं भेजा जाता।",
+        "लेबर बुक कभी भी हाजिरी, सैलरी या रूम हिसाब पर मासिक सब्सक्रिप्शन (पेड लॉक) नहीं लगाएगा। वर्तमान Play Store रिलीज़ पूरी तरह विज्ञापन-मुक्त और ऑफ़लाइन-फर्स्ट है; यदि भविष्य में ऐप को फ्री रखने के लिए कोई वैकल्पिक विज्ञापन जुड़ेगा तो पहले प्राइवेसी पॉलिसी और Data Safety में उसकी पूरी जानकारी दी जाएगी।",
       support_h2_links: "3. कानूनी पेज और आधिकारिक लिंक",
       privacy_kicker: "कानूनी जानकारी व Google Play Data Safety",
       privacy_title: "प्राइवेसी पॉलिसी (Privacy Policy)",
@@ -222,17 +198,9 @@
       privacy_h2_1: "1. फोन में ही डेटा स्टोरेज व शून्य निजी डेटा बिक्री",
       privacy_p1:
         "इस ऐप में कोई लॉगिन अकाउंट या क्लाउड सर्वर नहीं है। हम आपकी व्यक्तिगत हाजिरी, पगार, रूम खर्च, फोटो, फोन नंबर या उधार रिकॉर्ड कभी इकट्ठा, सर्वर पर अपलोड या किसी को बेचते नहीं हैं।",
-      privacy_h2_ads: "2. विज्ञापन नीति व आगामी Google AdMob जानकारी",
+      privacy_h2_ads: "2. वर्तमान रिलीज़ में शून्य विज्ञापन व शून्य ट्रैकिंग",
       privacy_p_ads:
-        "शुरुआती वर्ज़न (v1.0.x) बिना किसी विज्ञापन SDK के आते हैं। बिना सब्सक्रिप्शन ऐप को हमेशा फ्री रखने के लिए आगामी अपडेट्स में सुरक्षित जगहों पर हल्के Google AdMob विज्ञापन (नीचे का बैनर, लेबल नेटिव कार्ड और PDF एक्सपोर्ट के बाद इंटरस्टिशियल) जोड़े जाएँगे। जब आने वाले अपडेट्स में AdMob चालू होगा:",
-      privacy_ad_li1:
-        "केवल तकनीकी एड डेटा: Google Mobile Ads SDK विज्ञापन दिखाने, फ्रीक्वेंसी सीमित करने और फ्रॉड रोकने के लिए Device/Other IDs (Android Advertising ID / AD_ID), अनुमानित क्षेत्र, विज्ञापन इंटरैक्शन और क्रैश लॉग प्रोसेस कर सकता है।",
-      privacy_ad_li2:
-        "आपका हिसाब 100% प्राइवेट रहेगा: AdMob आपकी हाजिरी, सैलरी, रूम खर्च, फोटो प्रूफ, उधार रिकॉर्ड या नाम को कभी पढ़ या इस्तेमाल नहीं कर सकता।",
-      privacy_ad_li3:
-        "Google पॉलिसी व सहमति: विज्ञापन Google Privacy & Terms (policies.google.com/technologies/ads) और लागू क्षेत्रीय सहमति नियमों के तहत दिखेंगे।",
-      privacy_ad_li4:
-        "यूज़र नियंत्रण: आप Android Settings -> Google -> Ads में जाकर कभी भी Personalized Ads बंद कर सकते हैं या Advertising ID रीसेट/डिलीट कर सकते हैं।",
+        "लेबर बुक के वर्तमान वर्ज़न में कोई भी थर्ड-पार्टी विज्ञापन SDK, विज्ञापन नेटवर्क या एनालिटिक्स ट्रैकर नहीं है। यदि भविष्य में बिना सब्सक्रिप्शन ऐप को फ्री रखने के लिए कोई हल्का विज्ञापन जोड़ा जाता है, तो रिलीज़ से पहले इस प्राइवेसी पॉलिसी व Google Play Data Safety को अपडेट किया जाएगा — और आपकी हाजिरी, सैलरी, रूम खर्च व उधार डेटा हमेशा फोन में ही सुरक्षित रहेगा।",
       privacy_h2_2: "3. अनुमतियों का सटीक उपयोग",
       privacy_li_cam:
         "कैमरा (CAMERA): केवल तब उपयोग होता है जब आप काम की प्रूफ फोटो, बिल फोटो या Room Book QR कोड स्कैन करते हैं।",
@@ -241,7 +209,7 @@
       privacy_li_notif:
         "नोटिफिकेशन (POST_NOTIFICATIONS): फोन में ऑफ़लाइन चलने वाले शाम 8 बजे के हाजिरी रिमाइंडर के लिए।",
       privacy_li_net:
-        "इंटरनेट (INTERNET): Google Play In-App Updates के ज़रिए Play Store पर नया वर्ज़न जांचने व अपडेट करने (और आने वाले AdMob अपडेट्स में विज्ञापन लोड करने) के लिए। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच होता है।",
+        "इंटरनेट (INTERNET): केवल Google Play In-App Updates के ज़रिए Play Store से आधिकारिक अपडेट जांचने व आपके द्वारा लिंक खोलने पर उपयोग होता है। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच चलता है।",
       privacy_h2_3: "4. बैकअप, शेयरिंग और डेटा डिलीट",
       privacy_p3:
         "आपके डेटा पर 100% नियंत्रण आपका है। सेटिंग्स से कभी भी पूरा .zip बैकअप निकालें, अपनी मर्ज़ी से WhatsApp/PDF भेजें, या ऐप का डेटा क्लियर / अनइंस्टॉल करके सारा रिकॉर्ड हमेशा के लिए हटा दें।",
@@ -255,15 +223,15 @@
       terms_h2_1: "1. व्यक्तिगत हिसाब और कैलकुलेटर सहायता",
       terms_p1:
         "यह ऐप वर्कर, ठेकेदार और रूममेट्स को हाजिरी, ओवरटाइम, खर्चे और उधार रिकॉर्ड रखने में मदद करता है। सभी गणनाएँ आपके द्वारा सेट रेट के आधार पर होती हैं — अंतिम सैलरी या नकद लेन-देन से पहले कृपया खुद भी मिलान करें।",
-      terms_h2_2: "2. कोई बैंकिंग या वित्तीय सेवा नहीं",
+      terms_h2_2: "2. केवल व्यक्तिगत ऑफ़लाइन रजिस्टर",
       terms_p2:
-        "Lebar Book कोई ऑनलाइन पेमेंट, UPI वॉलेट, लोन या बैंक सेवा प्रदान नहीं करता है। ऐप में दर्ज उधार व चुकता एंट्री केवल व्यक्तिगत रिकॉर्ड के लिए हैं।",
+        "Lebar Book कोई डिजिटल पेमेंट, UPI वॉलेट, पैसे ट्रांसफर या बैंकिंग सेवा नहीं देता है। ऐप में दर्ज उधार व चुकता एंट्री केवल व्यक्तिगत ऑफ़लाइन याददाश्त के लिए हैं।",
       terms_h2_3: "3. डेटा बैकअप की जिम्मेदारी",
       terms_p3:
         "सारा डेटा केवल आपके फोन में ऑफ़लाइन रहता है (कोई क्लाउड सर्वर नहीं है)। फोन खोने या रीसेट होने से पहले सेटिंग्स से नियमित .zip बैकअप सेव करना सुरक्षित रहेगा।",
-      terms_h2_ads: "4. फ्री ऐप मॉडल व आगामी विज्ञापन-समर्थित अपडेट",
+      terms_h2_ads: "4. फ्री ऐप मॉडल व अपडेट्स",
       terms_p_ads:
-        "Lebar Book में कोई मासिक सब्सक्रिप्शन नहीं बेचा जाता। शुरुआती वर्ज़न विज्ञापन-मुक्त हैं और ऐप को हमेशा फ्री व अपडेटेड रखने के लिए बाद के अपडेट्स में हल्के, गैर-दखलअंदाज़ी वाले Google AdMob विज्ञापन जोड़े जा सकते हैं। मुख्य ऑफ़लाइन सुविधाएँ बिना इंटरनेट भी हमेशा चलेंगी।",
+        "Lebar Book में कोई मासिक सब्सक्रिप्शन नहीं बेचा जाता। वर्तमान Play Store वर्ज़न विज्ञापन-मुक्त और ऑफ़लाइन-फर्स्ट है। भविष्य में यदि कोई वैकल्पिक विज्ञापन जुड़ता है तो इसकी सूचना पहले प्राइवेसी पॉलिसी व Play Store पेज पर दी जाएगी।",
       terms_h2_4: "5. सहायता और संपर्क",
       terms_p4:
         "सहायता, समस्या रिपोर्ट या सुझाव के लिए ईमेल करें: contact@procsctools.in या देखें lebarbook.procsctools.in/support.html",
