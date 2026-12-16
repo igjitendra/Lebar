@@ -7,6 +7,7 @@
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.embedding.** { *; }
 -dontwarn javax.annotation.**
+-dontwarn javax.xml.stream.**
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn org.codehaus.**
 -dontwarn com.google.android.play.core.splitcompat.**
