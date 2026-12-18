@@ -526,7 +526,10 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
   late final TextEditingController _rateCtrl;
   late final TextEditingController _otCtrl;
   late WageType _wageType;
+  late MonthlyBasis _monthlyBasis;
   late OtRateMode _otMode;
+  late double _shiftHours;
+  late bool _sundayPaidOff;
 
   @override
   void initState() {
@@ -541,7 +544,10 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
       text: (w?.otRatePerHour ?? 100).toStringAsFixed(0),
     );
     _wageType = w?.wageType ?? WageType.daily;
+    _monthlyBasis = w?.monthlyBasis ?? MonthlyBasis.calendarDays;
     _otMode = w?.otRateMode ?? OtRateMode.fixedHourly;
+    _shiftHours = w?.shiftHours ?? 8.0;
+    _sundayPaidOff = w?.sundayPaidOff ?? false;
   }
 
   @override
@@ -567,7 +573,10 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
         wageType: _wageType,
         baseRate: rate,
         otRatePerHour: ot,
+        monthlyBasis: _monthlyBasis,
         otRateMode: _otMode,
+        shiftHours: _shiftHours,
+        sundayPaidOff: _sundayPaidOff,
       );
     } else {
       await attendance.updateWorker(
@@ -577,7 +586,10 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
           wageType: _wageType,
           baseRate: rate,
           otRatePerHour: ot,
+          monthlyBasis: _monthlyBasis,
           otRateMode: _otMode,
+          shiftHours: _shiftHours,
+          sundayPaidOff: _sundayPaidOff,
         ),
       );
     }
@@ -652,17 +664,48 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
                   ChoiceChip(
                     label: Text(strings.dailyWageShort),
                     selected: _wageType == WageType.daily,
-                    onSelected: (_) =>
-                        setState(() => _wageType = WageType.daily),
+                    onSelected: (_) => setState(() {
+                      _wageType = WageType.daily;
+                      if ((double.tryParse(_rateCtrl.text) ?? 0) >= 3000) {
+                        _rateCtrl.text = '600';
+                      }
+                    }),
                   ),
                   ChoiceChip(
                     label: Text(strings.monthlySalaryShort),
                     selected: _wageType == WageType.monthly,
-                    onSelected: (_) =>
-                        setState(() => _wageType = WageType.monthly),
+                    onSelected: (_) => setState(() {
+                      final switching = _wageType != WageType.monthly;
+                      _wageType = WageType.monthly;
+                      if (switching) {
+                        _monthlyBasis = MonthlyBasis.calendarDays;
+                        if (_otMode == OtRateMode.fixedHourly) {
+                          _otMode = OtRateMode.single1x;
+                        }
+                        _sundayPaidOff = true;
+                      }
+                      if ((double.tryParse(_rateCtrl.text) ?? 0) < 3000) {
+                        _rateCtrl.text = '14000';
+                      }
+                    }),
                   ),
                 ],
               ),
+              if (_wageType == WageType.monthly) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 6,
+                  children: [
+                    for (final b in MonthlyBasis.values)
+                      ChoiceChip(
+                        label: Text(strings.wageBasisLabel(b)),
+                        selected: _monthlyBasis == b,
+                        onSelected: (_) => setState(() => _monthlyBasis = b),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -708,6 +751,37 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
                       onSelected: (_) => setState(() => _otMode = m),
                     ),
                 ],
+              ),
+              if (_otMode != OtRateMode.fixedHourly) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 7,
+                  children: [
+                    for (final s in [8.0, 9.0, 10.0, 12.0])
+                      ChoiceChip(
+                        label: Text('${s.round()}h'),
+                        selected: (_shiftHours - s).abs() < 0.05,
+                        onSelected: (_) => setState(() => _shiftHours = s),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 8),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  strings.sundayPaidOffTitle,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  strings.sundayPaidOffSub,
+                  style: const TextStyle(fontSize: 11),
+                ),
+                value: _sundayPaidOff,
+                onChanged: (v) => setState(() => _sundayPaidOff = v),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(

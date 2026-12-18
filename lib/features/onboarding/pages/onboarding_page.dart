@@ -30,6 +30,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   MonthlyBasis _monthlyBasis = MonthlyBasis.calendarDays;
   OtRateMode _otMode = OtRateMode.fixedHourly;
   double _shiftHours = 8.0;
+  bool _sundayPaidOff = false;
 
   @override
   void dispose() {
@@ -68,6 +69,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       monthlyBasis: skip ? MonthlyBasis.calendarDays : _monthlyBasis,
       otRateMode: skip ? OtRateMode.fixedHourly : _otMode,
       shiftHours: skip ? 8.0 : _shiftHours,
+      sundayPaidOff: skip ? false : _sundayPaidOff,
     );
   }
 
@@ -157,17 +159,30 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             monthlyBasis: _monthlyBasis,
                             otMode: _otMode,
                             shiftHours: _shiftHours,
+                            sundayPaidOff: _sundayPaidOff,
                             liveExampleTotal: _previewMonthlyExample(),
                             onWageTypeChanged: (next) {
                               setState(() {
+                                final switchingToMonthly =
+                                    _wageType != WageType.monthly &&
+                                    next == WageType.monthly;
                                 _wageType = next;
                                 final current =
                                     double.tryParse(_baseRateCtrl.text) ?? 0;
                                 if (next == WageType.daily && current >= 3000) {
                                   _baseRateCtrl.text = '600';
-                                } else if (next == WageType.monthly &&
-                                    current < 3000) {
-                                  _baseRateCtrl.text = '18000';
+                                  _sundayPaidOff = false;
+                                } else if (next == WageType.monthly) {
+                                  if (current < 3000) {
+                                    _baseRateCtrl.text = '14000';
+                                  }
+                                  if (switchingToMonthly) {
+                                    _monthlyBasis = MonthlyBasis.calendarDays;
+                                    if (_otMode == OtRateMode.fixedHourly) {
+                                      _otMode = OtRateMode.single1x;
+                                    }
+                                    _sundayPaidOff = true;
+                                  }
                                 }
                               });
                             },
@@ -176,6 +191,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             onOtModeChanged: (m) => setState(() => _otMode = m),
                             onShiftChanged: (s) =>
                                 setState(() => _shiftHours = s),
+                            onSundayPaidChanged: (v) =>
+                                setState(() => _sundayPaidOff = v),
                             onRatesTyped: () => setState(() {}),
                           ),
                         ],
@@ -1044,11 +1061,13 @@ class _SalarySetupStep extends StatelessWidget {
     required this.monthlyBasis,
     required this.otMode,
     required this.shiftHours,
+    required this.sundayPaidOff,
     required this.liveExampleTotal,
     required this.onWageTypeChanged,
     required this.onBasisChanged,
     required this.onOtModeChanged,
     required this.onShiftChanged,
+    required this.onSundayPaidChanged,
     required this.onRatesTyped,
   });
 
@@ -1060,11 +1079,13 @@ class _SalarySetupStep extends StatelessWidget {
   final MonthlyBasis monthlyBasis;
   final OtRateMode otMode;
   final double shiftHours;
+  final bool sundayPaidOff;
   final double liveExampleTotal;
   final ValueChanged<WageType> onWageTypeChanged;
   final ValueChanged<MonthlyBasis> onBasisChanged;
   final ValueChanged<OtRateMode> onOtModeChanged;
   final ValueChanged<double> onShiftChanged;
+  final ValueChanged<bool> onSundayPaidChanged;
   final VoidCallback onRatesTyped;
 
   @override
@@ -1074,6 +1095,13 @@ class _SalarySetupStep extends StatelessWidget {
     final now = DateTime.now();
     final parsedBase = double.tryParse(baseRateCtrl.text.trim()) ?? 0;
     final parsedOt = double.tryParse(otRateCtrl.text.trim()) ?? 0;
+    final calcDaily = SalaryCalculator.effectiveDailyRate(
+      wageType: wageType,
+      baseRate: parsedBase < 0 ? 0 : parsedBase,
+      monthlyBasis: monthlyBasis,
+      year: now.year,
+      month: now.month,
+    );
     final calcOt = SalaryCalculator.effectiveOtRate(
       wageType: wageType,
       baseRate: parsedBase < 0 ? 0 : parsedBase,
@@ -1193,16 +1221,56 @@ class _SalarySetupStep extends StatelessWidget {
             child: wageType == WageType.monthly
                 ? Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final b in MonthlyBasis.values)
-                          ChoiceChip(
-                            label: Text(strings.wageBasisLabel(b)),
-                            selected: monthlyBasis == b,
-                            onSelected: (_) => onBasisChanged(b),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final b in MonthlyBasis.values)
+                              ChoiceChip(
+                                label: Text(strings.wageBasisLabel(b)),
+                                selected: monthlyBasis == b,
+                                onSelected: (_) => onBasisChanged(b),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: sundayPaidOff
+                                  ? tokens.holiday.withValues(alpha: 0.45)
+                                  : tokens.cardBorder,
+                            ),
                           ),
+                          child: SwitchListTile(
+                            dense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 0,
+                            ),
+                            title: Text(
+                              strings.sundayPaidOffTitle,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            subtitle: Text(
+                              strings.sundayPaidOffSub,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: tokens.muted,
+                              ),
+                            ),
+                            value: sundayPaidOff,
+                            onChanged: onSundayPaidChanged,
+                          ),
+                        ),
                       ],
                     ),
                   )
@@ -1258,7 +1326,9 @@ class _SalarySetupStep extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${strings.onbLiveExample(AppFormatters.formatInr(liveExampleTotal))} • OT ${AppFormatters.formatInr(calcOt)}/h',
+                    '${strings.onbLiveExample(AppFormatters.formatInr(liveExampleTotal))} • '
+                    '${AppFormatters.formatInr(calcDaily)}/${strings.hindi ? 'द' : 'd'} • '
+                    'OT ${AppFormatters.formatInr(calcOt)}/h',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,

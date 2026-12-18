@@ -20,6 +20,7 @@ class SettingsController extends ChangeNotifier {
   MonthlyBasis _monthlyBasis = MonthlyBasis.calendarDays;
   OtRateMode _otRateMode = OtRateMode.fixedHourly;
   double _shiftHours = 8.0;
+  bool _sundayPaidOff = false;
   String _languageCode = 'hi';
   int _themeModeIndex = 0; // 0 = system, 1 = light, 2 = dark
   int _accentColorValue = 0xFF16A34A;
@@ -38,6 +39,7 @@ class SettingsController extends ChangeNotifier {
   MonthlyBasis get monthlyBasis => _monthlyBasis;
   OtRateMode get otRateMode => _otRateMode;
   double get shiftHours => _shiftHours;
+  bool get sundayPaidOff => _sundayPaidOff;
   String get languageCode => _languageCode;
   bool get isHindi => _languageCode == 'hi';
   AppStrings get strings => AppStrings.fromCode(_languageCode);
@@ -89,6 +91,7 @@ class SettingsController extends ChangeNotifier {
       LocalStore.setting('otRateMode', 'fixedHourly'),
     );
     _shiftHours = LocalStore.setting('shiftHours', 8.0);
+    _sundayPaidOff = LocalStore.setting('sundayPaidOff', false);
     _languageCode = LocalStore.setting('languageCode', 'hi');
     _themeModeIndex = LocalStore.setting('themeModeIndex', 0);
     _accentColorValue = LocalStore.setting('accentColorValue', 0xFF16A34A);
@@ -128,6 +131,7 @@ class SettingsController extends ChangeNotifier {
     required MonthlyBasis monthlyBasis,
     OtRateMode? otRateMode,
     double? shiftHours,
+    bool? sundayPaidOff,
   }) async {
     _userName = userName.trim();
     _wageType = wageType;
@@ -136,6 +140,7 @@ class SettingsController extends ChangeNotifier {
     _monthlyBasis = monthlyBasis;
     if (otRateMode != null) _otRateMode = otRateMode;
     if (shiftHours != null && shiftHours > 0) _shiftHours = shiftHours;
+    if (sundayPaidOff != null) _sundayPaidOff = sundayPaidOff;
 
     await Future.wait([
       LocalStore.writeSetting('userName', _userName),
@@ -145,6 +150,7 @@ class SettingsController extends ChangeNotifier {
       LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name),
       LocalStore.writeSetting('otRateMode', _otRateMode.name),
       LocalStore.writeSetting('shiftHours', _shiftHours),
+      LocalStore.writeSetting('sundayPaidOff', _sundayPaidOff),
     ]);
     notifyListeners();
   }
@@ -158,6 +164,7 @@ class SettingsController extends ChangeNotifier {
     MonthlyBasis monthlyBasis = MonthlyBasis.calendarDays,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+    bool sundayPaidOff = false,
   }) async {
     _languageCode = languageCode;
     _userName = userName.trim();
@@ -167,6 +174,7 @@ class SettingsController extends ChangeNotifier {
     _monthlyBasis = monthlyBasis;
     _otRateMode = otRateMode;
     _shiftHours = shiftHours > 0 ? shiftHours : 8.0;
+    _sundayPaidOff = sundayPaidOff;
     _onboardingDone = true;
     notifyListeners();
 
@@ -179,6 +187,7 @@ class SettingsController extends ChangeNotifier {
       LocalStore.writeSetting('monthlyBasis', _monthlyBasis.name),
       LocalStore.writeSetting('otRateMode', _otRateMode.name),
       LocalStore.writeSetting('shiftHours', _shiftHours),
+      LocalStore.writeSetting('sundayPaidOff', _sundayPaidOff),
       LocalStore.writeSetting('onboardingDone', true),
     ]);
   }

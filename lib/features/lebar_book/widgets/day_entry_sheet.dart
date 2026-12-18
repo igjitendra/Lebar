@@ -83,7 +83,12 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
             settings,
           );
 
-    _status = e?.status ?? AttendanceStatus.present;
+    final rates = attendance.activeRates(settings);
+    _status =
+        e?.status ??
+        ((rates.sundayPaidOff && widget.date.weekday == DateTime.sunday)
+            ? AttendanceStatus.paidHoliday
+            : AttendanceStatus.present);
     _otCtrl = TextEditingController(
       text: (e != null && e.otHours > 0) ? _trimNum(e.otHours) : '0',
     );
@@ -121,9 +126,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
     HapticFeedback.selectionClick();
     setState(() {
       _otCtrl.text = _trimNum(hours.clamp(0, 24));
-      if (hours > 0 &&
-          (_status == AttendanceStatus.absent ||
-              _status == AttendanceStatus.paidHoliday)) {
+      if (hours > 0 && _status == AttendanceStatus.absent) {
         _status = AttendanceStatus.present;
       }
     });
@@ -329,7 +332,6 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                       onTap: () {
                         setState(() {
                           _status = AttendanceStatus.paidHoliday;
-                          _otCtrl.text = '0';
                         });
                       },
                     ),
@@ -437,12 +439,52 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                       )
                     : const SizedBox.shrink(),
               ),
+              if ((widget.date.weekday == DateTime.sunday &&
+                      rates.sundayPaidOff) ||
+                  _status == AttendanceStatus.paidHoliday) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.holiday.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: tokens.holiday.withValues(alpha: 0.30),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        LucideIcons.sparkles,
+                        size: 15,
+                        color: tokens.holiday,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          strings.sundayPaidBanner,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.holiday,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      strings.otHoursLabel,
+                      _status == AttendanceStatus.paidHoliday
+                          ? strings.holidayDutyOtLabel
+                          : strings.otHoursLabel,
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,

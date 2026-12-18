@@ -28,6 +28,7 @@ class MonthlySalarySummary {
     required this.month,
     required this.presentDays,
     this.paidHolidays = 0,
+    this.autoPaidSundays = 0,
     required this.halfDays,
     required this.absentDays,
     required this.totalOtHours,
@@ -45,6 +46,7 @@ class MonthlySalarySummary {
   final int month;
   final int presentDays;
   final int paidHolidays;
+  final int autoPaidSundays;
   final int halfDays;
   final int absentDays;
   final double totalOtHours;
@@ -271,6 +273,115 @@ class SalaryCalculator {
     );
   }
 
+  static Set<String> autoPaidSundayKeys({
+    required int year,
+    required int month,
+    required Iterable<AttendanceEntry> entries,
+    required bool sundayPaidOff,
+    DateTime? asOfDate,
+  }) {
+    if (!sundayPaidOff) return const <String>{};
+    final prefix =
+        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
+    final markedKeys = <String>{};
+    var latestMarkedDay = 0;
+
+    for (final e in entries) {
+      if (!e.dateKey.startsWith(prefix)) continue;
+      markedKeys.add(e.dateKey);
+      final dt = AppDateUtils.tryParseDayKey(e.dateKey);
+      if (dt != null && dt.day > latestMarkedDay) {
+        latestMarkedDay = dt.day;
+      }
+    }
+    if (markedKeys.isEmpty) return const <String>{};
+
+    final totalDays = AppDateUtils.daysInMonth(year, month);
+    final now = AppDateUtils.dateOnly(asOfDate ?? DateTime.now());
+    final int cutoffDay;
+    if (year < now.year || (year == now.year && month < now.month)) {
+      cutoffDay = totalDays;
+    } else if (year == now.year && month == now.month) {
+      cutoffDay = latestMarkedDay > now.day ? latestMarkedDay : now.day;
+    } else {
+      cutoffDay = latestMarkedDay;
+    }
+
+    final result = <String>{};
+    for (var day = 1; day <= cutoffDay && day <= totalDays; day++) {
+      final dt = DateTime(year, month, day);
+      if (dt.weekday == DateTime.sunday) {
+        final key = AppDateUtils.dayKey(dt);
+        if (!markedKeys.contains(key)) {
+          result.add(key);
+        }
+      }
+    }
+    return result;
+  }
+
+  static List<AttendanceEntry> effectiveMonthEntries({
+    required int year,
+    required int month,
+    required Iterable<AttendanceEntry> entries,
+    required WageType fallbackWageType,
+    required double fallbackBaseRate,
+    required double fallbackOtRate,
+    required MonthlyBasis monthlyBasis,
+    OtRateMode otRateMode = OtRateMode.fixedHourly,
+    double shiftHours = 8.0,
+    bool sundayPaidOff = false,
+    DateTime? asOfDate,
+    String autoSundayNote = 'Paid Sunday Off',
+  }) {
+    final prefix =
+        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
+    final result = <AttendanceEntry>[
+      for (final e in entries)
+        if (e.dateKey.startsWith(prefix)) e,
+    ];
+    final autoSundays = autoPaidSundayKeys(
+      year: year,
+      month: month,
+      entries: result,
+      sundayPaidOff: sundayPaidOff,
+      asOfDate: asOfDate,
+    );
+    if (autoSundays.isNotEmpty) {
+      final daily = effectiveDailyRate(
+        wageType: fallbackWageType,
+        baseRate: fallbackBaseRate,
+        monthlyBasis: monthlyBasis,
+        year: year,
+        month: month,
+      );
+      final ot = effectiveOtRate(
+        wageType: fallbackWageType,
+        baseRate: fallbackBaseRate,
+        monthlyBasis: monthlyBasis,
+        otRateMode: otRateMode,
+        customOtRate: fallbackOtRate,
+        shiftHours: shiftHours,
+        year: year,
+        month: month,
+      );
+      for (final key in autoSundays) {
+        result.add(
+          AttendanceEntry(
+            dateKey: key,
+            status: AttendanceStatus.paidHoliday,
+            note: autoSundayNote,
+            dailyRateSnapshot: daily,
+            otRateSnapshot: ot,
+            wageTypeSnapshot: fallbackWageType,
+          ),
+        );
+      }
+    }
+    result.sort((a, b) => b.dateKey.compareTo(a.dateKey));
+    return result;
+  }
+
   static MonthlySalarySummary summarizeMonth({
     required int year,
     required int month,
@@ -281,6 +392,8 @@ class SalaryCalculator {
     required MonthlyBasis monthlyBasis,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+    bool sundayPaidOff = false,
+    DateTime? asOfDate,
   }) {
     final prefix =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-';
@@ -340,6 +453,17 @@ class SalaryCalculator {
       proofPhotoCount += entry.photoPaths.length;
     }
 
+    final autoSundays = autoPaidSundayKeys(
+      year: year,
+      month: month,
+      entries: entries,
+      sundayPaidOff: sundayPaidOff,
+      asOfDate: asOfDate,
+    );
+    final autoPaidSundays = autoSundays.length;
+    paidHolidays += autoPaidSundays;
+    rawBasePay += autoPaidSundays * fallbackDaily;
+
     final basePay = (rawBasePay * 100).round() / 100.0;
     final otPay = (rawOtPay * 100).round() / 100.0;
     final totalAdvance = (rawAdvance * 100).round() / 100.0;
@@ -349,6 +473,7 @@ class SalaryCalculator {
       month: month,
       presentDays: presentDays,
       paidHolidays: paidHolidays,
+      autoPaidSundays: autoPaidSundays,
       halfDays: halfDays,
       absentDays: absentDays,
       totalOtHours: (totalOtHours * 100).round() / 100.0,
@@ -378,6 +503,8 @@ class SalaryCalculator {
     required MonthlyBasis monthlyBasis,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+    bool sundayPaidOff = false,
+    DateTime? asOfDate,
   }) => trendForMonths(
     monthCount: 6,
     anchorMonth: anchorMonth,
@@ -389,6 +516,8 @@ class SalaryCalculator {
     monthlyBasis: monthlyBasis,
     otRateMode: otRateMode,
     shiftHours: shiftHours,
+    sundayPaidOff: sundayPaidOff,
+    asOfDate: asOfDate,
   );
 
   static List<MonthlyChartPoint> trendForMonths({
@@ -402,6 +531,8 @@ class SalaryCalculator {
     required MonthlyBasis monthlyBasis,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+    bool sundayPaidOff = false,
+    DateTime? asOfDate,
   }) {
     final safeCount = monthCount.clamp(1, 24);
     final allEntries = entries.toList();
@@ -420,6 +551,8 @@ class SalaryCalculator {
         monthlyBasis: monthlyBasis,
         otRateMode: otRateMode,
         shiftHours: shiftHours,
+        sundayPaidOff: sundayPaidOff,
+        asOfDate: asOfDate,
       );
       final prefix =
           '${target.year.toString().padLeft(4, '0')}-${target.month.toString().padLeft(2, '0')}-';

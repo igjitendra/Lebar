@@ -43,6 +43,17 @@ class _LebarBookPageState extends State<LebarBookPage> {
     final today = AppDateUtils.dateOnly(DateTime.now());
     final todayEntry = attendance.entryForDate(today);
     final monthEntries = attendance.entriesForMonth(month.year, month.month);
+    final autoPaidSundays = attendance.autoPaidSundayKeysForMonth(
+      month.year,
+      month.month,
+      settings,
+    );
+    final effectiveEntries = attendance.effectiveEntriesForMonth(
+      month.year,
+      month.month,
+      settings,
+      autoSundayNote: strings.autoPaidSunBadge,
+    );
     final summary = attendance.summarizeMonth(
       month.year,
       month.month,
@@ -59,12 +70,12 @@ class _LebarBookPageState extends State<LebarBookPage> {
     };
 
     final filteredEntries = switch (_filter) {
-      _LogFilter.all => monthEntries,
-      _LogFilter.ot => monthEntries.where((e) => e.otHours > 0).toList(),
+      _LogFilter.all => effectiveEntries,
+      _LogFilter.ot => effectiveEntries.where((e) => e.otHours > 0).toList(),
       _LogFilter.advance =>
-        monthEntries.where((e) => e.advanceAmount > 0).toList(),
+        effectiveEntries.where((e) => e.advanceAmount > 0).toList(),
       _LogFilter.photos =>
-        monthEntries.where((e) => e.photoPaths.isNotEmpty).toList(),
+        effectiveEntries.where((e) => e.photoPaths.isNotEmpty).toList(),
     };
 
     final activeWorker = attendance.activeWorker;
@@ -79,12 +90,17 @@ class _LebarBookPageState extends State<LebarBookPage> {
       year: month.year,
       month: month.month,
     );
+    final currentDailyRate = attendance.effectiveDailyRateForActive(
+      month.year,
+      month.month,
+      settings,
+    );
     final rateSuffix = rates.wageType == WageType.daily
         ? (strings.hindi ? '/दिन' : '/day')
         : (strings.hindi ? '/माह' : '/mo');
     final modeDetail = rates.wageType == WageType.daily
         ? '${strings.dailyWageShort} • ${AppFormatters.formatHours(rates.shiftHours)}'
-        : '${strings.monthlySalaryShort} (${divisor}d)';
+        : '${strings.monthlySalaryShort} (${divisor}d${rates.sundayPaidOff ? ' • Sun✓' : ''})';
     final subtitleText = ownerName.isNotEmpty
         ? '$ownerName • $modeDetail'
         : modeDetail;
@@ -97,6 +113,9 @@ class _LebarBookPageState extends State<LebarBookPage> {
     final otBadge = rates.otRateMode.shortBadge;
     final otRateDisplay =
         '${AppFormatters.formatInr(currentOtRate)}/h${otBadge.isNotEmpty ? ' ($otBadge)' : ''}';
+    final rateHeadline = rates.wageType == WageType.daily
+        ? '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • OT $otRateDisplay'
+        : '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • ${AppFormatters.formatInr(currentDailyRate)}/${strings.hindi ? 'द' : 'd'} • OT $otRateDisplay';
 
     final todayStatusColor = todayEntry == null
         ? tokens.muted
@@ -292,7 +311,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   const SizedBox(width: 7),
                                   Flexible(
                                     child: Text(
-                                      '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • OT $otRateDisplay',
+                                      rateHeadline,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -521,9 +540,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                         curve: Express.settle,
                         child:
                             todayEntry != null &&
-                                todayEntry.status != AttendanceStatus.absent &&
-                                todayEntry.status !=
-                                    AttendanceStatus.paidHoliday
+                                todayEntry.status != AttendanceStatus.absent
                             ? Padding(
                                 padding: const EdgeInsets.only(top: 9),
                                 child: SingleChildScrollView(
@@ -624,6 +641,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                 child: AttendanceCalendar(
                   month: month,
                   entriesByKey: entryMap,
+                  autoPaidSundays: autoPaidSundays,
                   strings: strings,
                   weekStart: settings.weekStart,
                   onShiftMonth: attendance.shiftMonth,
@@ -648,7 +666,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${strings.monthLogTitle} (${monthEntries.length})',
+                      '${strings.monthLogTitle} (${effectiveEntries.length})',
                       style: const TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
@@ -657,28 +675,29 @@ class _LebarBookPageState extends State<LebarBookPage> {
                   ),
                 ],
               ),
-              if (monthEntries.isNotEmpty) ...[
+              if (effectiveEntries.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
                       _FilterPill(
-                        label: '${strings.filterAll} (${monthEntries.length})',
+                        label:
+                            '${strings.filterAll} (${effectiveEntries.length})',
                         selected: _filter == _LogFilter.all,
                         onTap: () => setState(() => _filter = _LogFilter.all),
                       ),
                       const SizedBox(width: 6),
                       _FilterPill(
                         label:
-                            '${strings.filterOt} (${monthEntries.where((e) => e.otHours > 0).length})',
+                            '${strings.filterOt} (${effectiveEntries.where((e) => e.otHours > 0).length})',
                         selected: _filter == _LogFilter.ot,
                         onTap: () => setState(() => _filter = _LogFilter.ot),
                       ),
                       const SizedBox(width: 6),
                       _FilterPill(
                         label:
-                            '${strings.filterAdvance} (${monthEntries.where((e) => e.advanceAmount > 0).length})',
+                            '${strings.filterAdvance} (${effectiveEntries.where((e) => e.advanceAmount > 0).length})',
                         selected: _filter == _LogFilter.advance,
                         onTap: () =>
                             setState(() => _filter = _LogFilter.advance),
@@ -686,7 +705,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                       const SizedBox(width: 6),
                       _FilterPill(
                         label:
-                            '${strings.filterPhotos} (${monthEntries.where((e) => e.photoPaths.isNotEmpty).length})',
+                            '${strings.filterPhotos} (${effectiveEntries.where((e) => e.photoPaths.isNotEmpty).length})',
                         selected: _filter == _LogFilter.photos,
                         onTap: () =>
                             setState(() => _filter = _LogFilter.photos),
@@ -719,7 +738,9 @@ class _LebarBookPageState extends State<LebarBookPage> {
                         onTap: () => DayEntrySheet.show(
                           context,
                           date: AppDateUtils.parseDayKey(entry.dateKey),
-                          existing: entry,
+                          existing: autoPaidSundays.contains(entry.dateKey)
+                              ? null
+                              : entry,
                         ),
                       ),
                   ],

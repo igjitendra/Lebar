@@ -141,19 +141,18 @@ Built for real worksites: works without mobile data, keeps your records private 
 - **Signed App Bundle (`.aab`):**
   - Built automatically on GitHub Actions as artifact `lebar-book-aab` (`LebarBook.aab`) signed with the release keystore (`com.procsctools.lebarbook`).
 
-### Release Notes (`v1.0.13`, Max 500 chars)
+### Release Notes (`v1.0.14`, Max 500 chars)
 
 **Hindi (`hi-IN`):**
 ```text
-• Google Play Store ऑफिशियल In-App अपडेट (अनिवार्य / Immediate पॉपअप) जोड़ा गया
-• Play Store नियमों के अनुरूप REQUEST_INSTALL_PACKAGES परमिशन पूरी तरह हटाई गई
-• सेटिंग्स में डायरेक्ट सपोर्ट ईमेल (contact@procsctools.in), हेल्प वेबसाइट, प्राइवेसी पॉलिसी व नियम/शर्तें लिंक
+• कंपनी सैलरी कैलकुलेटर: महीने के असली दिनों (28/29/30/31) के हिसाब से सटीक रोज़ाना रेट व 1x/1.5x/2x घंटावार OT हिसाब (जैसे ₹14,000/31 दिन = ₹451.61/दिन, ₹56.45/घं)
+• पेड संडे ऑफ (Paid Sunday Off): रविवार की छुट्टी का पूरा वेतन ऑटो-जुड़े और रविवार ड्यूटी के सभी घंटे OT में गिनें
+• सैलरी सेटअप, बल्क मार्क व होम स्क्रीन पर लाइव रोज़ाना व OT रेट कार्ड बेहतर किया गया
 ```
 
-**English (`en-US` / `en-IN` — `328 / 500 chars`):**
+**English (`en-US` / `en-IN` — `335 / 500 chars`):**
 ```text
-• Integrated official Google Play In-App Updates (mandatory update flow)
-• Removed REQUEST_INSTALL_PACKAGES for clean Google Play Store compliance
-• Added Support Email (contact@procsctools.in), Help Center, Privacy Policy & Terms links in Settings
-• Polished Hindi & English UI, Room Book QR/Wi-Fi sync, Tools tab & PDF reports
+• Company Monthly Salary Mode: accurate daily & hourly OT rates using actual calendar days (28/29/30/31), e.g. ₹14,000 ÷ 31d = ₹451.61/day & ₹56.45/hr OT
+• Paid Sunday Off: automatically credit Sunday off days and count all Sunday company duty hours as Overtime on top of Paid Holiday pay
+• Improved live rate comparison & OT controls across setup, home & bulk mark
 ```

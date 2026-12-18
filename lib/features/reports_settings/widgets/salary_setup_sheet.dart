@@ -34,6 +34,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
   late MonthlyBasis _monthlyBasis;
   late OtRateMode _otMode;
   late double _shiftHours;
+  late bool _sundayPaidOff;
   bool _applyToMonth = true;
 
   @override
@@ -56,6 +57,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
     _monthlyBasis = worker?.monthlyBasis ?? settings.monthlyBasis;
     _otMode = worker?.otRateMode ?? settings.otRateMode;
     _shiftHours = worker?.shiftHours ?? settings.shiftHours;
+    _sundayPaidOff = worker?.sundayPaidOff ?? settings.sundayPaidOff;
   }
 
   @override
@@ -90,6 +92,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
           monthlyBasis: _monthlyBasis,
           otRateMode: _otMode,
           shiftHours: _shiftHours,
+          sundayPaidOff: _sundayPaidOff,
         ),
       );
     } else {
@@ -101,6 +104,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
         monthlyBasis: _monthlyBasis,
         otRateMode: _otMode,
         shiftHours: _shiftHours,
+        sundayPaidOff: _sundayPaidOff,
       );
     }
 
@@ -235,11 +239,19 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                       label: strings.monthlySalaryShort,
                       selected: _wageType == WageType.monthly,
                       onTap: () {
+                        final switching = _wageType != WageType.monthly;
                         setState(() {
                           _wageType = WageType.monthly;
+                          if (switching) {
+                            _monthlyBasis = MonthlyBasis.calendarDays;
+                            if (_otMode == OtRateMode.fixedHourly) {
+                              _otMode = OtRateMode.single1x;
+                            }
+                            _sundayPaidOff = true;
+                          }
                           if ((double.tryParse(_baseRateCtrl.text) ?? 0) <
                               3000) {
-                            _baseRateCtrl.text = '18000';
+                            _baseRateCtrl.text = '14000';
                           }
                         });
                       },
@@ -346,6 +358,37 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
               ],
               const SizedBox(height: 12),
               Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _sundayPaidOff
+                        ? tokens.holiday.withValues(alpha: 0.45)
+                        : tokens.cardBorder,
+                  ),
+                ),
+                child: SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 2,
+                  ),
+                  title: Text(
+                    strings.sundayPaidOffTitle,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    strings.sundayPaidOffSub,
+                    style: TextStyle(fontSize: 11.5, color: tokens.muted),
+                  ),
+                  value: _sundayPaidOff,
+                  onChanged: (v) => setState(() => _sundayPaidOff = v),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: scheme.primary.withValues(alpha: 0.10),
@@ -382,6 +425,63 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
+                    if (_wageType == WageType.monthly &&
+                        _monthlyBasis == MonthlyBasis.calendarDays &&
+                        parsedBase > 0) ...[
+                      const SizedBox(height: 5),
+                      Builder(
+                        builder: (_) {
+                          final cleanBase = parsedBase < 0 ? 0.0 : parsedBase;
+                          final d31 = SalaryCalculator.effectiveDailyRate(
+                            wageType: WageType.monthly,
+                            baseRate: cleanBase,
+                            monthlyBasis: MonthlyBasis.calendarDays,
+                            year: 2026,
+                            month: 1,
+                          );
+                          final ot31 = SalaryCalculator.effectiveOtRate(
+                            wageType: WageType.monthly,
+                            baseRate: cleanBase,
+                            monthlyBasis: MonthlyBasis.calendarDays,
+                            otRateMode: _otMode,
+                            customOtRate: parsedOt,
+                            shiftHours: _shiftHours,
+                            year: 2026,
+                            month: 1,
+                          );
+                          final d28 = SalaryCalculator.effectiveDailyRate(
+                            wageType: WageType.monthly,
+                            baseRate: cleanBase,
+                            monthlyBasis: MonthlyBasis.calendarDays,
+                            year: 2026,
+                            month: 2,
+                          );
+                          final ot28 = SalaryCalculator.effectiveOtRate(
+                            wageType: WageType.monthly,
+                            baseRate: cleanBase,
+                            monthlyBasis: MonthlyBasis.calendarDays,
+                            otRateMode: _otMode,
+                            customOtRate: parsedOt,
+                            shiftHours: _shiftHours,
+                            year: 2026,
+                            month: 2,
+                          );
+                          return Text(
+                            strings.hindi
+                                ? '31 दिन: ${AppFormatters.formatInr(d31)}/द (OT ${AppFormatters.formatInr(ot31)}/h) • 28 दिन: ${AppFormatters.formatInr(d28)}/द (OT ${AppFormatters.formatInr(ot28)}/h)'
+                                : '31d: ${AppFormatters.formatInr(d31)}/d (OT ${AppFormatters.formatInr(ot31)}/h) • 28d: ${AppFormatters.formatInr(d28)}/d (OT ${AppFormatters.formatInr(ot28)}/h)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.muted,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),

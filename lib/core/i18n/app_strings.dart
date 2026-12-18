@@ -162,6 +162,23 @@ class AppStrings {
       hindi ? 'केवल खाली दिन भरें' : 'Only empty days';
   String get last7DaysLabel => hindi ? 'पिछले 7 दिन' : 'Last 7d';
   String get monthTillTodayLabel => hindi ? '1 से आज तक' : '1st–Today';
+  String get allSundaysLabel => hindi ? 'सभी रविवार' : 'All Sundays';
+  String get sundayPaidOffTitle =>
+      hindi ? 'रविवार पेड छुट्टी (Paid Sunday)' : 'Paid Sunday Off';
+  String get sundayPaidOffSub => hindi
+      ? 'रविवार छुट्टी का पूरा पैसा मिलेगा; कंपनी ड्यूटी जाने पर पूरे घंटे OT जुड़ेंगे'
+      : 'Sundays pay full day rate; hours worked on Sunday count as OT';
+  String get companyPresetLabel => hindi
+      ? 'कंपनी नियम: महीने के दिन + प्रति घंटा OT + पेड रविवार'
+      : 'Company Rule: Calendar Days + 1x Hourly OT + Paid Sunday';
+  String get holidayDutyOtLabel => hindi
+      ? 'कंपनी ड्यूटी / ओवरटाइम (OT घंटे)'
+      : 'Holiday / Sunday Duty (OT hrs)';
+  String get sundayPaidBanner => hindi
+      ? 'रविवार पेड छुट्टी: छुट्टी का बेस रेट मिलेगा, और कंपनी जाने के सभी घंटे OT में जुड़ेंगे।'
+      : 'Sunday Paid Off: base holiday rate is included; all hours worked add as OT.';
+  String get autoPaidSunBadge =>
+      hindi ? 'ऑटो रविवार छुट्टी (PH)' : 'Paid Sunday (PH)';
   String get teamContractorTitle =>
       hindi ? 'ठेकेदार टीम रजिस्टर' : 'Contractor Team';
   String get myLedgerLabel => hindi ? 'मेरी बुक' : 'My Book';

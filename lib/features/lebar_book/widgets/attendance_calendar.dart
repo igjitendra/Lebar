@@ -18,6 +18,7 @@ class AttendanceCalendar extends StatefulWidget {
     super.key,
     required this.month,
     required this.entriesByKey,
+    this.autoPaidSundays = const <String>{},
     required this.strings,
     required this.weekStart,
     required this.onShiftMonth,
@@ -28,6 +29,7 @@ class AttendanceCalendar extends StatefulWidget {
 
   final DateTime month;
   final Map<String, AttendanceEntry> entriesByKey;
+  final Set<String> autoPaidSundays;
   final AppStrings strings;
   final int weekStart;
   final ValueChanged<int> onShiftMonth;
@@ -77,7 +79,8 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
     if (date.month != widget.month.month || date.year != widget.month.year) {
       return _CellKind.blank;
     }
-    final entry = widget.entriesByKey[AppDateUtils.dayKey(date)];
+    final dayKey = AppDateUtils.dayKey(date);
+    final entry = widget.entriesByKey[dayKey];
     if (entry != null) {
       return switch (entry.status) {
         AttendanceStatus.present => _CellKind.present,
@@ -85,6 +88,9 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
         AttendanceStatus.halfDay => _CellKind.halfDay,
         AttendanceStatus.absent => _CellKind.absent,
       };
+    }
+    if (widget.autoPaidSundays.contains(dayKey)) {
+      return _CellKind.paidHoliday;
     }
     if (date.isAfter(now)) return _CellKind.future;
     return _CellKind.empty;
@@ -236,6 +242,12 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                                     date: days[row * 7 + col],
                                     kind: kinds[row * 7 + col],
                                     isToday: todayIndex == row * 7 + col,
+                                    isAutoPaidSunday: widget.autoPaidSundays
+                                        .contains(
+                                          AppDateUtils.dayKey(
+                                            days[row * 7 + col],
+                                          ),
+                                        ),
                                     entry:
                                         widget.entriesByKey[AppDateUtils.dayKey(
                                           days[row * 7 + col],
@@ -554,6 +566,7 @@ class _StreakDayCell extends StatelessWidget {
     required this.date,
     required this.kind,
     required this.isToday,
+    this.isAutoPaidSunday = false,
     required this.entry,
     required this.onTap,
   });
@@ -561,6 +574,7 @@ class _StreakDayCell extends StatelessWidget {
   final DateTime date;
   final _CellKind kind;
   final bool isToday;
+  final bool isAutoPaidSunday;
   final AttendanceEntry? entry;
   final ValueChanged<DateTime> onTap;
 
@@ -601,11 +615,11 @@ class _StreakDayCell extends StatelessWidget {
             entry!.note.trim().isNotEmpty);
     final hasAdvance = entry != null && entry!.advanceAmount > 0;
 
-    final subText = entry == null
-        ? null
-        : (entry!.otHours > 0
+    final subText = entry != null
+        ? (entry!.otHours > 0
               ? '+${AppFormatters.formatHours(entry!.otHours)}'
-              : entry!.status.shortCode);
+              : entry!.status.shortCode)
+        : (isAutoPaidSunday ? 'PH' : null);
 
     return ExpressSquish(
       haptic: true,

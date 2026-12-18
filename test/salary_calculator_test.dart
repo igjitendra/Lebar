@@ -288,5 +288,130 @@ void main() {
         expect(insights.totalOtHoursAllTime, 3.5);
       },
     );
+
+    test(
+      'company monthly calendar-day divisor computes exact daily & 1x OT rates for 31d Jan and 28d Feb',
+      () {
+        final janDaily = SalaryCalculator.effectiveDailyRate(
+          wageType: WageType.monthly,
+          baseRate: 14000,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          year: 2026,
+          month: 1,
+        );
+        final janOt = SalaryCalculator.effectiveOtRate(
+          wageType: WageType.monthly,
+          baseRate: 14000,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          otRateMode: OtRateMode.single1x,
+          customOtRate: 0,
+          shiftHours: 8,
+          year: 2026,
+          month: 1,
+        );
+        final febDaily = SalaryCalculator.effectiveDailyRate(
+          wageType: WageType.monthly,
+          baseRate: 14000,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          year: 2026,
+          month: 2,
+        );
+        final febOt = SalaryCalculator.effectiveOtRate(
+          wageType: WageType.monthly,
+          baseRate: 14000,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          otRateMode: OtRateMode.single1x,
+          customOtRate: 0,
+          shiftHours: 8,
+          year: 2026,
+          month: 2,
+        );
+
+        expect(janDaily, closeTo(451.6129, 0.0005));
+        expect(janOt, 56.45);
+        expect(febDaily, 500.0);
+        expect(febOt, 62.5);
+      },
+    );
+
+    test(
+      'sundayPaidOff credits unmarked Sundays up to cutoff and keeps Sunday duty hours as OT on top of PH pay',
+      () {
+        // Jan 2026: Sundays are 04, 11, 18, 25.
+        final janEntries = const [
+          AttendanceEntry(
+            dateKey: '2026-01-03',
+            status: AttendanceStatus.present,
+          ),
+          // Worked 8 hours overtime on Sunday 04 while on Paid Holiday:
+          AttendanceEntry(
+            dateKey: '2026-01-04',
+            status: AttendanceStatus.paidHoliday,
+            otHours: 8,
+          ),
+          // Explicitly marked Absent on Sunday 11 -> should not auto-credit:
+          AttendanceEntry(
+            dateKey: '2026-01-11',
+            status: AttendanceStatus.absent,
+          ),
+          AttendanceEntry(
+            dateKey: '2026-01-17',
+            status: AttendanceStatus.present,
+          ),
+        ];
+
+        final sundayDutyBreakdown = SalaryCalculator.breakdownForEntry(
+          entry: janEntries[1],
+          fallbackWageType: WageType.monthly,
+          fallbackBaseRate: 14000,
+          fallbackOtRate: 0,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          otRateMode: OtRateMode.single1x,
+          shiftHours: 8,
+        );
+        expect(sundayDutyBreakdown.basePay, closeTo(451.61, 0.01));
+        expect(sundayDutyBreakdown.otPay, closeTo(451.60, 0.02));
+        expect(sundayDutyBreakdown.grossEarnings, closeTo(903.21, 0.02));
+
+        final summary = SalaryCalculator.summarizeMonth(
+          year: 2026,
+          month: 1,
+          entries: janEntries,
+          fallbackWageType: WageType.monthly,
+          fallbackBaseRate: 14000,
+          fallbackOtRate: 0,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          otRateMode: OtRateMode.single1x,
+          shiftHours: 8,
+          sundayPaidOff: true,
+          asOfDate: DateTime(2026, 1, 18),
+        );
+
+        // 04 (explicit PH + 8h OT), 11 (Absent), 18 (auto-paid Sunday); 25 is past cutoff.
+        expect(summary.presentDays, 2);
+        expect(summary.absentDays, 1);
+        expect(summary.autoPaidSundays, 1);
+        expect(summary.paidHolidays, 2);
+        expect(summary.totalOtHours, 8.0);
+        expect(summary.otPay, closeTo(451.60, 0.02));
+
+        final effective = SalaryCalculator.effectiveMonthEntries(
+          year: 2026,
+          month: 1,
+          entries: janEntries,
+          fallbackWageType: WageType.monthly,
+          fallbackBaseRate: 14000,
+          fallbackOtRate: 0,
+          monthlyBasis: MonthlyBasis.calendarDays,
+          otRateMode: OtRateMode.single1x,
+          shiftHours: 8,
+          sundayPaidOff: true,
+          asOfDate: DateTime(2026, 1, 18),
+          autoSundayNote: 'Paid Sunday Off',
+        );
+        expect(effective.any((e) => e.dateKey == '2026-01-18'), isTrue);
+        expect(effective.any((e) => e.dateKey == '2026-01-25'), isFalse);
+      },
+    );
   });
 }

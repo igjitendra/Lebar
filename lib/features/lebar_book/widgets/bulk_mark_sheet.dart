@@ -75,6 +75,23 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
     });
   }
 
+  void _selectAllSundays() {
+    HapticFeedback.selectionClick();
+    final total = AppDateUtils.daysInMonth(
+      widget.month.year,
+      widget.month.month,
+    );
+    setState(() {
+      _selectedKeys.clear();
+      for (var d = 1; d <= total; d++) {
+        final dt = DateTime(widget.month.year, widget.month.month, d);
+        if (dt.weekday == DateTime.sunday) {
+          _selectedKeys.add(AppDateUtils.dayKey(dt));
+        }
+      }
+    });
+  }
+
   Future<void> _apply(
     AttendanceController attendance,
     SettingsController settings,
@@ -163,6 +180,10 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                   ActionChip(
                     label: Text(strings.monthTillTodayLabel),
                     onPressed: _selectMonthTillToday,
+                  ),
+                  ActionChip(
+                    label: Text(strings.allSundaysLabel),
+                    onPressed: _selectAllSundays,
                   ),
                   ActionChip(
                     label: Text(strings.clear),
@@ -293,8 +314,7 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                       selected: _status == s.$1,
                       onSelected: (_) => setState(() {
                         _status = s.$1;
-                        if (_status == AttendanceStatus.absent ||
-                            _status == AttendanceStatus.paidHoliday) {
+                        if (_status == AttendanceStatus.absent) {
                           _otHours = 0;
                         }
                       }),
@@ -302,7 +322,8 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                 ],
               ),
               if (_status == AttendanceStatus.present ||
-                  _status == AttendanceStatus.halfDay) ...[
+                  _status == AttendanceStatus.halfDay ||
+                  _status == AttendanceStatus.paidHoliday) ...[
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 7,

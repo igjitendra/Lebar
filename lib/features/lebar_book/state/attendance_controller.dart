@@ -14,6 +14,7 @@ typedef ResolvedRates = ({
   MonthlyBasis monthlyBasis,
   OtRateMode otRateMode,
   double shiftHours,
+  bool sundayPaidOff,
 });
 
 class AttendanceController extends ChangeNotifier {
@@ -86,6 +87,7 @@ class AttendanceController extends ChangeNotifier {
             monthlyBasis: w.monthlyBasis,
             otRateMode: w.otRateMode,
             shiftHours: w.shiftHours,
+            sundayPaidOff: w.sundayPaidOff,
           );
         }
       }
@@ -97,6 +99,7 @@ class AttendanceController extends ChangeNotifier {
       monthlyBasis: settings.monthlyBasis,
       otRateMode: settings.otRateMode,
       shiftHours: settings.shiftHours,
+      sundayPaidOff: settings.sundayPaidOff,
     );
   }
 
@@ -172,6 +175,46 @@ class AttendanceController extends ChangeNotifier {
     return list;
   }
 
+  Set<String> autoPaidSundayKeysForMonth(
+    int year,
+    int month,
+    SettingsController settings, {
+    String? workerId,
+  }) {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
+    return SalaryCalculator.autoPaidSundayKeys(
+      year: year,
+      month: month,
+      entries: entriesForLedger(wId),
+      sundayPaidOff: r.sundayPaidOff,
+    );
+  }
+
+  List<AttendanceEntry> effectiveEntriesForMonth(
+    int year,
+    int month,
+    SettingsController settings, {
+    String? workerId,
+    String autoSundayNote = 'Paid Sunday Off',
+  }) {
+    final wId = workerId ?? _activeWorkerId;
+    final r = _ratesFor(wId, settings);
+    return SalaryCalculator.effectiveMonthEntries(
+      year: year,
+      month: month,
+      entries: entriesForLedger(wId),
+      fallbackWageType: r.wageType,
+      fallbackBaseRate: r.baseRate,
+      fallbackOtRate: r.otRatePerHour,
+      monthlyBasis: r.monthlyBasis,
+      otRateMode: r.otRateMode,
+      shiftHours: r.shiftHours,
+      sundayPaidOff: r.sundayPaidOff,
+      autoSundayNote: autoSundayNote,
+    );
+  }
+
   MonthlySalarySummary summarizeMonth(
     int year,
     int month,
@@ -190,6 +233,7 @@ class AttendanceController extends ChangeNotifier {
       monthlyBasis: r.monthlyBasis,
       otRateMode: r.otRateMode,
       shiftHours: r.shiftHours,
+      sundayPaidOff: r.sundayPaidOff,
     );
   }
 
@@ -239,11 +283,7 @@ class AttendanceController extends ChangeNotifier {
     await saveEntry(
       date: today,
       status: status,
-      otHours:
-          (status == AttendanceStatus.absent ||
-              status == AttendanceStatus.paidHoliday)
-          ? 0
-          : (existing?.otHours ?? 0),
+      otHours: status == AttendanceStatus.absent ? 0 : (existing?.otHours ?? 0),
       advanceAmount: existing?.advanceAmount ?? 0,
       note: existing?.note ?? '',
       photoPaths: existing?.photoPaths ?? const [],
@@ -260,9 +300,12 @@ class AttendanceController extends ChangeNotifier {
     final wId = workerId ?? _activeWorkerId;
     final today = AppDateUtils.dateOnly(DateTime.now());
     final existing = entryForDate(today, workerId: wId);
+    final r = _ratesFor(wId, settings);
     final status =
         existing == null || existing.status == AttendanceStatus.absent
-        ? AttendanceStatus.present
+        ? (r.sundayPaidOff && today.weekday == DateTime.sunday
+              ? AttendanceStatus.paidHoliday
+              : AttendanceStatus.present)
         : existing.status;
     final nextOt = ((existing?.otHours ?? 0) + deltaHours).clamp(0.0, 24.0);
     await saveEntry(
@@ -310,9 +353,7 @@ class AttendanceController extends ChangeNotifier {
     }
 
     final nextStatus = AttendanceStatus.fromName(statusCode);
-    final nextOt =
-        (nextStatus == AttendanceStatus.absent ||
-            nextStatus == AttendanceStatus.paidHoliday)
+    final nextOt = nextStatus == AttendanceStatus.absent
         ? 0.0
         : (existing?.otHours ?? 0);
     await saveEntry(
@@ -431,9 +472,7 @@ class AttendanceController extends ChangeNotifier {
         month: date.month,
       );
 
-      final cleanOt =
-          (status == AttendanceStatus.absent ||
-              status == AttendanceStatus.paidHoliday)
+      final cleanOt = status == AttendanceStatus.absent
           ? 0.0
           : (otHours < 0 ? 0.0 : otHours);
 
@@ -527,6 +566,7 @@ class AttendanceController extends ChangeNotifier {
     MonthlyBasis monthlyBasis = MonthlyBasis.fixed26,
     OtRateMode otRateMode = OtRateMode.fixedHourly,
     double shiftHours = 8.0,
+    bool sundayPaidOff = false,
   }) async {
     final worker = WorkerProfile(
       workerId: 'w_${_uuid.v4().substring(0, 8)}',
@@ -539,6 +579,7 @@ class AttendanceController extends ChangeNotifier {
       monthlyBasis: monthlyBasis,
       otRateMode: otRateMode,
       shiftHours: shiftHours > 0 ? shiftHours : 8.0,
+      sundayPaidOff: sundayPaidOff,
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
     );
     _workers.add(worker);

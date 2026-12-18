@@ -40,7 +40,12 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
 
     setState(() => _busyPdf = true);
     try {
-      final monthEntries = attendance.entriesForMonth(month.year, month.month);
+      final monthEntries = attendance.effectiveEntriesForMonth(
+        month.year,
+        month.month,
+        settings,
+        autoSundayNote: settings.strings.autoPaidSunBadge,
+      );
       final summary = attendance.summarizeMonth(
         month.year,
         month.month,
@@ -124,6 +129,7 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
       monthlyBasis: rates.monthlyBasis,
       otRateMode: rates.otRateMode,
       shiftHours: rates.shiftHours,
+      sundayPaidOff: rates.sundayPaidOff,
     );
 
     final chartMonths = _periodMonths == 1 ? 6 : _periodMonths;
@@ -139,6 +145,7 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
             monthlyBasis: rates.monthlyBasis,
             otRateMode: rates.otRateMode,
             shiftHours: rates.shiftHours,
+            sundayPaidOff: rates.sundayPaidOff,
           )
         : periodPoints;
 
