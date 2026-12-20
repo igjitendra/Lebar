@@ -35,6 +35,7 @@ void main() {
   });
 
   tearDown(() async {
+    debugPrint('[room_delete_test] tearDown start');
     await Hive.close().timeout(
       const Duration(seconds: 2),
       onTimeout: () => const <void>[],
@@ -46,6 +47,7 @@ void main() {
     } on FileSystemException {
       // Ignore locked temp files on teardown.
     }
+    debugPrint('[room_delete_test] tearDown end');
   });
 
   testWidgets(
@@ -194,6 +196,7 @@ void main() {
           startFreshCycle: false,
         );
       });
+      debugPrint('[room_delete_test] archived room ok');
       await _pumpFrames(tester);
       expect(rooms.activeRoom, isNull);
       expect(rooms.archivedRooms.length, 1);
@@ -201,6 +204,7 @@ void main() {
       await tester.tap(find.byIcon(LucideIcons.history));
       await _pumpFrames(tester);
       expect(find.byType(ArchivedRoomsSheet), findsOneWidget);
+      debugPrint('[room_delete_test] opened ArchivedRoomsSheet');
 
       await tester.tap(
         find.descendant(
@@ -210,6 +214,7 @@ void main() {
       );
       await _pumpFrames(tester);
       expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
+      debugPrint('[room_delete_test] opened archived delete dialog');
 
       await tester.tap(
         find.descendant(
@@ -219,6 +224,7 @@ void main() {
       );
       await _pumpFrames(tester);
       expect(find.byType(AlertDialog), findsNothing);
+      debugPrint('[room_delete_test] confirmed archived delete');
       await tester.runAsync(() async {
         for (
           var i = 0;
@@ -231,6 +237,7 @@ void main() {
         }
         await Future<void>.delayed(const Duration(milliseconds: 100));
       });
+      debugPrint('[room_delete_test] archived delete synced');
       expect(rooms.archivedRooms, isEmpty);
       await _pumpFrames(tester, count: 28);
       expect(find.text('अभी कोई पुराना महीना आर्काइव नहीं है'), findsOneWidget);
