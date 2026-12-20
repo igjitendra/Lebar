@@ -16,6 +16,7 @@ import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.review.ReviewManagerFactory
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -165,7 +166,7 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                             result.success(
                                 mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.15"),
+                                    "versionName" to (pkgInfo.versionName ?: "1.0.16"),
                                     "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                     "packageName" to packageName,
                                     "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
@@ -215,6 +216,32 @@ class MainActivity : FlutterFragmentActivity() {
                             .addOnFailureListener {
                                 result.success("unavailable")
                             }
+                    }
+                    "requestInAppReview" -> {
+                        try {
+                            val manager = ReviewManagerFactory.create(applicationContext)
+                            manager.requestReviewFlow().addOnCompleteListener { request ->
+                                if (!request.isSuccessful) {
+                                    result.success("unavailable")
+                                    return@addOnCompleteListener
+                                }
+                                val reviewInfo = request.result
+                                if (isFinishing || isDestroyed) {
+                                    result.success("unavailable")
+                                    return@addOnCompleteListener
+                                }
+                                try {
+                                    manager.launchReviewFlow(this@MainActivity, reviewInfo)
+                                        .addOnCompleteListener {
+                                            result.success("completed")
+                                        }
+                                } catch (_: Exception) {
+                                    result.success("unavailable")
+                                }
+                            }
+                        } catch (_: Exception) {
+                            result.success("unavailable")
+                        }
                     }
                     "openPlayStore" -> {
                         val marketUri = Uri.parse("market://details?id=$packageName")

@@ -15,6 +15,7 @@ import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/backup_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
@@ -68,8 +69,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.15',
-    versionCode: 5,
+    versionName: '1.0.16',
+    versionCode: 6,
     packageName: 'com.procsctools.lebarbook',
   );
 
@@ -112,6 +113,16 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     } finally {
       if (mounted) setState(() => _checkingUpdates = false);
+    }
+  }
+
+  Future<void> _openPlayStoreReview() async {
+    final strings = context.read<SettingsController>().strings;
+    final opened = await AppReviewService.openPlayStoreForRating();
+    if (!opened) {
+      await Clipboard.setData(const ClipboardData(text: AppStrings.playStoreUrl));
+      if (!mounted) return;
+      AppToast.show(context, strings.linkCopiedMsg(AppStrings.playStoreUrl));
     }
   }
 
@@ -617,6 +628,14 @@ class _SettingsPageState extends State<SettingsPage> {
               index: 5,
               child: ExpressGroup(
                 children: [
+                  ExpressGroupTile(
+                    icon: LucideIcons.star,
+                    tint: tokens.halfDay,
+                    title: strings.rateAppTitle,
+                    subtitle: strings.rateAppSub,
+                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    onTap: _openPlayStoreReview,
+                  ),
                   ExpressGroupTile(
                     icon: LucideIcons.mail,
                     tint: scheme.primary,

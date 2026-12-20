@@ -22,6 +22,7 @@ class LocalStore {
   static const checklistBoxName = 'checklistBox';
   static const udhaarBoxName = 'udhaarBox';
 
+  static bool _initialized = false;
   static late Box<dynamic> _settings;
   static late Box<dynamic> _attendance;
   static late Box<dynamic> _workers;
@@ -47,7 +48,10 @@ class LocalStore {
     _roomSettlements = await Hive.openBox<dynamic>(roomSettlementsBoxName);
     _checklist = await Hive.openBox<dynamic>(checklistBoxName);
     _udhaar = await Hive.openBox<dynamic>(udhaarBoxName);
+    _initialized = true;
   }
+
+  static bool get isSettingsReady => _initialized && _settings.isOpen;
 
   // Settings Box
   static T setting<T>(String key, T fallback) {

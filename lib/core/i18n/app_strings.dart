@@ -680,6 +680,8 @@ class AppStrings {
   // Support & Legal
   static const String supportEmail = 'contact@procsctools.in';
   static const String websiteUrl = 'https://lebarbook.procsctools.in';
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.procsctools.lebarbook';
   static const String supportUrl =
       'https://lebarbook.procsctools.in/support.html';
   static const String privacyUrl =
@@ -688,6 +690,11 @@ class AppStrings {
 
   String get supportSectionTitle =>
       hindi ? 'सहायता और कानूनी जानकारी' : 'Support & Legal';
+  String get rateAppTitle =>
+      hindi ? 'Play Store पर रेटिंग दें' : 'Rate on Play Store';
+  String get rateAppSub => hindi
+      ? 'ऐप पसंद आया? 5-स्टार रिव्यू देकर मदद करें'
+      : 'Enjoying Lebar Book? Leave a quick rating';
   String get emailSupportTitle =>
       hindi ? 'सपोर्ट ईमेल (Support)' : 'Support Email';
   String get websiteSupportTitle =>

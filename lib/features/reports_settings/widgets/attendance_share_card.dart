@@ -7,6 +7,7 @@ import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -65,6 +66,13 @@ class _AttendanceShareCardDialogState extends State<AttendanceShareCardDialog> {
       await Share.shareXFiles([
         XFile(outFile.path, mimeType: 'image/png'),
       ], subject: 'Lebar Book - Hajiri Summary');
+      if (mounted) {
+        AppReviewService.triggerFromContext(
+          context,
+          positiveExport: true,
+          fallbackActivityCount: widget.summary.presentDays.ceil(),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

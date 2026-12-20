@@ -19,6 +19,7 @@ import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
 import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
 import 'package:lebar_book/features/tools/pages/tools_page.dart';
 import 'package:lebar_book/features/tools/widgets/add_udhaar_sheet.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -58,6 +59,7 @@ class _HomeShellState extends State<HomeShell>
       _attachStoreSync();
       _syncWidgetsAndConsumeOps();
       _scheduleQuickActionCheck();
+      unawaited(AppReviewService.markInstallSeenIfNeeded());
       _checkStartupUpdate();
     });
   }
@@ -225,6 +227,9 @@ class _HomeShellState extends State<HomeShell>
     _compact.value = false;
     if (!MediaQuery.disableAnimationsOf(context)) {
       _swap.forward(from: 0);
+    }
+    if (next == 3) {
+      AppReviewService.triggerFromContext(context);
     }
   }
 

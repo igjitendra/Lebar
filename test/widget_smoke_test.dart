@@ -343,8 +343,19 @@ void main() {
     );
     expect(checkUpdatesFinder, findsOneWidget);
 
+    final rateAppFinder = find.text('Play Store पर रेटिंग दें');
+    await tester.scrollUntilVisible(
+      rateAppFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(rateAppFinder, findsOneWidget);
+
     final footerFinder = find.text(
-      'Lebar Book v1.0.15 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.16 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,

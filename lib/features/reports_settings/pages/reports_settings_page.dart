@@ -18,6 +18,7 @@ import 'package:lebar_book/features/reports_settings/widgets/month_breakdown_car
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
 import 'package:lebar_book/features/reports_settings/widgets/streak_overview_card.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/pdf_report_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -78,6 +79,9 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
         title:
             'Lebar Book - ${AppDateUtils.formatMonthYear(month.year, month.month)}',
       );
+      if (mounted) {
+        AppReviewService.triggerFromContext(context, positiveExport: true);
+      }
     } catch (_) {
       if (mounted) {
         AppToast.show(

@@ -13,6 +13,7 @@ import 'package:lebar_book/core/widgets/photo_viewer_page.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/photo_proof_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -186,7 +187,10 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
       customDailyRate: customDaily,
       customOtRate: customOt,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      AppReviewService.triggerFromContext(context);
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _clearDay() async {

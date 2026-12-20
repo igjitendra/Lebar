@@ -8,6 +8,7 @@ import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -62,6 +63,9 @@ class _RoomShareCardDialogState extends State<RoomShareCardDialog> {
       await Share.shareXFiles([
         XFile(outFile.path, mimeType: 'image/png'),
       ], subject: '${widget.room.roomName} - Hisab');
+      if (mounted) {
+        AppReviewService.triggerFromContext(context, positiveExport: true);
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
