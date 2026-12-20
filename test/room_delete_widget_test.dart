@@ -129,7 +129,8 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump();
     await tester.runAsync(() async {
       for (
         var i = 0;
@@ -140,7 +141,8 @@ void main() {
       }
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pump(const Duration(milliseconds: 350));
+    expect(rooms.activeRoom?.roomName, 'Temp Renamed');
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Temp Renamed'), findsWidgets);
@@ -148,7 +150,8 @@ void main() {
     await tester.ensureVisible(find.text('रूम डिलीट करें'));
     await tester.tap(find.text('रूम डिलीट करें'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump();
     expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
 
     await tester.tap(
@@ -157,8 +160,7 @@ void main() {
         matching: find.widgetWithText(FilledButton, 'हटाएँ'),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       for (
         var i = 0;
@@ -169,7 +171,7 @@ void main() {
       }
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
-    await tester.pump(const Duration(milliseconds: 350));
+    expect(rooms.activeRooms.any((r) => r.roomId == room2Id), isFalse);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -210,14 +212,14 @@ void main() {
         matching: find.widgetWithText(FilledButton, 'हटाएँ'),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       for (var i = 0; i < 40 && rooms.archivedRooms.isNotEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
       await Future<void>.delayed(const Duration(milliseconds: 80));
     });
+    expect(rooms.archivedRooms, isEmpty);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
