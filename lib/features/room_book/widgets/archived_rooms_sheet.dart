@@ -40,11 +40,15 @@ class ArchivedRoomsSheet extends StatelessWidget {
                 children: [
                   Icon(LucideIcons.history, color: context.colors.primary),
                   const SizedBox(width: 10),
-                  Text(
-                    strings.archivedHistory,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
+                  Expanded(
+                    child: Text(
+                      strings.archivedHistory,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -81,6 +85,8 @@ class ArchivedRoomsSheet extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         room.roomName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w800,
