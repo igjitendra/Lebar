@@ -167,12 +167,17 @@ class SettlementCard extends StatelessWidget {
                             color: tokens.present,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            strings.allSettled,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: tokens.present,
+                          Flexible(
+                            child: Text(
+                              strings.allSettled,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: tokens.present,
+                              ),
                             ),
                           ),
                         ],

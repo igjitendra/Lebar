@@ -167,7 +167,6 @@ class RoomController extends ChangeNotifier {
         .where((m) => m.roomId == roomId)
         .map((m) => m.memberId)
         .toList();
-    _members.removeWhere((m) => m.roomId == roomId);
     for (final memberId in removedMemberIds) {
       await LocalStore.removeRoomMember(memberId);
     }
@@ -176,7 +175,6 @@ class RoomController extends ChangeNotifier {
         .where((e) => e.roomId == roomId)
         .map((e) => e.expenseId)
         .toList();
-    _expenses.removeWhere((e) => e.roomId == roomId);
     for (final expenseId in removedExpenseIds) {
       await LocalStore.removeRoomExpense(expenseId);
     }
@@ -185,18 +183,30 @@ class RoomController extends ChangeNotifier {
         .where((s) => s.roomId == roomId)
         .map((s) => s.settlementId)
         .toList();
-    _settlements.removeWhere((s) => s.roomId == roomId);
     for (final settlementId in removedSettlementIds) {
       await LocalStore.removeRoomSettlement(settlementId);
     }
 
-    _liveSyncEndpoints.remove(roomId);
-    _groups.removeAt(idx);
     await LocalStore.removeRoomGroup(roomId);
 
-    if (_activeRoomId == roomId || activeRoom == null) {
-      final remaining = activeRooms;
-      _activeRoomId = remaining.isNotEmpty ? remaining.first.roomId : '';
+    final remainingGroups = _groups
+        .where((g) => g.roomId != roomId && !g.isArchived)
+        .toList();
+    final nextActiveId = (_activeRoomId == roomId)
+        ? (remainingGroups.isNotEmpty ? remainingGroups.first.roomId : '')
+        : _activeRoomId;
+    if (nextActiveId != _activeRoomId) {
+      await LocalStore.writeSetting('activeRoomId', nextActiveId);
+    }
+
+    _members.removeWhere((m) => m.roomId == roomId);
+    _expenses.removeWhere((e) => e.roomId == roomId);
+    _settlements.removeWhere((s) => s.roomId == roomId);
+    _liveSyncEndpoints.remove(roomId);
+    _groups.removeWhere((g) => g.roomId == roomId);
+    _activeRoomId = nextActiveId;
+    if (activeRoom == null && activeRooms.isNotEmpty) {
+      _activeRoomId = activeRooms.first.roomId;
       await LocalStore.writeSetting('activeRoomId', _activeRoomId);
     }
     notifyListeners();

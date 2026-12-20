@@ -140,6 +140,7 @@ void main() {
     });
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
     expect(find.text('Temp Renamed'), findsWidgets);
 
     await tester.ensureVisible(find.text('रूम डिलीट करें'));
@@ -165,7 +166,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
 
     expect(find.byType(ManageRoomSheet), findsNothing);
     expect(find.text('Main Room'), findsOneWidget);
@@ -210,7 +213,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
 
     expect(rooms.archivedRooms, isEmpty);
     expect(find.text('अभी कोई पुराना महीना आर्काइव नहीं है'), findsOneWidget);
