@@ -161,15 +161,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.runAsync(() async {
       for (
         var i = 0;
-        i < 40 && rooms.activeRooms.any((r) => r.roomId == room2Id);
+        i < 40 &&
+            (rooms.activeRooms.any((r) => r.roomId == room2Id) ||
+                LocalStore.readRoomGroups().any((g) => g.roomId == room2Id));
         i++
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     expect(rooms.activeRooms.any((r) => r.roomId == room2Id), isFalse);
     await tester.pumpAndSettle();
@@ -213,11 +216,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.runAsync(() async {
-      for (var i = 0; i < 40 && rooms.archivedRooms.isNotEmpty; i++) {
+      for (
+        var i = 0;
+        i < 40 &&
+            (rooms.archivedRooms.isNotEmpty ||
+                LocalStore.readRoomGroups().isNotEmpty);
+        i++
+      ) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     expect(rooms.archivedRooms, isEmpty);
     await tester.pump(const Duration(milliseconds: 350));
