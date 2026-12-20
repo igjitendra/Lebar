@@ -20,9 +20,12 @@ import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
 import 'package:lebar_book/features/tools/pages/tools_page.dart';
+import 'package:lebar_book/features/tools/state/budget_controller.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
+import 'package:lebar_book/features/tools/widgets/add_budget_tx_sheet.dart';
 import 'package:lebar_book/features/tools/widgets/add_udhaar_sheet.dart';
+import 'package:lebar_book/features/tools/widgets/checklist_share_card.dart';
 import 'package:lebar_book/services/app_update_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -67,11 +70,13 @@ void main() {
     late RoomController rooms;
     late ChecklistController checklist;
     late UdhaarController udhaar;
+    late BudgetController budget;
     await tester.runAsync(() async {
       settings = SettingsController();
       attendance = AttendanceController();
       checklist = ChecklistController();
       udhaar = UdhaarController();
+      budget = BudgetController();
       final today = DateTime.now();
       final startDay = today.day >= 4 ? 1 : 10;
       final d1 = DateTime(today.year, today.month, startDay);
@@ -122,6 +127,7 @@ void main() {
           ChangeNotifierProvider<RoomController>.value(value: rooms),
           ChangeNotifierProvider<ChecklistController>.value(value: checklist),
           ChangeNotifierProvider<UdhaarController>.value(value: udhaar),
+          ChangeNotifierProvider<BudgetController>.value(value: budget),
         ],
         child: const LebarApp(),
       ),
@@ -238,12 +244,13 @@ void main() {
     expect(find.text('Atta Dal'), findsOneWidget);
     expect(find.text('राशन (1)'), findsOneWidget);
 
-    // Switch to Tools tab: verify Udhaar Khata & Shopping Checklist on 360dp screen.
+    // Switch to Tools tab: verify Udhaar, Checklist Share Card & Budget Planner on 360dp screen.
     await tester.tap(find.text('टूल्स'));
     await tester.pumpAndSettle();
-    expect(find.text('टूल्स व उधार खाता'), findsOneWidget);
-    expect(find.text('उधार खाता'), findsOneWidget);
+    expect(find.text('टूल्स व बजट'), findsOneWidget);
+    expect(find.text('उधार'), findsOneWidget);
     expect(find.text('चेकलिस्ट'), findsOneWidget);
+    expect(find.text('बजट'), findsOneWidget);
 
     await tester.tap(find.text('+ उधार दिया'));
     await tester.pumpAndSettle();
@@ -301,6 +308,53 @@ void main() {
     expect(find.text('1/1 खरीदा'), findsOneWidget);
     expect(find.text('रूम खर्चा में जोड़ें'), findsOneWidget);
 
+    // Open Checklist Share Card dialog & verify Visual Card + Text + Copy actions.
+    await tester.scrollUntilVisible(
+      find.text('शेयर करें'),
+      -200,
+      scrollable: find.descendant(
+        of: find.byType(ToolsPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      ),
+    );
+    await tester.tap(find.text('शेयर करें'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChecklistShareCardDialog), findsOneWidget);
+    expect(find.text('पर्ची कार्ड'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.x));
+    await tester.pumpAndSettle();
+
+    // Switch to Budget Planner tab & record a manual expense cleanly.
+    await tester.scrollUntilVisible(
+      find.text('बजट'),
+      -200,
+      scrollable: find.descendant(
+        of: find.byType(ToolsPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      ),
+    );
+    await tester.tap(find.text('बजट'));
+    await tester.pumpAndSettle();
+    expect(find.text('+ खर्च'), findsOneWidget);
+    await tester.tap(find.text('+ खर्च'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddBudgetTxSheet), findsOneWidget);
+    await tester.tap(find.text('+₹200'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'सेव करें'));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && budget.allTransactions.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('खर्च ब्रेकडाउन'), findsOneWidget);
+
     // Switch to Reports tab (Streak Analytics) & switch period to 1Y.
     await tester.tap(find.text('रिपोर्ट'));
     await tester.pumpAndSettle();
@@ -355,7 +409,7 @@ void main() {
     expect(rateAppFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.16 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.17 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,

@@ -4,6 +4,7 @@ import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/features/tools/widgets/budget_view.dart';
 import 'package:lebar_book/features/tools/widgets/checklist_view.dart';
 import 'package:lebar_book/features/tools/widgets/udhaar_view.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -80,10 +81,14 @@ class _ToolsPageState extends State<ToolsPage> {
                 const SizedBox(height: 12),
                 SegmentedButton<int>(
                   showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
                   segments: [
                     ButtonSegment<int>(
                       value: 0,
-                      icon: const Icon(LucideIcons.handCoins, size: 17),
+                      icon: const Icon(LucideIcons.handCoins, size: 16),
                       label: Text(
                         strings.udhaarTabLabel,
                         maxLines: 1,
@@ -92,15 +97,24 @@ class _ToolsPageState extends State<ToolsPage> {
                     ),
                     ButtonSegment<int>(
                       value: 1,
-                      icon: const Icon(LucideIcons.listChecks, size: 17),
+                      icon: const Icon(LucideIcons.listChecks, size: 16),
                       label: Text(
                         strings.checklistTabLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    ButtonSegment<int>(
+                      value: 2,
+                      icon: const Icon(LucideIcons.pieChart, size: 16),
+                      label: Text(
+                        strings.budgetTabLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
-                  selected: {activeSubTab.clamp(0, 1)},
+                  selected: {activeSubTab.clamp(0, 2)},
                   onSelectionChanged: (values) {
                     HapticFeedback.selectionClick();
                     _notifier.value = values.first;
@@ -111,15 +125,20 @@ class _ToolsPageState extends State<ToolsPage> {
                   duration: Express.fast,
                   switchInCurve: Express.settle,
                   switchOutCurve: Express.settle,
-                  child: activeSubTab == 0
-                      ? const KeyedSubtree(
-                          key: ValueKey('tools_udhaar'),
-                          child: UdhaarView(),
-                        )
-                      : const KeyedSubtree(
-                          key: ValueKey('tools_checklist'),
-                          child: ChecklistView(),
-                        ),
+                  child: switch (activeSubTab) {
+                    0 => const KeyedSubtree(
+                      key: ValueKey('tools_udhaar'),
+                      child: UdhaarView(),
+                    ),
+                    1 => const KeyedSubtree(
+                      key: ValueKey('tools_checklist'),
+                      child: ChecklistView(),
+                    ),
+                    _ => const KeyedSubtree(
+                      key: ValueKey('tools_budget'),
+                      child: BudgetView(),
+                    ),
+                  },
                 ),
               ],
             ),

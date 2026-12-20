@@ -76,6 +76,14 @@ void main() {
       expect(waTextHi, contains('☑ Atta (5kg)'));
       expect(waTextHi, contains('☐ Cement Bag (2 bag)'));
 
+      final pendingOnlyHi = ctrl.formatWhatsAppText(
+        hindi: true,
+        pendingOnly: true,
+      );
+      expect(pendingOnlyHi, contains('खरीदना बाकी सामान'));
+      expect(pendingOnlyHi, isNot(contains('Atta (5kg)')));
+      expect(pendingOnlyHi, contains('☐ Cement Bag (2 bag)'));
+
       final cleared = await ctrl.clearCompleted();
       expect(cleared, 1);
       expect(ctrl.totalCount, 1);
@@ -147,7 +155,7 @@ void main() {
   );
 
   test(
-    'LocalStore v3 backup export & restore preserves checklist & udhaar',
+    'LocalStore v4 backup export & restore preserves checklist & udhaar',
     () async {
       final checklistCtrl = ChecklistController();
       final udhaarCtrl = UdhaarController();
@@ -167,7 +175,7 @@ void main() {
       );
 
       final payload = LocalStore.exportBackupPayload();
-      expect(payload['version'], 3);
+      expect(payload['version'], 4);
       expect((payload['checklist'] as List).length, 1);
       expect((payload['udhaar'] as List).length, 1);
 

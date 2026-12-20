@@ -11,9 +11,9 @@ import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
 import 'package:lebar_book/features/tools/data/checklist_item.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
+import 'package:lebar_book/features/tools/widgets/checklist_share_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 class ChecklistView extends StatefulWidget {
   const ChecklistView({super.key});
@@ -501,6 +501,31 @@ class _ChecklistViewState extends State<ChecklistView> {
                         ),
                       ),
                     ),
+                    if (ctrl.totalCount > 0) ...[
+                      const SizedBox(width: 6),
+                      ExpressSquish(
+                        haptic: true,
+                        scale: 0.92,
+                        onTap: () => ChecklistShareCardDialog.show(
+                          context,
+                          ctrl: ctrl,
+                          strings: strings,
+                        ),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: scheme.primary,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            LucideIcons.share2,
+                            size: 16,
+                            color: scheme.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -547,11 +572,13 @@ class _ChecklistViewState extends State<ChecklistView> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: () => Share.share(
-                          ctrl.formatWhatsAppText(hindi: strings.hindi),
+                      FilledButton.icon(
+                        onPressed: () => ChecklistShareCardDialog.show(
+                          context,
+                          ctrl: ctrl,
+                          strings: strings,
                         ),
-                        icon: const Icon(LucideIcons.send, size: 15),
+                        icon: const Icon(LucideIcons.share2, size: 15),
                         label: Text(strings.shareChecklistLabel),
                       ),
                       if (ctrl.doneCount > 0) ...[

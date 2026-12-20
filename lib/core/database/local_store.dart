@@ -6,6 +6,8 @@ import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/data/room_settlement_record.dart';
+import 'package:lebar_book/features/tools/data/budget_plan.dart';
+import 'package:lebar_book/features/tools/data/budget_transaction.dart';
 import 'package:lebar_book/features/tools/data/checklist_item.dart';
 import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
 
@@ -21,6 +23,10 @@ class LocalStore {
   static const roomSettlementsBoxName = 'roomSettlementsBox';
   static const checklistBoxName = 'checklistBox';
   static const udhaarBoxName = 'udhaarBox';
+  static const budgetTxBoxName = 'budgetTxBox';
+  static const budgetConfigBoxName = 'budgetConfigBox';
+  static const budgetBillsBoxName = 'budgetBillsBox';
+  static const budgetGoalsBoxName = 'budgetGoalsBox';
 
   static bool _initialized = false;
   static late Box<dynamic> _settings;
@@ -32,6 +38,10 @@ class LocalStore {
   static late Box<dynamic> _roomSettlements;
   static late Box<dynamic> _checklist;
   static late Box<dynamic> _udhaar;
+  static late Box<dynamic> _budgetTx;
+  static late Box<dynamic> _budgetConfig;
+  static late Box<dynamic> _budgetBills;
+  static late Box<dynamic> _budgetGoals;
 
   static Future<void> init({String? testDir}) async {
     if (testDir != null) {
@@ -48,6 +58,10 @@ class LocalStore {
     _roomSettlements = await Hive.openBox<dynamic>(roomSettlementsBoxName);
     _checklist = await Hive.openBox<dynamic>(checklistBoxName);
     _udhaar = await Hive.openBox<dynamic>(udhaarBoxName);
+    _budgetTx = await Hive.openBox<dynamic>(budgetTxBoxName);
+    _budgetConfig = await Hive.openBox<dynamic>(budgetConfigBoxName);
+    _budgetBills = await Hive.openBox<dynamic>(budgetBillsBoxName);
+    _budgetGoals = await Hive.openBox<dynamic>(budgetGoalsBoxName);
     _initialized = true;
   }
 
@@ -260,12 +274,96 @@ class LocalStore {
   static Future<void> removeUdhaarEntry(String entryId) =>
       _udhaar.delete(entryId);
 
+  // Personal Budget Planner Boxes
+  static List<BudgetTransaction> readBudgetTransactions() {
+    final list = <BudgetTransaction>[];
+    for (final raw in _budgetTx.values) {
+      if (raw is! Map) continue;
+      try {
+        final item = BudgetTransaction.fromMap(Map<String, dynamic>.from(raw));
+        if (item.txId.isNotEmpty) list.add(item);
+      } catch (e) {
+        debugPrint('Skipped unreadable budget tx: $e');
+      }
+    }
+    list.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    return list;
+  }
+
+  static Future<void> writeBudgetTransaction(BudgetTransaction tx) =>
+      _budgetTx.put(tx.txId, tx.toMap());
+
+  static Future<void> removeBudgetTransaction(String txId) =>
+      _budgetTx.delete(txId);
+
+  static Map<String, MonthlyBudgetConfig> readBudgetConfigs() {
+    final map = <String, MonthlyBudgetConfig>{};
+    for (final raw in _budgetConfig.values) {
+      if (raw is! Map) continue;
+      try {
+        final cfg = MonthlyBudgetConfig.fromMap(Map<String, dynamic>.from(raw));
+        if (cfg.monthKey.isNotEmpty) map[cfg.monthKey] = cfg;
+      } catch (e) {
+        debugPrint('Skipped unreadable budget config: $e');
+      }
+    }
+    return map;
+  }
+
+  static Future<void> writeBudgetConfig(MonthlyBudgetConfig cfg) =>
+      _budgetConfig.put(cfg.monthKey, cfg.toMap());
+
+  static List<FixedBillItem> readFixedBills() {
+    final list = <FixedBillItem>[];
+    for (final raw in _budgetBills.values) {
+      if (raw is! Map) continue;
+      try {
+        final item = FixedBillItem.fromMap(Map<String, dynamic>.from(raw));
+        if (item.billId.isNotEmpty) list.add(item);
+      } catch (e) {
+        debugPrint('Skipped unreadable fixed bill: $e');
+      }
+    }
+    list.sort((a, b) => a.dueDay.compareTo(b.dueDay));
+    return list;
+  }
+
+  static Future<void> writeFixedBill(FixedBillItem bill) =>
+      _budgetBills.put(bill.billId, bill.toMap());
+
+  static Future<void> removeFixedBill(String billId) =>
+      _budgetBills.delete(billId);
+
+  static List<SavingsGoal> readSavingsGoals() {
+    final list = <SavingsGoal>[];
+    for (final raw in _budgetGoals.values) {
+      if (raw is! Map) continue;
+      try {
+        final item = SavingsGoal.fromMap(Map<String, dynamic>.from(raw));
+        if (item.goalId.isNotEmpty) list.add(item);
+      } catch (e) {
+        debugPrint('Skipped unreadable savings goal: $e');
+      }
+    }
+    list.sort((a, b) => a.createdAtMs.compareTo(b.createdAtMs));
+    return list;
+  }
+
+  static Future<void> writeSavingsGoal(SavingsGoal goal) =>
+      _budgetGoals.put(goal.goalId, goal.toMap());
+
+  static Future<void> removeSavingsGoal(String goalId) =>
+      _budgetGoals.delete(goalId);
+
   // Full Backup Export / Restore
   static Map<String, Object?> exportBackupPayload() {
     final attendanceMap = readAttendance();
     return {
       'app': 'lebar_book',
-      'version': 3,
+      'version': 4,
       'exportedAt': DateTime.now().toIso8601String(),
       'settings': exportSettingsMap(),
       'workers': readWorkers().map((w) => w.toMap()).toList(),
@@ -279,6 +377,12 @@ class LocalStore {
       'roomSettlements': readRoomSettlements().map((s) => s.toMap()).toList(),
       'checklist': readChecklist().map((c) => c.toMap()).toList(),
       'udhaar': readUdhaarEntries().map((u) => u.toMap()).toList(),
+      'budgetTx': readBudgetTransactions().map((b) => b.toMap()).toList(),
+      'budgetConfigs': readBudgetConfigs().values
+          .map((c) => c.toMap())
+          .toList(),
+      'budgetBills': readFixedBills().map((f) => f.toMap()).toList(),
+      'budgetGoals': readSavingsGoals().map((g) => g.toMap()).toList(),
     };
   }
 
@@ -295,6 +399,10 @@ class LocalStore {
     await _roomSettlements.clear();
     await _checklist.clear();
     await _udhaar.clear();
+    await _budgetTx.clear();
+    await _budgetConfig.clear();
+    await _budgetBills.clear();
+    await _budgetGoals.clear();
     await _settings.clear();
 
     final settings = payload['settings'];
@@ -401,6 +509,56 @@ class LocalStore {
           final item = UdhaarEntry.fromMap(Map<String, dynamic>.from(raw));
           if (item.entryId.isNotEmpty) {
             await writeUdhaarEntry(item);
+          }
+        }
+      }
+    }
+
+    final budgetTx = payload['budgetTx'];
+    if (budgetTx is List) {
+      for (final raw in budgetTx) {
+        if (raw is Map) {
+          final item = BudgetTransaction.fromMap(Map<String, dynamic>.from(raw));
+          if (item.txId.isNotEmpty) {
+            await writeBudgetTransaction(item);
+          }
+        }
+      }
+    }
+
+    final budgetConfigs = payload['budgetConfigs'];
+    if (budgetConfigs is List) {
+      for (final raw in budgetConfigs) {
+        if (raw is Map) {
+          final cfg = MonthlyBudgetConfig.fromMap(
+            Map<String, dynamic>.from(raw),
+          );
+          if (cfg.monthKey.isNotEmpty) {
+            await writeBudgetConfig(cfg);
+          }
+        }
+      }
+    }
+
+    final budgetBills = payload['budgetBills'];
+    if (budgetBills is List) {
+      for (final raw in budgetBills) {
+        if (raw is Map) {
+          final bill = FixedBillItem.fromMap(Map<String, dynamic>.from(raw));
+          if (bill.billId.isNotEmpty) {
+            await writeFixedBill(bill);
+          }
+        }
+      }
+    }
+
+    final budgetGoals = payload['budgetGoals'];
+    if (budgetGoals is List) {
+      for (final raw in budgetGoals) {
+        if (raw is Map) {
+          final goal = SavingsGoal.fromMap(Map<String, dynamic>.from(raw));
+          if (goal.goalId.isNotEmpty) {
+            await writeSavingsGoal(goal);
           }
         }
       }

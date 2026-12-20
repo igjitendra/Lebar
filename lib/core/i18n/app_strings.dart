@@ -1,5 +1,6 @@
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
+import 'package:lebar_book/features/tools/data/budget_transaction.dart';
 import 'package:lebar_book/features/tools/data/checklist_item.dart';
 
 class AppStrings {
@@ -578,13 +579,14 @@ class AppStrings {
     return '"$roomName" already up to date ($totalExpenses expenses) ✓';
   }
 
-  // Daily Tools Hub: Shopping Checklist & Udhaar Khata
-  String get toolsTitle => hindi ? 'टूल्स व उधार खाता' : 'Tools & Udhaar';
+  // Daily Tools Hub: Udhaar Khata, Checklist & Personal Budget
+  String get toolsTitle => hindi ? 'टूल्स व बजट' : 'Tools & Budget';
   String get toolsSubtitle => hindi
-      ? 'खरीददारी चेकलिस्ट और लेन-देन / उधार हिसाब'
-      : 'Shopping checklist & worker udhaar ledger';
-  String get udhaarTabLabel => hindi ? 'उधार खाता' : 'Udhaar Khata';
+      ? 'उधार · चेकलिस्ट · पर्सनल बजट'
+      : 'Udhaar · Checklist · Budget';
+  String get udhaarTabLabel => hindi ? 'उधार' : 'Udhaar';
   String get checklistTabLabel => hindi ? 'चेकलिस्ट' : 'Checklist';
+  String get budgetTabLabel => hindi ? 'बजट' : 'Budget';
 
   // Checklist
   String get checklistTitle =>
@@ -606,7 +608,66 @@ class AppStrings {
   String get sentToRoomSuccess => hindi
       ? 'खरीदे गए सामान रूम बुक खर्चे में जुड़े ✓'
       : 'Added bought items to Room Book ✓';
-  String get shareChecklistLabel => hindi ? 'लिस्ट भेजें' : 'Share List';
+  String get shareChecklistLabel => hindi ? 'शेयर करें' : 'Share';
+  String get pendingOnlyLabel => hindi ? 'सिर्फ बाकी' : 'Pending';
+  String get allItemsLabel => hindi ? 'सभी' : 'All';
+  String get shareCardImageLabel => hindi ? 'पर्ची कार्ड' : 'Card';
+  String get shareTextLabel => hindi ? 'टेक्स्ट' : 'Text';
+  String get copyListLabel => hindi ? 'कॉपी' : 'Copy';
+
+  // Personal Budget Planner (concise icon-driven labels)
+  String get budgetSafeTag => hindi ? 'बजट में' : 'On Track';
+  String get budgetWarnTag => hindi ? 'ध्यान दें' : 'Near Cap';
+  String get budgetOverTag => hindi ? 'लिमिट पार' : 'Over Cap';
+  String get budgetRemainingLabel => hindi ? 'बचा बजट' : 'Remaining';
+  String get budgetSpentLabel => hindi ? 'कुल खर्च' : 'Spent';
+  String get budgetIncomeLabel => hindi ? 'कुल कमाई' : 'Income';
+  String get budgetDailySafeLabel => hindi ? 'दैनिक सीमा' : 'Daily Safe';
+  String get budgetCashSavedLabel => hindi ? 'नेट बचत' : 'Saved';
+  String get budgetAddExpenseBtn => hindi ? '+ खर्च' : '+ Expense';
+  String get budgetAddIncomeBtn => hindi ? '+ आय' : '+ Income';
+  String get budgetSetupTitle => hindi ? 'बजट सेटअप' : 'Budget Setup';
+  String get budgetLimitLabel => hindi ? 'मासिक खर्च लिमिट (₹)' : 'Monthly Cap (₹)';
+  String get budgetSavingsTargetLabel => hindi ? 'बचत लक्ष्य (₹)' : 'Savings Goal (₹)';
+  String get budgetSyncSalaryLabel => hindi ? 'Lebar कमाई ऑटो-जोड़ें' : 'Auto-sync Work Pay';
+  String get budgetSyncRoomLabel => hindi ? 'Room हिस्सा ऑटो-जोड़ें' : 'Auto-sync Room Share';
+  String get budgetWhoAmILabel => hindi ? 'रूम में मेरा नाम' : 'My Room Profile';
+  String get budgetCategoryCapLabel => hindi ? 'कैटेगरी लिमिट (₹)' : 'Category Caps (₹)';
+  String get budgetBreakdownTitle => hindi ? 'खर्च ब्रेकडाउन' : 'Spend Breakdown';
+  String get budgetFixedBillsTitle => hindi ? 'तय बिल / EMI' : 'Fixed Bills';
+  String get budgetAddBillBtn => hindi ? '+ बिल' : '+ Bill';
+  String get budgetPaidTag => hindi ? 'पेड ✓' : 'Paid ✓';
+  String get budgetDueTag => hindi ? 'बाकी' : 'Due';
+  String get budgetGoalsTitle => hindi ? 'बचत गोल (गुल्लक)' : 'Savings Goals';
+  String get budgetAddGoalBtn => hindi ? '+ गोल' : '+ Goal';
+  String get budgetRecentTxTitle => hindi ? 'लेन-देन लॉग' : 'Transactions';
+  String get budgetAutoTag => hindi ? 'ऑटो' : 'Auto';
+  String get budgetTxTitleHint => hindi ? 'विवरण (जैसे: सब्ज़ी, रिचार्ज)' : 'Note (e.g. Ration)';
+  String get budgetGoalTitleHint => hindi ? 'लक्ष्य (जैसे: बाइक, इमरजेंसी)' : 'Goal (e.g. Bike, Fund)';
+  String get budgetBillTitleHint => hindi ? 'बिल (जैसे: किराया, रिचार्ज)' : 'Bill (e.g. Rent, WiFi)';
+  String get budgetTargetLabel => hindi ? 'लक्ष्य (₹)' : 'Target (₹)';
+  String get budgetSavedSoFarLabel => hindi ? 'जमा (₹)' : 'Saved (₹)';
+  String get budgetDueDayLabel => hindi ? 'तारीख' : 'Day';
+  String get budgetFilterExp => hindi ? 'खर्च' : 'Expense';
+  String get budgetFilterInc => hindi ? 'आय' : 'Income';
+  String get budgetEmptyTx => hindi ? 'कोई एंट्री नहीं — "+ खर्च / + आय" दबाएँ' : 'No entries yet';
+  String get budgetEmptyBills => hindi ? 'किराया या रिचार्ज जैसा बिल जोड़ें' : 'Add rent or recurring bills';
+  String get budgetEmptyGoals => hindi ? 'नया बचत लक्ष्य जोड़ें' : 'Create a savings goal';
+  String get budgetCardTitle => hindi ? 'पर्सनल बजट' : 'Personal Budget';
+
+  String budgetCatLabel(BudgetCategory cat) => switch (cat) {
+    BudgetCategory.foodRation => hindi ? 'राशन/खाना' : 'Food',
+    BudgetCategory.rentRoom => hindi ? 'कमरा/किराया' : 'Room',
+    BudgetCategory.transport => hindi ? 'यात्रा' : 'Travel',
+    BudgetCategory.billsRecharge => hindi ? 'बिल/रिचार्ज' : 'Bills',
+    BudgetCategory.health => hindi ? 'दवाई/सेहत' : 'Health',
+    BudgetCategory.familyHome => hindi ? 'परिवार/गांव' : 'Family',
+    BudgetCategory.shopping => hindi ? 'खरीदारी' : 'Shop',
+    BudgetCategory.savings => hindi ? 'बचत' : 'Savings',
+    BudgetCategory.salary => hindi ? 'वेतन' : 'Salary',
+    BudgetCategory.extraIncome => hindi ? 'अन्य आय' : 'Bonus',
+    BudgetCategory.other => hindi ? 'अन्य' : 'Other',
+  };
 
   List<String> get checklistQuickPicks => hindi
       ? const [

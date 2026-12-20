@@ -102,15 +102,20 @@ class ChecklistController extends ChangeNotifier {
     return completed.length;
   }
 
-  String formatWhatsAppText({required bool hindi}) {
+  String formatWhatsAppText({required bool hindi, bool pendingOnly = false}) {
+    final target = pendingOnly ? pendingItems : _items;
     final buf = StringBuffer();
     buf.writeln(
       hindi
-          ? '🛒 *खरीददारी चेकलिस्ट (Lebar Book)*'
-          : '🛒 *Shopping Checklist (Lebar Book)*',
+          ? (pendingOnly
+                ? '🛒 *खरीदना बाकी सामान (Lebar Book)*'
+                : '🛒 *खरीददारी चेकलिस्ट (Lebar Book)*')
+          : (pendingOnly
+                ? '🛒 *Pending Shopping List (Lebar Book)*'
+                : '🛒 *Shopping Checklist (Lebar Book)*'),
     );
     buf.writeln('');
-    for (final item in _items) {
+    for (final item in target) {
       final box = item.isDone ? '☑' : '☐';
       final qty = item.quantity.isNotEmpty ? ' (${item.quantity})' : '';
       final price = item.estimatedCost > 0
@@ -118,12 +123,13 @@ class ChecklistController extends ChangeNotifier {
           : '';
       buf.writeln('$box ${item.title}$qty$price');
     }
-    if (totalEstimated > 0) {
+    final est = target.fold<double>(0, (sum, e) => sum + e.estimatedCost);
+    if (est > 0) {
       buf.writeln('');
       buf.writeln(
         hindi
-            ? 'कुल अनुमानित खर्च: ${AppFormatters.formatInr(totalEstimated)}'
-            : 'Estimated Total: ${AppFormatters.formatInr(totalEstimated)}',
+            ? 'कुल अनुमानित खर्च: ${AppFormatters.formatInr(est)}'
+            : 'Estimated Total: ${AppFormatters.formatInr(est)}',
       );
     }
     buf.writeln('');

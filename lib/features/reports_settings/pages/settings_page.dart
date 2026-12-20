@@ -13,6 +13,7 @@ import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart'
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/tools/state/budget_controller.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
 import 'package:lebar_book/services/app_review_service.dart';
@@ -69,8 +70,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.16',
-    versionCode: 6,
+    versionName: '1.0.17',
+    versionCode: 7,
     packageName: 'com.procsctools.lebarbook',
   );
 
@@ -214,6 +215,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final room = context.read<RoomController>();
     final checklist = context.read<ChecklistController>();
     final udhaar = context.read<UdhaarController>();
+    final budget = context.read<BudgetController>();
     final strings = settings.strings;
 
     setState(() => _busyBackup = true);
@@ -225,6 +227,7 @@ class _SettingsPageState extends State<SettingsPage> {
       room.load();
       checklist.load();
       udhaar.load();
+      budget.load();
       AppToast.show(context, settings.strings.restoreSuccess);
     } catch (_) {
       if (mounted) AppToast.show(context, strings.restoreFailed, isError: true);

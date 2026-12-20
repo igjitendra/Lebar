@@ -165,6 +165,9 @@ class _HomeShellState extends State<HomeShell>
       case QuickActionType.openChecklist:
         _toolsSubTabNotifier.value = 1;
         _selectTab(2);
+      case QuickActionType.openBudget:
+        _toolsSubTabNotifier.value = 2;
+        _selectTab(2);
       case QuickActionType.openTools:
         _selectTab(2);
       case QuickActionType.openReports:

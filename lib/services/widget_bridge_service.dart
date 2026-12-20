@@ -17,6 +17,7 @@ enum QuickActionType {
   openRoom('open_room'),
   addUdhaar('add_udhaar'),
   openChecklist('open_checklist'),
+  openBudget('open_budget'),
   openTools('open_tools'),
   openReports('open_reports');
 
