@@ -345,7 +345,10 @@ void main() {
     expect(find.byType(AddBudgetTxSheet), findsOneWidget);
     await tester.tap(find.text('+₹200'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'सेव करें'));
+    final budgetSaveBtn = find.widgetWithText(FilledButton, 'सेव करें');
+    await tester.ensureVisible(budgetSaveBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(budgetSaveBtn);
     await tester.runAsync(() async {
       for (var i = 0; i < 40 && budget.allTransactions.isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 25));

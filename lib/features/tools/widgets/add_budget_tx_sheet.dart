@@ -206,7 +206,7 @@ class _AddBudgetTxSheetState extends State<AddBudgetTxSheet> {
                   ],
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               TextField(
                 controller: _amtCtrl,
                 autofocus: widget.existing == null,
@@ -214,15 +214,16 @@ class _AddBudgetTxSheetState extends State<AddBudgetTxSheet> {
                   decimal: true,
                 ),
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.w900,
                   color: accent,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
                 decoration: InputDecoration(
+                  isDense: true,
                   prefixIcon: Icon(
                     LucideIcons.indianRupee,
-                    size: 22,
+                    size: 20,
                     color: accent,
                   ),
                   hintText: '0',
@@ -253,30 +254,34 @@ class _AddBudgetTxSheetState extends State<AddBudgetTxSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final cat in cats)
-                    ChoiceChip(
-                      avatar: Icon(
-                        BudgetCategoryMeta.icon(cat),
-                        size: 14,
-                        color: _category == cat
-                            ? scheme.onPrimary
-                            : BudgetCategoryMeta.color(cat, scheme, tokens),
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final cat in cats)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          avatar: Icon(
+                            BudgetCategoryMeta.icon(cat),
+                            size: 14,
+                            color: _category == cat
+                                ? scheme.onPrimary
+                                : BudgetCategoryMeta.color(cat, scheme, tokens),
+                          ),
+                          label: Text(strings.budgetCatLabel(cat)),
+                          selected: _category == cat,
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _category = cat);
+                          },
+                        ),
                       ),
-                      label: Text(strings.budgetCatLabel(cat)),
-                      selected: _category == cat,
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        setState(() => _category = cat);
-                      },
-                    ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
