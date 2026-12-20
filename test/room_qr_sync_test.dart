@@ -386,10 +386,21 @@ void main() {
           roomA.roomId,
         ]);
 
-        // Deleting the last active room clears activeRoom cleanly.
+        // Archiving the last active room and deleting the archived room cleans up Hive completely.
+        await ctrl.closeAndArchiveRoom(
+          roomId: roomA.roomId,
+          cycleLabel: 'Dec 2026',
+          startFreshCycle: false,
+        );
+        expect(ctrl.activeRoom, isNull);
+        expect(ctrl.activeRooms, isEmpty);
+        expect(ctrl.archivedRooms.map((r) => r.roomId), [roomA.roomId]);
+
         await ctrl.deleteRoom(roomA.roomId);
         expect(ctrl.activeRoom, isNull);
         expect(ctrl.activeRooms, isEmpty);
+        expect(ctrl.archivedRooms, isEmpty);
+        expect(LocalStore.readRoomGroups(), isEmpty);
         expect(LocalStore.setting('activeRoomId', ''), isEmpty);
       },
     );
