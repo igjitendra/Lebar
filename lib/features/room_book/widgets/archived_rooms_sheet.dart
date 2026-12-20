@@ -5,6 +5,7 @@ import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -94,6 +95,21 @@ class ArchivedRoomsSheet extends StatelessWidget {
                                         fontSize: 16,
                                         fontWeight: FontWeight.w900,
                                         color: context.colors.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    IconButton(
+                                      tooltip: strings.deleteRoom,
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () =>
+                                          ManageRoomSheet.confirmAndDeleteRoom(
+                                            context,
+                                            room,
+                                          ),
+                                      icon: Icon(
+                                        LucideIcons.trash2,
+                                        size: 18,
+                                        color: context.tokens.absent,
                                       ),
                                     ),
                                   ],

@@ -149,11 +149,56 @@ class RoomController extends ChangeNotifier {
   }
 
   Future<void> renameRoom(String roomId, String newName) async {
+    final clean = newName.trim();
+    if (clean.isEmpty) return;
     final idx = _groups.indexWhere((g) => g.roomId == roomId);
     if (idx < 0) return;
-    final updated = _groups[idx].copyWith(roomName: newName.trim());
+    final updated = _groups[idx].copyWith(roomName: clean);
     _groups[idx] = updated;
     await LocalStore.writeRoomGroup(updated);
+    notifyListeners();
+  }
+
+  Future<void> deleteRoom(String roomId) async {
+    final idx = _groups.indexWhere((g) => g.roomId == roomId);
+    if (idx < 0) return;
+
+    final removedMemberIds = _members
+        .where((m) => m.roomId == roomId)
+        .map((m) => m.memberId)
+        .toList();
+    _members.removeWhere((m) => m.roomId == roomId);
+    for (final memberId in removedMemberIds) {
+      await LocalStore.removeRoomMember(memberId);
+    }
+
+    final removedExpenseIds = _expenses
+        .where((e) => e.roomId == roomId)
+        .map((e) => e.expenseId)
+        .toList();
+    _expenses.removeWhere((e) => e.roomId == roomId);
+    for (final expenseId in removedExpenseIds) {
+      await LocalStore.removeRoomExpense(expenseId);
+    }
+
+    final removedSettlementIds = _settlements
+        .where((s) => s.roomId == roomId)
+        .map((s) => s.settlementId)
+        .toList();
+    _settlements.removeWhere((s) => s.roomId == roomId);
+    for (final settlementId in removedSettlementIds) {
+      await LocalStore.removeRoomSettlement(settlementId);
+    }
+
+    _liveSyncEndpoints.remove(roomId);
+    _groups.removeAt(idx);
+    await LocalStore.removeRoomGroup(roomId);
+
+    if (_activeRoomId == roomId || activeRoom == null) {
+      final remaining = activeRooms;
+      _activeRoomId = remaining.isNotEmpty ? remaining.first.roomId : '';
+      await LocalStore.writeSetting('activeRoomId', _activeRoomId);
+    }
     notifyListeners();
   }
 

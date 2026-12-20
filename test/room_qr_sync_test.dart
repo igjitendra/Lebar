@@ -322,5 +322,76 @@ void main() {
         expect(mergedA1.billPhotoPath, '/phone_b/bill_a1.jpg');
       },
     );
+
+    test(
+      'RoomController renameRoom & deleteRoom cascade cleans members, expenses & settlements',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'lebar_room_delete',
+        );
+        await LocalStore.init(testDir: tempDir.path);
+        addTearDown(() async {
+          await Hive.close().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () => const <void>[],
+          );
+          try {
+            if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+          } on FileSystemException {
+            // Ignore locked temp files on teardown.
+          }
+        });
+
+        final ctrl = RoomController();
+        final roomA = await ctrl.createRoom(
+          roomName: 'Room Alpha',
+          initialMembers: const [(name: 'Raju', phone: '')],
+        );
+        final roomB = await ctrl.createRoom(
+          roomName: 'Room Beta',
+          initialMembers: const [
+            (name: 'Aman', phone: ''),
+            (name: 'Vikram', phone: ''),
+          ],
+        );
+        expect(ctrl.activeRoom?.roomId, roomB.roomId);
+
+        await ctrl.renameRoom(roomB.roomId, 'Room Beta Renamed');
+        expect(ctrl.activeRoom?.roomName, 'Room Beta Renamed');
+
+        final bMembers = ctrl.membersForRoom(roomB.roomId);
+        await ctrl.saveExpense(
+          roomId: roomB.roomId,
+          date: DateTime(2026, 12, 15),
+          itemName: 'Gas',
+          category: ExpenseCategory.gas,
+          amount: 900,
+          paidById: bMembers.first.memberId,
+          splitMemberIds: bMembers.map((m) => m.memberId).toList(),
+        );
+        await ctrl.recordSettlementPayment(
+          roomId: roomB.roomId,
+          fromMemberId: bMembers.last.memberId,
+          toMemberId: bMembers.first.memberId,
+          amount: 450,
+        );
+
+        await ctrl.deleteRoom(roomB.roomId);
+        expect(ctrl.activeRoom?.roomId, roomA.roomId);
+        expect(ctrl.activeRooms.map((r) => r.roomId), [roomA.roomId]);
+        expect(ctrl.membersForRoom(roomB.roomId), isEmpty);
+        expect(ctrl.expensesForRoom(roomB.roomId), isEmpty);
+        expect(ctrl.settlementsForRoom(roomB.roomId), isEmpty);
+        expect(LocalStore.readRoomGroups().map((g) => g.roomId), [
+          roomA.roomId,
+        ]);
+
+        // Deleting the last active room clears activeRoom cleanly.
+        await ctrl.deleteRoom(roomA.roomId);
+        expect(ctrl.activeRoom, isNull);
+        expect(ctrl.activeRooms, isEmpty);
+        expect(LocalStore.setting('activeRoomId', ''), isEmpty);
+      },
+    );
   });
 }

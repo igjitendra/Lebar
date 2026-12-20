@@ -197,6 +197,70 @@ class ManageRoomSheet extends StatefulWidget {
     );
   }
 
+  static Future<bool> confirmAndDeleteRoom(
+    BuildContext context,
+    RoomGroup room,
+  ) async {
+    final strings = context.read<SettingsController>().strings;
+    final roomCtrl = context.read<RoomController>();
+    final tokens = context.tokens;
+    final expenseCount = roomCtrl.expensesForRoom(room.roomId).length;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(LucideIcons.trash2, size: 20, color: tokens.absent),
+            const SizedBox(width: 8),
+            Expanded(child: Text(strings.deleteRoomTitle)),
+          ],
+        ),
+        content: Text(strings.deleteRoomConfirm(room.roomName, expenseCount)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: tokens.absent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(strings.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+
+    await roomCtrl.deleteRoom(room.roomId);
+    if (context.mounted) {
+      AppToast.show(context, strings.roomDeletedMsg(room.roomName));
+    }
+    return true;
+  }
+
+  static Future<void> showRenameDialog(
+    BuildContext context,
+    RoomGroup room,
+  ) async {
+    final roomCtrl = context.read<RoomController>();
+    final strings = context.read<SettingsController>().strings;
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (_) => _RenameRoomDialog(initialName: room.roomName),
+    );
+    if (newName == null || newName.trim().isEmpty) return;
+    final clean = newName.trim();
+    if (clean == room.roomName) return;
+    await roomCtrl.renameRoom(room.roomId, clean);
+    if (context.mounted) {
+      AppToast.show(context, strings.roomRenamedMsg(clean));
+    }
+  }
+
   @override
   State<ManageRoomSheet> createState() => _ManageRoomSheetState();
 }
@@ -215,8 +279,10 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
   Future<void> _addMember() async {
     final name = _memberNameCtrl.text.trim();
     if (name.isEmpty) return;
-    await context.read<RoomController>().addMember(
-      roomId: widget.room.roomId,
+    final roomCtrl = context.read<RoomController>();
+    final targetRoom = roomCtrl.activeRoom ?? widget.room;
+    await roomCtrl.addMember(
+      roomId: targetRoom.roomId,
       name: name,
       phone: _memberPhoneCtrl.text.trim(),
     );
@@ -246,14 +312,36 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      currentRoom.roomName,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                      ),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            currentRoom.roomName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: strings.renameRoom,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => ManageRoomSheet.showRenameDialog(
+                            context,
+                            currentRoom,
+                          ),
+                          icon: Icon(
+                            LucideIcons.pencil,
+                            size: 16,
+                            color: context.tokens.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   FilledButton.tonalIcon(
                     onPressed: () {
                       Navigator.of(context).pop();
@@ -472,10 +560,113 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => ManageRoomSheet.showRenameDialog(
+                        context,
+                        currentRoom,
+                      ),
+                      icon: const Icon(LucideIcons.pencil, size: 16),
+                      label: Text(
+                        strings.renameRoom,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: context.tokens.absent,
+                        side: BorderSide(
+                          color: context.tokens.absent.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      onPressed: () async {
+                        final deleted =
+                            await ManageRoomSheet.confirmAndDeleteRoom(
+                              context,
+                              currentRoom,
+                            );
+                        if (deleted && context.mounted) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                      icon: const Icon(LucideIcons.trash2, size: 16),
+                      label: Text(
+                        strings.deleteRoom,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RenameRoomDialog extends StatefulWidget {
+  const _RenameRoomDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_RenameRoomDialog> createState() => _RenameRoomDialogState();
+}
+
+class _RenameRoomDialogState extends State<_RenameRoomDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final clean = _controller.text.trim();
+    if (clean.isEmpty) return;
+    Navigator.of(context).pop(clean);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.watch<SettingsController>().strings;
+    return AlertDialog(
+      title: Text(strings.renameRoom),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          labelText: strings.roomNameLabel,
+          hintText: strings.roomNameHint,
+          prefixIcon: const Icon(LucideIcons.house, size: 18),
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(strings.save)),
+      ],
     );
   }
 }

@@ -307,6 +307,17 @@ class AppStrings {
       : '3. See exact transfers & settle up';
   String get switchRoom =>
       hindi ? 'रूम बदलें / मैनेज करें' : 'Switch / Manage Room';
+  String get renameRoom => hindi ? 'नाम बदलें' : 'Rename Room';
+  String get deleteRoom => hindi ? 'रूम डिलीट करें' : 'Delete Room';
+  String get deleteRoomTitle =>
+      hindi ? 'रूम हमेशा के लिए डिलीट करें?' : 'Delete Room Permanently?';
+  String deleteRoomConfirm(String roomName, int expenseCount) => hindi
+      ? '"$roomName" रूम, इसके सभी सदस्य और $expenseCount खर्चे हमेशा के लिए हट जाएंगे। इसे वापस नहीं लाया जा सकेगा।'
+      : 'Room "$roomName", all its members, and $expenseCount expenses will be permanently deleted. This cannot be undone.';
+  String roomDeletedMsg(String roomName) =>
+      hindi ? '"$roomName" रूम डिलीट हो गया' : 'Deleted room "$roomName"';
+  String roomRenamedMsg(String roomName) =>
+      hindi ? 'रूम का नाम "$roomName" हो गया' : 'Renamed room to "$roomName"';
   String get inviteCode => hindi ? 'रूम कोड' : 'Room Code';
   String get shareInvite => hindi ? 'कोड भेजें' : 'Share Code';
   String get memberBalances => hindi ? 'सदस्यों का बैलेंस' : 'Member Balances';

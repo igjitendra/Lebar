@@ -18,6 +18,7 @@ import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/pages/room_book_page.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/add_expense_sheet.dart';
+import 'package:lebar_book/features/room_book/widgets/manage_room_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
 import 'package:lebar_book/features/tools/pages/tools_page.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
@@ -344,7 +345,7 @@ void main() {
     expect(checkUpdatesFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.14 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.15 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -389,6 +390,83 @@ void main() {
     Navigator.of(tester.element(find.byType(DayEntrySheet))).pop();
     await tester.pumpAndSettle();
 
+    // Verify ManageRoomSheet rename & delete flows work cleanly on 360dp width.
+    late String tempRoomId;
+    await tester.runAsync(() async {
+      final created = await rooms.createRoom(
+        roomName: 'Temp Room',
+        initialMembers: const [(name: 'Sonu', phone: '')],
+      );
+      tempRoomId = created.roomId;
+    });
+    await tester.tap(find.text('रूम बुक'));
+    await tester.pumpAndSettle();
+    expect(find.text('Temp Room'), findsOneWidget);
+    await tester.tap(find.text('Temp Room'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ManageRoomSheet), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('रूम डिलीट करें'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(ManageRoomSheet),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text('नाम बदलें'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'Temp Renamed',
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'सेव करें'),
+      ),
+    );
+    await tester.runAsync(() async {
+      for (
+        var i = 0;
+        i < 40 && rooms.activeRoom?.roomName != 'Temp Renamed';
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Temp Renamed'), findsWidgets);
+
+    await tester.tap(find.text('रूम डिलीट करें'));
+    await tester.pumpAndSettle();
+    expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'हटाएँ'),
+      ),
+    );
+    await tester.runAsync(() async {
+      for (
+        var i = 0;
+        i < 40 && rooms.activeRooms.any((r) => r.roomId == tempRoomId);
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Temp Renamed'), findsNothing);
+    expect(find.text('Noida Room 62'), findsOneWidget);
+
     QuickActionHub.instance.dispatch(QuickActionType.addAdvance);
     await tester.pumpAndSettle();
     expect(find.byType(DayEntrySheet), findsOneWidget);
@@ -432,8 +510,8 @@ void main() {
           home: Scaffold(
             body: UpdateDialog(
               installed: InstalledAppInfo(
-                versionName: '1.0.14',
-                versionCode: 4,
+                versionName: '1.0.15',
+                versionCode: 5,
                 packageName: 'com.procsctools.lebarbook',
               ),
             ),
