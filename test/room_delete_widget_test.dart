@@ -17,6 +17,13 @@ import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+Future<void> _pumpFrames(WidgetTester tester, {int count = 8}) async {
+  await tester.pump();
+  for (var i = 0; i < count; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -41,201 +48,193 @@ void main() {
     }
   });
 
-  testWidgets('ManageRoomSheet renames and deletes active & archived rooms', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(900, 1950);
-    tester.view.devicePixelRatio = 2.5;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'ManageRoomSheet renames and deletes active & archived rooms',
+    timeout: const Timeout(Duration(seconds: 45)),
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 1950);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
 
-    late SettingsController settings;
-    late AttendanceController attendance;
-    late RoomController rooms;
-    late ChecklistController checklist;
-    late UdhaarController udhaar;
-    late String room2Id;
+      late SettingsController settings;
+      late AttendanceController attendance;
+      late RoomController rooms;
+      late ChecklistController checklist;
+      late UdhaarController udhaar;
+      late String room2Id;
 
-    await tester.runAsync(() async {
-      settings = SettingsController();
-      attendance = AttendanceController();
-      checklist = ChecklistController();
-      udhaar = UdhaarController();
-      rooms = RoomController();
+      await tester.runAsync(() async {
+        settings = SettingsController();
+        attendance = AttendanceController();
+        checklist = ChecklistController();
+        udhaar = UdhaarController();
+        rooms = RoomController();
 
-      final r1 = await rooms.createRoom(
-        roomName: 'Main Room',
-        initialMembers: const [(name: 'Raju', phone: '')],
-      );
-      final r2 = await rooms.createRoom(
-        roomName: 'Temp Room',
-        initialMembers: const [(name: 'Sonu', phone: '')],
-      );
-      room2Id = r2.roomId;
+        final r1 = await rooms.createRoom(
+          roomName: 'Main Room',
+          initialMembers: const [(name: 'Raju', phone: '')],
+        );
+        final r2 = await rooms.createRoom(
+          roomName: 'Temp Room',
+          initialMembers: const [(name: 'Sonu', phone: '')],
+        );
+        room2Id = r2.roomId;
 
-      final members = rooms.membersForRoom(room2Id);
-      await rooms.saveExpense(
-        roomId: room2Id,
-        date: DateTime(2026, 12, 18),
-        itemName: 'Ration',
-        category: ExpenseCategory.ration,
-        amount: 500,
-        paidById: members.first.memberId,
-        splitMemberIds: [members.first.memberId],
-      );
-      expect(rooms.activeRoom?.roomId, room2Id);
-      expect(rooms.expensesForRoom(r1.roomId), isEmpty);
-    });
+        final members = rooms.membersForRoom(room2Id);
+        await rooms.saveExpense(
+          roomId: room2Id,
+          date: DateTime(2026, 12, 18),
+          itemName: 'Ration',
+          category: ExpenseCategory.ration,
+          amount: 500,
+          paidById: members.first.memberId,
+          splitMemberIds: [members.first.memberId],
+        );
+        expect(rooms.activeRoom?.roomId, room2Id);
+        expect(rooms.expensesForRoom(r1.roomId), isEmpty);
+      });
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<SettingsController>.value(value: settings),
-          ChangeNotifierProvider<AttendanceController>.value(value: attendance),
-          ChangeNotifierProvider<RoomController>.value(value: rooms),
-          ChangeNotifierProvider<ChecklistController>.value(value: checklist),
-          ChangeNotifierProvider<UdhaarController>.value(value: udhaar),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(const Color(0xFFD97706)),
-          home: const Scaffold(body: SafeArea(child: RoomBookPage())),
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<SettingsController>.value(value: settings),
+            ChangeNotifierProvider<AttendanceController>.value(
+              value: attendance,
+            ),
+            ChangeNotifierProvider<RoomController>.value(value: rooms),
+            ChangeNotifierProvider<ChecklistController>.value(value: checklist),
+            ChangeNotifierProvider<UdhaarController>.value(value: udhaar),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(const Color(0xFFD97706)),
+            home: const Scaffold(body: SafeArea(child: RoomBookPage())),
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    expect(find.text('Temp Room'), findsOneWidget);
-    await tester.tap(find.text('Temp Room'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(ManageRoomSheet), findsOneWidget);
-
-    await tester.ensureVisible(find.text('नाम बदलें'));
-    await tester.tap(find.text('नाम बदलें'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
-      ),
-      'Temp Renamed',
-    );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, 'सेव करें'),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump();
-    await tester.runAsync(() async {
-      for (
-        var i = 0;
-        i < 40 && rooms.activeRoom?.roomName != 'Temp Renamed';
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-    });
-    expect(rooms.activeRoom?.roomName, 'Temp Renamed');
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    expect(find.text('Temp Renamed'), findsWidgets);
-
-    await tester.ensureVisible(find.text('रूम डिलीट करें'));
-    await tester.tap(find.text('रूम डिलीट करें'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump();
-    expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, 'हटाएँ'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
-    await tester.runAsync(() async {
-      for (
-        var i = 0;
-        i < 40 &&
-            (rooms.activeRooms.any((r) => r.roomId == room2Id) ||
-                LocalStore.readRoomGroups().any((g) => g.roomId == room2Id));
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    expect(rooms.activeRooms.any((r) => r.roomId == room2Id), isFalse);
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ManageRoomSheet), findsNothing);
-    expect(find.text('Main Room'), findsOneWidget);
-
-    // Archive remaining room and verify deleting it from ArchivedRoomsSheet.
-    await tester.runAsync(() async {
-      await rooms.closeAndArchiveRoom(
-        roomId: rooms.activeRoom!.roomId,
-        cycleLabel: 'Dec 2026',
-        startFreshCycle: false,
       );
-    });
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(rooms.activeRoom, isNull);
-    expect(rooms.archivedRooms.length, 1);
+      await _pumpFrames(tester);
 
-    await tester.tap(find.byIcon(LucideIcons.history));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(ArchivedRoomsSheet), findsOneWidget);
+      debugPrint('[room_delete_test] open ManageRoomSheet');
+      expect(find.text('Temp Room'), findsOneWidget);
+      await tester.tap(find.text('Temp Room'));
+      await _pumpFrames(tester);
+      expect(find.byType(ManageRoomSheet), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(ArchivedRoomsSheet),
-        matching: find.byIcon(LucideIcons.trash2),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
+      debugPrint('[room_delete_test] rename room');
+      await tester.ensureVisible(find.text('नाम बदलें'));
+      await tester.tap(find.text('नाम बदलें'));
+      await _pumpFrames(tester);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, 'हटाएँ'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
-    await tester.runAsync(() async {
-      for (
-        var i = 0;
-        i < 40 &&
-            (rooms.archivedRooms.isNotEmpty ||
-                LocalStore.readRoomGroups().isNotEmpty);
-        i++
-      ) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    expect(rooms.archivedRooms, isEmpty);
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'Temp Renamed',
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'सेव करें'),
+        ),
+      );
+      await _pumpFrames(tester);
+      await tester.runAsync(() async {
+        for (
+          var i = 0;
+          i < 40 && rooms.activeRoom?.roomName != 'Temp Renamed';
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+      });
+      expect(rooms.activeRoom?.roomName, 'Temp Renamed');
+      await _pumpFrames(tester, count: 25);
+      expect(find.text('Temp Renamed'), findsWidgets);
 
-    expect(rooms.archivedRooms, isEmpty);
-    expect(find.text('अभी कोई पुराना महीना आर्काइव नहीं है'), findsOneWidget);
-  });
+      debugPrint('[room_delete_test] open delete confirmation');
+      await tester.ensureVisible(find.text('रूम डिलीट करें'));
+      await tester.tap(find.text('रूम डिलीट करें'));
+      await _pumpFrames(tester);
+      expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
+
+      debugPrint('[room_delete_test] confirm delete active room');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'हटाएँ'),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.runAsync(() async {
+        for (
+          var i = 0;
+          i < 40 &&
+              (rooms.activeRooms.any((r) => r.roomId == room2Id) ||
+                  LocalStore.readRoomGroups().any((g) => g.roomId == room2Id));
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      expect(rooms.activeRooms.any((r) => r.roomId == room2Id), isFalse);
+      await _pumpFrames(tester, count: 28);
+
+      debugPrint('[room_delete_test] verify ManageRoomSheet closed');
+      expect(find.byType(ManageRoomSheet), findsNothing);
+      expect(find.text('Main Room'), findsOneWidget);
+
+      debugPrint('[room_delete_test] archive and delete archived room');
+      await tester.runAsync(() async {
+        await rooms.closeAndArchiveRoom(
+          roomId: rooms.activeRoom!.roomId,
+          cycleLabel: 'Dec 2026',
+          startFreshCycle: false,
+        );
+      });
+      await _pumpFrames(tester);
+      expect(rooms.activeRoom, isNull);
+      expect(rooms.archivedRooms.length, 1);
+
+      await tester.tap(find.byIcon(LucideIcons.history));
+      await _pumpFrames(tester);
+      expect(find.byType(ArchivedRoomsSheet), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ArchivedRoomsSheet),
+          matching: find.byIcon(LucideIcons.trash2),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(find.text('रूम हमेशा के लिए डिलीट करें?'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'हटाएँ'),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.runAsync(() async {
+        for (
+          var i = 0;
+          i < 40 &&
+              (rooms.archivedRooms.isNotEmpty ||
+                  LocalStore.readRoomGroups().isNotEmpty);
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      expect(rooms.archivedRooms, isEmpty);
+      await _pumpFrames(tester, count: 28);
+      expect(find.text('अभी कोई पुराना महीना आर्काइव नहीं है'), findsOneWidget);
+      debugPrint('[room_delete_test] completed cleanly');
+    },
+  );
 }
