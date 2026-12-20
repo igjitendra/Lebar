@@ -128,6 +128,8 @@ void main() {
         matching: find.widgetWithText(FilledButton, 'सेव करें'),
       ),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.runAsync(() async {
       for (
         var i = 0;
@@ -136,7 +138,7 @@ void main() {
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
     });
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(seconds: 3));
@@ -155,6 +157,8 @@ void main() {
         matching: find.widgetWithText(FilledButton, 'हटाएँ'),
       ),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.runAsync(() async {
       for (
         var i = 0;
@@ -163,7 +167,7 @@ void main() {
       ) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
     });
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
@@ -206,11 +210,13 @@ void main() {
         matching: find.widgetWithText(FilledButton, 'हटाएँ'),
       ),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.runAsync(() async {
       for (var i = 0; i < 40 && rooms.archivedRooms.isNotEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 25));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
     });
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
