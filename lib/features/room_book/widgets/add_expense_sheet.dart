@@ -123,7 +123,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       AppToast.show(context, strings.enterValidAmount, isError: true);
       return;
     }
-    if (_splitIds.isEmpty) {
+    if (_paidById.isEmpty || _splitIds.isEmpty) {
       AppToast.show(context, strings.needAtLeastOneSplit, isError: true);
       return;
     }

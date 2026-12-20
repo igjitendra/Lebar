@@ -9,6 +9,7 @@ class RoomGroup {
     this.cycleLabel = '',
     this.deletedExpenseIds = const [],
     this.deletedSettlementIds = const [],
+    this.deletedMemberIds = const [],
   });
 
   final String roomId;
@@ -20,6 +21,7 @@ class RoomGroup {
   final String cycleLabel;
   final List<String> deletedExpenseIds;
   final List<String> deletedSettlementIds;
+  final List<String> deletedMemberIds;
 
   RoomGroup copyWith({
     String? roomId,
@@ -31,6 +33,7 @@ class RoomGroup {
     String? cycleLabel,
     List<String>? deletedExpenseIds,
     List<String>? deletedSettlementIds,
+    List<String>? deletedMemberIds,
   }) => RoomGroup(
     roomId: roomId ?? this.roomId,
     roomName: roomName ?? this.roomName,
@@ -41,6 +44,7 @@ class RoomGroup {
     cycleLabel: cycleLabel ?? this.cycleLabel,
     deletedExpenseIds: deletedExpenseIds ?? this.deletedExpenseIds,
     deletedSettlementIds: deletedSettlementIds ?? this.deletedSettlementIds,
+    deletedMemberIds: deletedMemberIds ?? this.deletedMemberIds,
   );
 
   Map<String, dynamic> toMap() => {
@@ -53,6 +57,7 @@ class RoomGroup {
     'cycleLabel': cycleLabel,
     'deletedExpenseIds': List<String>.from(deletedExpenseIds),
     'deletedSettlementIds': List<String>.from(deletedSettlementIds),
+    'deletedMemberIds': List<String>.from(deletedMemberIds),
   };
 
   static RoomGroup fromMap(Map<String, dynamic> map) => RoomGroup(
@@ -71,6 +76,12 @@ class RoomGroup {
         const [],
     deletedSettlementIds:
         (map['deletedSettlementIds'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList() ??
+        const [],
+    deletedMemberIds:
+        (map['deletedMemberIds'] as List?)
             ?.map((e) => e.toString())
             .where((e) => e.isNotEmpty)
             .toList() ??

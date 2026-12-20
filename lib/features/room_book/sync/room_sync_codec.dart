@@ -42,6 +42,7 @@ class RoomSyncBundle {
         room.cycleLabel,
         room.deletedExpenseIds,
         room.deletedSettlementIds,
+        room.deletedMemberIds,
       ],
       'm': [
         for (final m in members)
@@ -97,6 +98,12 @@ class RoomSyncBundle {
               .where((e) => e.isNotEmpty)
               .toList()
         : const <String>[];
+    final deletedMembers = rRaw.length > 9 && rRaw[9] is List
+        ? (rRaw[9] as List)
+              .map((e) => e.toString())
+              .where((e) => e.isNotEmpty)
+              .toList()
+        : const <String>[];
 
     final room = RoomGroup(
       roomId: roomId,
@@ -108,6 +115,7 @@ class RoomSyncBundle {
       cycleLabel: rRaw.length > 6 ? rRaw[6].toString() : '',
       deletedExpenseIds: deletedExp,
       deletedSettlementIds: deletedSet,
+      deletedMemberIds: deletedMembers,
     );
 
     final members = <RoomMember>[];

@@ -230,6 +230,155 @@ class RoomController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> updateMember({
+    required String memberId,
+    required String name,
+    String? phone,
+  }) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) return false;
+    final idx = _members.indexWhere((m) => m.memberId == memberId);
+    if (idx < 0) return false;
+    final updated = _members[idx].copyWith(
+      name: cleanName,
+      phone: phone != null ? phone.trim() : _members[idx].phone,
+    );
+    _members[idx] = updated;
+    await LocalStore.writeRoomMember(updated);
+    notifyListeners();
+    return true;
+  }
+
+  ({int expenseCount, int settlementCount, double netBalance}) memberUsageStats(
+    String roomId,
+    String memberId,
+  ) {
+    final expCount = _expenses
+        .where(
+          (e) =>
+              e.roomId == roomId &&
+              (e.paidById == memberId ||
+                  e.splitMemberIds.contains(memberId)),
+        )
+        .length;
+    final setCount = _settlements
+        .where(
+          (s) =>
+              s.roomId == roomId &&
+              (s.fromMemberId == memberId || s.toMemberId == memberId),
+        )
+        .length;
+    final summary = summaryForRoom(roomId);
+    var balance = 0.0;
+    for (final mb in summary.memberBalances) {
+      if (mb.member.memberId == memberId) {
+        balance = mb.netBalance;
+        break;
+      }
+    }
+    return (
+      expenseCount: expCount,
+      settlementCount: setCount,
+      netBalance: balance,
+    );
+  }
+
+  Future<void> deleteMember(String roomId, String memberId) async {
+    final existed = _members.any(
+      (m) => m.roomId == roomId && m.memberId == memberId,
+    );
+    if (!existed) return;
+
+    _members.removeWhere((m) => m.roomId == roomId && m.memberId == memberId);
+
+    final writes = <Future<void>>[LocalStore.removeRoomMember(memberId)];
+    final removedSettlementIds = <String>[];
+    final removedExpenseIds = <String>[];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+
+    _settlements.removeWhere((s) {
+      final hit =
+          s.roomId == roomId &&
+          (s.fromMemberId == memberId || s.toMemberId == memberId);
+      if (hit) {
+        removedSettlementIds.add(s.settlementId);
+        writes.add(LocalStore.removeRoomSettlement(s.settlementId));
+      }
+      return hit;
+    });
+
+    final nextExpenses = <RoomExpense>[];
+    for (final e in _expenses) {
+      if (e.roomId != roomId) {
+        nextExpenses.add(e);
+        continue;
+      }
+      if (e.paidById == memberId) {
+        removedExpenseIds.add(e.expenseId);
+        writes.add(LocalStore.removeRoomExpense(e.expenseId));
+        continue;
+      }
+      if (e.splitMemberIds.contains(memberId)) {
+        final remainingSplits = e.splitMemberIds
+            .where((id) => id != memberId)
+            .toList();
+        if (remainingSplits.isEmpty) {
+          removedExpenseIds.add(e.expenseId);
+          writes.add(LocalStore.removeRoomExpense(e.expenseId));
+          continue;
+        }
+        final updated = e.copyWith(
+          splitMemberIds: remainingSplits,
+          updatedAtMs: nowMs,
+        );
+        nextExpenses.add(updated);
+        writes.add(LocalStore.writeRoomExpense(updated));
+        continue;
+      }
+      nextExpenses.add(e);
+    }
+    _expenses = nextExpenses;
+
+    final gIdx = _groups.indexWhere((g) => g.roomId == roomId);
+    if (gIdx >= 0) {
+      final room = _groups[gIdx];
+      final delMembers = room.deletedMemberIds.contains(memberId)
+          ? room.deletedMemberIds
+          : _capIds([...room.deletedMemberIds, memberId]);
+      final delExps = _capIds([
+        ...room.deletedExpenseIds,
+        for (final id in removedExpenseIds)
+          if (!room.deletedExpenseIds.contains(id)) id,
+      ]);
+      final delSets = _capIds([
+        ...room.deletedSettlementIds,
+        for (final id in removedSettlementIds)
+          if (!room.deletedSettlementIds.contains(id)) id,
+      ]);
+      final updatedRoom = room.copyWith(
+        deletedMemberIds: delMembers,
+        deletedExpenseIds: delExps,
+        deletedSettlementIds: delSets,
+      );
+      _groups[gIdx] = updatedRoom;
+      writes.add(LocalStore.writeRoomGroup(updatedRoom));
+    }
+
+    await Future.wait(writes);
+    notifyListeners();
+  }
+
+  Future<String?> regenerateRoomCode(String roomId) async {
+    final idx = _groups.indexWhere((g) => g.roomId == roomId);
+    if (idx < 0) return null;
+    final nextCode = _generateRoomCode();
+    final updated = _groups[idx].copyWith(roomCode: nextCode);
+    _groups[idx] = updated;
+    await LocalStore.writeRoomGroup(updated);
+    notifyListeners();
+    return nextCode;
+  }
+
   Future<void> saveExpense({
     String? existingId,
     required String roomId,
@@ -367,12 +516,14 @@ class RoomController extends ChangeNotifier {
 
     final deletedExpSet = <String>{...incoming.room.deletedExpenseIds};
     final deletedSetSet = <String>{...incoming.room.deletedSettlementIds};
+    final deletedMemberSet = <String>{...incoming.room.deletedMemberIds};
 
     late RoomGroup mergedRoom;
     if (gIdx >= 0) {
       final local = _groups[gIdx];
       deletedExpSet.addAll(local.deletedExpenseIds);
       deletedSetSet.addAll(local.deletedSettlementIds);
+      deletedMemberSet.addAll(local.deletedMemberIds);
       final adoptRemoteMeta = incoming.room.createdAtMs > 0;
       mergedRoom = local.copyWith(
         roomName: adoptRemoteMeta && incoming.room.roomName.trim().isNotEmpty
@@ -391,6 +542,7 @@ class RoomController extends ChangeNotifier {
             : incoming.room.cycleLabel,
         deletedExpenseIds: _capIds(deletedExpSet.toList()),
         deletedSettlementIds: _capIds(deletedSetSet.toList()),
+        deletedMemberIds: _capIds(deletedMemberSet.toList()),
       );
       _groups[gIdx] = mergedRoom;
     } else {
@@ -400,14 +552,28 @@ class RoomController extends ChangeNotifier {
             : _generateRoomCode(),
         deletedExpenseIds: _capIds(deletedExpSet.toList()),
         deletedSettlementIds: _capIds(deletedSetSet.toList()),
+        deletedMemberIds: _capIds(deletedMemberSet.toList()),
       );
       _groups.insert(0, mergedRoom);
     }
     await LocalStore.writeRoomGroup(mergedRoom);
 
+    for (final delMid in deletedMemberSet) {
+      final existedLocally = _members.any(
+        (m) => m.roomId == targetRoomId && m.memberId == delMid,
+      );
+      if (existedLocally) {
+        _members.removeWhere(
+          (m) => m.roomId == targetRoomId && m.memberId == delMid,
+        );
+        await LocalStore.removeRoomMember(delMid);
+      }
+    }
+
     var addedMembers = 0;
     for (final remoteMember in incoming.members) {
       final normalized = remoteMember.copyWith(roomId: targetRoomId);
+      if (deletedMemberSet.contains(normalized.memberId)) continue;
       final mIdx = _members.indexWhere(
         (m) => m.memberId == normalized.memberId && m.roomId == targetRoomId,
       );

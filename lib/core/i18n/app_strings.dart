@@ -319,6 +319,35 @@ class AppStrings {
       hindi ? '"$roomName" रूम डिलीट हो गया' : 'Deleted room "$roomName"';
   String roomRenamedMsg(String roomName) =>
       hindi ? 'रूम का नाम "$roomName" हो गया' : 'Renamed room to "$roomName"';
+  String get editMemberTitle =>
+      hindi ? 'सदस्य का नाम / नंबर बदलें' : 'Edit Member';
+  String memberUpdatedMsg(String name) =>
+      hindi ? '"$name" अपडेट हो गया ✓' : 'Updated "$name" ✓';
+  String memberDeletedMsg(String name) =>
+      hindi ? '"$name" रूम से हटा दिया गया' : 'Removed "$name"';
+  String get deleteMemberTitle =>
+      hindi ? 'सदस्य हटाएँ?' : 'Remove Member?';
+  String deleteMemberSimpleConfirm(String name) => hindi
+      ? 'क्या "$name" को इस रूम से हमेशा के लिए हटाएँ?'
+      : 'Remove "$name" permanently from this room?';
+  String deleteMemberLinkedConfirm(
+    String name,
+    int expCount,
+    int setCount,
+  ) => hindi
+      ? '"$name" के साथ $expCount खर्चे${setCount > 0 ? ' और $setCount सेटलमेंट' : ''} जुड़े हैं।\n\n• निष्क्रिय: पुराना हिसाब सुरक्षित रहेगा।\n• हमेशा हटाएँ: डेटा हटकर बाकी लोगों में बराबर बंटेगा।'
+      : '"$name" has $expCount expense(s)${setCount > 0 ? ' & $setCount settlement(s)' : ''}.\n\n• Pause: Keeps old ledger intact.\n• Delete: Removes member & recalculates splits.';
+  String get deactivateMemberBtn =>
+      hindi ? 'निष्क्रिय करें' : 'Pause Instead';
+  String get deleteForeverBtn =>
+      hindi ? 'हमेशा हटाएँ' : 'Delete Forever';
+  String get memberInactiveTag => hindi ? 'निष्क्रिय' : 'Paused';
+  String get newRoomCodeTooltip =>
+      hindi ? 'नया 6-अंकों का कोड बनाएँ' : 'Generate new invite code';
+  String newRoomCodeMsg(String code) =>
+      hindi ? 'नया रूम कोड: $code' : 'New room code: $code';
+  String get addMemberFirstMsg =>
+      hindi ? 'पहले कम से कम 1 सदस्य जोड़ें' : 'Add at least 1 member first';
   String get inviteCode => hindi ? 'रूम कोड' : 'Room Code';
   String get shareInvite => hindi ? 'कोड भेजें' : 'Share Code';
   String get memberBalances => hindi ? 'सदस्यों का बैलेंस' : 'Member Balances';

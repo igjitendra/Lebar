@@ -661,19 +661,41 @@ class _RoomBookPageState extends State<RoomBookPage> {
                 index: 1,
                 child: ExpressSquish(
                   haptic: true,
-                  onTap: () => AddExpenseSheet.show(
-                    context,
-                    roomId: room.roomId,
-                    members: members,
-                  ),
+                  onTap: () {
+                    if (members.isEmpty) {
+                      AppToast.show(
+                        context,
+                        strings.addMemberFirstMsg,
+                        isError: true,
+                      );
+                      ManageRoomSheet.show(context, room);
+                      return;
+                    }
+                    AddExpenseSheet.show(
+                      context,
+                      roomId: room.roomId,
+                      members: members,
+                    );
+                  },
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => AddExpenseSheet.show(
-                        context,
-                        roomId: room.roomId,
-                        members: members,
-                      ),
+                      onPressed: () {
+                        if (members.isEmpty) {
+                          AppToast.show(
+                            context,
+                            strings.addMemberFirstMsg,
+                            isError: true,
+                          );
+                          ManageRoomSheet.show(context, room);
+                          return;
+                        }
+                        AddExpenseSheet.show(
+                          context,
+                          roomId: room.roomId,
+                          members: members,
+                        );
+                      },
                       icon: const Icon(LucideIcons.plus, size: 19),
                       label: Text(strings.addExpense),
                     ),
@@ -722,6 +744,10 @@ class _RoomBookPageState extends State<RoomBookPage> {
                           ? strings.toReceive
                           : (neg ? strings.toPay : strings.settledZero);
                       return ExpressCard(
+                        onTap: () => ManageRoomSheet.showEditMemberDialog(
+                          context,
+                          mb.member,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 13,
                           vertical: 9,
@@ -749,12 +775,28 @@ class _RoomBookPageState extends State<RoomBookPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  mb.member.name,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      mb.member.name,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    if (!mb.member.isActive) ...[
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        '(${strings.memberInactiveTag})',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: tokens.halfDay,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                                 Text(
                                   '${AppFormatters.formatInr(mb.paidAmount)} / ${AppFormatters.formatInr(mb.shareAmount)}',

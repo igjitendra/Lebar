@@ -412,7 +412,7 @@ void main() {
     expect(rateAppFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.17 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.18 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,

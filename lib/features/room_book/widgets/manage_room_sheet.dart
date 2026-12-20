@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
+import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_scanner_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
@@ -261,6 +263,94 @@ class ManageRoomSheet extends StatefulWidget {
     }
   }
 
+  static Future<void> showEditMemberDialog(
+    BuildContext context,
+    RoomMember member,
+  ) async {
+    final roomCtrl = context.read<RoomController>();
+    final strings = context.read<SettingsController>().strings;
+    final edited = await showDialog<({String name, String phone})>(
+      context: context,
+      builder: (_) => _EditMemberDialog(member: member),
+    );
+    if (edited == null) return;
+    final cleanName = edited.name.trim();
+    if (cleanName.isEmpty) return;
+    final ok = await roomCtrl.updateMember(
+      memberId: member.memberId,
+      name: cleanName,
+      phone: edited.phone.trim(),
+    );
+    if (ok && context.mounted) {
+      AppToast.show(context, strings.memberUpdatedMsg(cleanName));
+    }
+  }
+
+  static Future<bool> confirmAndDeleteMember(
+    BuildContext context,
+    RoomGroup room,
+    RoomMember member,
+  ) async {
+    final strings = context.read<SettingsController>().strings;
+    final roomCtrl = context.read<RoomController>();
+    final tokens = context.tokens;
+    final stats = roomCtrl.memberUsageStats(room.roomId, member.memberId);
+    final hasLinks = stats.expenseCount > 0 || stats.settlementCount > 0;
+
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(LucideIcons.userMinus, size: 20, color: tokens.absent),
+            const SizedBox(width: 8),
+            Expanded(child: Text(strings.deleteMemberTitle)),
+          ],
+        ),
+        content: Text(
+          hasLinks
+              ? strings.deleteMemberLinkedConfirm(
+                  member.name,
+                  stats.expenseCount,
+                  stats.settlementCount,
+                )
+              : strings.deleteMemberSimpleConfirm(member.name),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('cancel'),
+            child: Text(strings.cancel),
+          ),
+          if (hasLinks && member.isActive)
+            OutlinedButton(
+              onPressed: () => Navigator.of(ctx).pop('pause'),
+              child: Text(strings.deactivateMemberBtn),
+            ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: tokens.absent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop('delete'),
+            child: Text(hasLinks ? strings.deleteForeverBtn : strings.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (action == 'pause') {
+      await roomCtrl.toggleMemberActive(member);
+      return false;
+    }
+    if (action != 'delete') return false;
+
+    await roomCtrl.deleteMember(room.roomId, member.memberId);
+    if (context.mounted) {
+      AppToast.show(context, strings.memberDeletedMsg(member.name));
+    }
+    return true;
+  }
+
   @override
   State<ManageRoomSheet> createState() => _ManageRoomSheetState();
 }
@@ -298,6 +388,10 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
     final activeRooms = roomCtrl.activeRooms;
     final currentRoom = roomCtrl.activeRoom ?? widget.room;
     final members = roomCtrl.membersForRoom(currentRoom.roomId);
+    final summary = roomCtrl.summaryForRoom(currentRoom.roomId);
+    final balanceMap = <String, double>{
+      for (final mb in summary.memberBalances) mb.member.memberId: mb.netBalance,
+    };
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SafeArea(
@@ -387,22 +481,49 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                       ),
                     ),
                     IconButton(
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 34,
+                      ),
                       onPressed: () {
                         Clipboard.setData(
                           ClipboardData(text: currentRoom.roomCode),
                         );
                         AppToast.show(context, currentRoom.roomCode);
                       },
-                      icon: const Icon(LucideIcons.copy, size: 18),
+                      icon: const Icon(LucideIcons.copy, size: 17),
                     ),
                     IconButton(
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 34,
+                      ),
+                      tooltip: strings.newRoomCodeTooltip,
+                      onPressed: () async {
+                        final code = await roomCtrl.regenerateRoomCode(
+                          currentRoom.roomId,
+                        );
+                        if (code != null && context.mounted) {
+                          AppToast.show(context, strings.newRoomCodeMsg(code));
+                        }
+                      },
+                      icon: const Icon(LucideIcons.refreshCw, size: 16),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 34,
+                      ),
                       onPressed: () {
                         final msg = strings.hindi
                             ? 'हमारा रूम "${currentRoom.roomName}" Lebar Book पर है।\nरूम कोड: ${currentRoom.roomCode}'
                             : 'Join our room "${currentRoom.roomName}" on Lebar Book.\nRoom Code: ${currentRoom.roomCode}';
                         Share.share(msg);
                       },
-                      icon: const Icon(LucideIcons.share2, size: 18),
+                      icon: const Icon(LucideIcons.share2, size: 17),
                     ),
                   ],
                 ),
@@ -478,56 +599,158 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
               for (final m in members)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: ExpressCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    radius: 14,
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: context.colors.primary.withValues(
-                            alpha: 0.14,
-                          ),
-                          child: Text(
-                            m.name.isNotEmpty ? m.name[0].toUpperCase() : '?',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: context.colors.primary,
+                  child: () {
+                    final net = balanceMap[m.memberId] ?? 0.0;
+                    final pos = net > 0.5;
+                    final neg = net < -0.5;
+                    final balColor = pos
+                        ? context.tokens.present
+                        : (neg ? context.tokens.absent : context.tokens.muted);
+                    final balLabel = net.abs() <= 0.5
+                        ? '₹0'
+                        : '${pos ? '+' : '−'}${AppFormatters.formatInr(net.abs(), decimalIfNeeded: false)}';
+                    return ExpressCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      radius: 14,
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 15,
+                            backgroundColor:
+                                (m.isActive
+                                        ? context.colors.primary
+                                        : context.tokens.muted)
+                                    .withValues(alpha: 0.14),
+                            child: Text(
+                              m.name.isNotEmpty ? m.name[0].toUpperCase() : '?',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: m.isActive
+                                    ? context.colors.primary
+                                    : context.tokens.muted,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                m.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        m.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: m.isActive
+                                              ? null
+                                              : context.tokens.muted,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1.5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: balColor.withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        balLabel,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          color: balColor,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              if (m.phone.isNotEmpty)
-                                Text(
-                                  m.phone,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: context.tokens.muted,
+                                if (m.phone.isNotEmpty || !m.isActive)
+                                  Text(
+                                    [
+                                      if (!m.isActive)
+                                        strings.memberInactiveTag,
+                                      if (m.phone.isNotEmpty) m.phone,
+                                    ].join(' • '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: !m.isActive
+                                          ? context.tokens.halfDay
+                                          : context.tokens.muted,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Switch(
-                          value: m.isActive,
-                          onChanged: (_) => roomCtrl.toggleMemberActive(m),
-                        ),
-                      ],
-                    ),
-                  ),
+                          IconButton(
+                            tooltip: strings.editMemberTitle,
+                            onPressed: () =>
+                                ManageRoomSheet.showEditMemberDialog(
+                                  context,
+                                  m,
+                                ),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              LucideIcons.pencil,
+                              size: 15,
+                              color: context.tokens.muted,
+                            ),
+                          ),
+                          Transform.scale(
+                            scale: 0.80,
+                            child: Switch(
+                              value: m.isActive,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              onChanged: (_) => roomCtrl.toggleMemberActive(m),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: strings.delete,
+                            onPressed: () =>
+                                ManageRoomSheet.confirmAndDeleteMember(
+                                  context,
+                                  currentRoom,
+                                  m,
+                                ),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              LucideIcons.trash2,
+                              size: 15,
+                              color: context.tokens.absent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }(),
                 ),
               const SizedBox(height: 10),
               Row(
@@ -537,6 +760,8 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                     child: TextField(
                       controller: _memberNameCtrl,
                       textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _addMember(),
                       decoration: InputDecoration(
                         hintText: strings.memberNameHint,
                       ),
@@ -659,6 +884,84 @@ class _RenameRoomDialogState extends State<_RenameRoomDialog> {
           prefixIcon: const Icon(LucideIcons.house, size: 18),
         ),
         onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(strings.save)),
+      ],
+    );
+  }
+}
+
+class _EditMemberDialog extends StatefulWidget {
+  const _EditMemberDialog({required this.member});
+
+  final RoomMember member;
+
+  @override
+  State<_EditMemberDialog> createState() => _EditMemberDialogState();
+}
+
+class _EditMemberDialogState extends State<_EditMemberDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _phoneCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.member.name);
+    _phoneCtrl = TextEditingController(text: widget.member.phone);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final cleanName = _nameCtrl.text.trim();
+    if (cleanName.isEmpty) return;
+    Navigator.of(context).pop((
+      name: cleanName,
+      phone: _phoneCtrl.text.trim(),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.watch<SettingsController>().strings;
+    return AlertDialog(
+      title: Text(strings.editMemberTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameCtrl,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: strings.memberNameHint,
+              prefixIcon: const Icon(LucideIcons.user, size: 17),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _phoneCtrl,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: strings.memberPhoneHint,
+              prefixIcon: const Icon(LucideIcons.phone, size: 17),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
       ),
       actions: [
         TextButton(
