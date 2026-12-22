@@ -9,8 +9,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -83,6 +85,11 @@ class MainActivity : FlutterFragmentActivity() {
 
     private var widgetsChannel: MethodChannel? = null
     private var pendingQuickAction: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -255,7 +262,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val installer = installingPackage() ?: ""
                         result.success(
                             mapOf(
-                                "versionName" to (pkgInfo.versionName ?: "1.0.19"),
+                                "versionName" to (pkgInfo.versionName ?: "1.0.20"),
                                 "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                 "packageName" to packageName,
                                 "installerPackage" to installer,

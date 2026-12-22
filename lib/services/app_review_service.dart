@@ -12,7 +12,6 @@ import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/tools/state/budget_controller.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
-import 'package:lebar_book/services/app_update_service.dart';
 import 'package:provider/provider.dart';
 
 enum PlayReviewResult { shown, silent, deferred, unavailable }
@@ -324,8 +323,4 @@ class AppReviewService {
     }
     await ReviewPromptDialog.show(context);
   }
-
-  /// Opens the app's Google Play Store listing directly when tapped in Settings.
-  static Future<bool> openPlayStoreForRating() =>
-      AppUpdateService.openPlayStore();
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/app/lebar_app.dart';
+import 'package:lebar_book/app/theme/app_theme.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/widgets/qr_code_box.dart';
 import 'package:lebar_book/core/widgets/review_prompt_dialog.dart';
@@ -413,7 +414,7 @@ void main() {
     expect(rateAppFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.19 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.20 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -594,5 +595,14 @@ void main() {
     expect(find.text('सुझाव भेजें'), findsOneWidget);
     await tester.tap(find.text('बाद में'));
     await tester.pumpAndSettle();
+
+    // Verify edge-to-edge SystemUiOverlayStyle avoids deprecated Android 15 color setters.
+    final lightBars = AppTheme.systemBars(Brightness.light);
+    final darkBars = AppTheme.systemBars(Brightness.dark);
+    expect(lightBars.statusBarColor, isNull);
+    expect(lightBars.systemNavigationBarColor, isNull);
+    expect(lightBars.systemNavigationBarDividerColor, isNull);
+    expect(lightBars.statusBarIconBrightness, Brightness.dark);
+    expect(darkBars.statusBarIconBrightness, Brightness.light);
   });
 }

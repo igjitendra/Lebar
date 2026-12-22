@@ -15,10 +15,8 @@ class AppTheme {
         ? Brightness.light
         : Brightness.dark;
     return SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
       statusBarBrightness: brightness,
       statusBarIconBrightness: icons,
-      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: icons,
       systemNavigationBarContrastEnforced: false,
     );

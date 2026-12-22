@@ -131,8 +131,8 @@ class AppUpdateService {
       final raw = await _channel.invokeMapMethod<String, dynamic>('getAppInfo');
       if (raw != null) {
         return InstalledAppInfo(
-          versionName: (raw['versionName'] as String?) ?? '1.0.19',
-          versionCode: (raw['versionCode'] as int?) ?? 9,
+          versionName: (raw['versionName'] as String?) ?? '1.0.20',
+          versionCode: (raw['versionCode'] as int?) ?? 10,
           packageName:
               (raw['packageName'] as String?) ?? 'com.procsctools.lebarbook',
           installerPackage: (raw['installerPackage'] as String?) ?? '',
@@ -145,8 +145,8 @@ class AppUpdateService {
       // Ignore platform errors and return fallback below.
     }
     return const InstalledAppInfo(
-      versionName: '1.0.19',
-      versionCode: 9,
+      versionName: '1.0.20',
+      versionCode: 10,
       packageName: 'com.procsctools.lebarbook',
     );
   }

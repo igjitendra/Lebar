@@ -12,9 +12,6 @@ class AppStrings {
       AppStrings(hindi: code.toLowerCase().startsWith('hi'));
 
   String get appTitle => hindi ? 'लेबर बुक' : 'Lebar Book';
-  String get appTagline => hindi
-      ? 'हाजिरी, ओवरटाइम और रूम खर्च का आसान हिसाब'
-      : 'Hajiri, Overtime & Room Hisab';
 
   // Tabs
   String get tabLebarBook => hindi ? 'लेबर बुक' : 'Lebar Book';
@@ -83,7 +80,6 @@ class AppStrings {
   String get onbStep3Body =>
       hindi ? 'सेटिंग्स से कभी भी बदलें।' : 'Update anytime in Settings.';
 
-  String get chooseLanguage => hindi ? 'भाषा चुनें' : 'Choose Language';
   String get yourNameLabel =>
       hindi ? 'आपका नाम (वैकल्पिक)' : 'Your Name (Optional)';
   String get yourNameHint => hindi ? 'जैसे: राहुल कुमार' : 'e.g. Rahul Kumar';
@@ -97,9 +93,6 @@ class AppStrings {
       : 'Example (26d + 10h OT): $formattedTotal';
 
   // Wage & Salary
-  String get dailyWage => hindi ? 'दिहाड़ी (Daily Wage)' : 'Daily Wage';
-  String get monthlySalary =>
-      hindi ? 'मासिक सैलरी (Monthly)' : 'Monthly Salary';
   String get dailyWageShort => hindi ? 'दिहाड़ी' : 'Daily';
   String get monthlySalaryShort => hindi ? 'मासिक' : 'Monthly';
   String get dailyRateLabel =>
@@ -169,9 +162,6 @@ class AppStrings {
   String get sundayPaidOffSub => hindi
       ? 'रविवार छुट्टी का पूरा पैसा मिलेगा; कंपनी ड्यूटी जाने पर पूरे घंटे OT जुड़ेंगे'
       : 'Sundays pay full day rate; hours worked on Sunday count as OT';
-  String get companyPresetLabel => hindi
-      ? 'कंपनी नियम: महीने के दिन + प्रति घंटा OT + पेड रविवार'
-      : 'Company Rule: Calendar Days + 1x Hourly OT + Paid Sunday';
   String get holidayDutyOtLabel => hindi
       ? 'कंपनी ड्यूटी / ओवरटाइम (OT घंटे)'
       : 'Holiday / Sunday Duty (OT hrs)';
@@ -192,14 +182,7 @@ class AppStrings {
   String get quickMarkToday =>
       hindi ? 'आज की हाजिरी लगाएँ' : 'Mark Today\'s Attendance';
   String get pendingTodayBadge => hindi ? 'बाकी' : 'Pending';
-  String get todayMarked => hindi ? 'आज दर्ज' : 'Marked';
-  String get tapDayHint => hindi
-      ? 'तारीख पर टैप कर OT, खर्ची या फोटो जोड़ें'
-      : 'Tap any date for OT, Advance or Proof';
   String get statusLabel => hindi ? 'हाजिरी स्टेटस' : 'Attendance Status';
-  String get customDayRatesLabel => hindi
-      ? 'आज का कस्टम रेट (विशेष ड्यूटी / बदला रेट)'
-      : 'Custom Rate Override (This Day Only)';
   String get liveReceiptTitle =>
       hindi ? 'आज का कुल हिसाब (लाइव)' : 'Live Day Calculation';
   String get filterAll => hindi ? 'सभी' : 'All';
@@ -261,8 +244,6 @@ class AppStrings {
   String get undoLabel => hindi ? 'वापस लें' : 'Undo';
   String get selectAllLabel => hindi ? 'सभी चुनें' : 'Select All';
   String get clearAllLabel => hindi ? 'हटाएँ' : 'Clear';
-  String get markPaidTitle =>
-      hindi ? 'हिसाब चुकता दर्ज करें?' : 'Record Payment?';
   String get whatsappShareHisab =>
       hindi ? 'WhatsApp पर भेजें' : 'Share on WhatsApp';
   String get shareImageCard => hindi ? 'इमेज कार्ड भेजें' : 'Share Image Card';
@@ -349,7 +330,6 @@ class AppStrings {
   String get addMemberFirstMsg =>
       hindi ? 'पहले कम से कम 1 सदस्य जोड़ें' : 'Add at least 1 member first';
   String get inviteCode => hindi ? 'रूम कोड' : 'Room Code';
-  String get shareInvite => hindi ? 'कोड भेजें' : 'Share Code';
   String get memberBalances => hindi ? 'सदस्यों का बैलेंस' : 'Member Balances';
   String get toReceive => hindi ? 'लेना है' : 'Gets';
   String get toPay => hindi ? 'देना है' : 'Owes';
@@ -382,8 +362,6 @@ class AppStrings {
 
   // Reports & Settings Tab
   String get settingsTitle => hindi ? 'सेटिंग्स' : 'Settings';
-  String get reportsTitle =>
-      hindi ? 'रिपोर्ट और सेटिंग्स' : 'Reports & Settings';
   String get reportsPageTitle => hindi ? 'रिपोर्ट' : 'Reports';
   String get consistencyLabel => hindi ? 'हाजिरी दर' : 'Attendance';
   String get currentStreakLabel => hindi ? 'लगातार काम' : 'Streak';
@@ -406,14 +384,8 @@ class AppStrings {
       hindi ? 'ठेकेदार और WhatsApp रिपोर्ट' : 'Reports & Sharing';
   String get exportContractorPdf =>
       hindi ? 'ठेकेदार के लिए PDF रिपोर्ट' : 'Contractor Attendance PDF';
-  String get exportContractorPdfSub => hindi
-      ? 'पूरी हाजिरी, OT, एडवांस और फोटो प्रूफ एक PDF में'
-      : 'Full attendance, OT, advance & photo proofs PDF';
   String get shareSummaryCard =>
       hindi ? 'हाजिरी WhatsApp इमेज कार्ड' : 'Attendance WhatsApp Card';
-  String get shareSummaryCardSub => hindi
-      ? 'WhatsApp पर भेजने के लिए साफ हिंदी समरी कार्ड'
-      : 'Clean Hindi/English summary image for WhatsApp';
   String get salarySettingsTitle =>
       hindi ? 'सैलरी और रेट सेटअप' : 'Salary & Rate Setup';
   String get appPreferencesTitle =>
@@ -470,9 +442,6 @@ class AppStrings {
       hindi ? 'PDF रिपोर्ट बन रही है...' : 'Generating PDF report...';
   String get brandingFooter =>
       hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App';
-  String get appVersionFooter => hindi
-      ? 'Lebar Book v1.0 • 100% ऑफ़लाइन व सुरक्षित'
-      : 'Lebar Book v1.0 • 100% Offline & Private';
 
   String versionFooter(String versionName) => hindi
       ? 'Lebar Book v$versionName • 100% ऑफ़लाइन व सुरक्षित'
@@ -785,7 +754,6 @@ class AppStrings {
 
   // Support & Legal
   static const String supportEmail = 'contact@procsctools.in';
-  static const String websiteUrl = 'https://lebarbook.procsctools.in';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.procsctools.lebarbook';
   static const String supportUrl =

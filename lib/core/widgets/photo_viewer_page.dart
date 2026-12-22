@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:lebar_book/app/theme/app_theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class PhotoViewerPage extends StatelessWidget {
@@ -33,6 +34,7 @@ class PhotoViewerPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        systemOverlayStyle: AppTheme.systemBars(Brightness.dark),
         title: Text(
           title,
           style: const TextStyle(
@@ -52,10 +54,13 @@ class PhotoViewerPage extends StatelessWidget {
             ),
         ],
       ),
-      body: Center(
-        child: heroTag != null
-            ? Hero(tag: heroTag!, child: imageWidget)
-            : imageWidget,
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: heroTag != null
+              ? Hero(tag: heroTag!, child: imageWidget)
+              : imageWidget,
+        ),
       ),
     );
   }

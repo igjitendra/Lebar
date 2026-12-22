@@ -71,8 +71,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _checkingUpdates = false;
   bool _openingReview = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.19',
-    versionCode: 9,
+    versionName: '1.0.20',
+    versionCode: 10,
     packageName: 'com.procsctools.lebarbook',
   );
 
