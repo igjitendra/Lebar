@@ -9,6 +9,7 @@ import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -58,7 +59,7 @@ class ContractorTeamSheet extends StatelessWidget {
     }
     buf
       ..writeln('')
-      ..writeln(s.brandingFooter);
+      ..writeln(AppShareService.textShareFooter(hindi: s.hindi));
     Share.share(buf.toString().trim());
   }
 

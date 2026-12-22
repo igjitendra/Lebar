@@ -442,6 +442,9 @@ class AppStrings {
       hindi ? 'PDF रिपोर्ट बन रही है...' : 'Generating PDF report...';
   String get brandingFooter =>
       hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App';
+  String get shareCardFooter => hindi
+      ? 'Lebar Book • Google Play पर फ्री डाउनलोड करें'
+      : 'Lebar Book • Free on Google Play';
 
   String versionFooter(String versionName) => hindi
       ? 'Lebar Book v$versionName • 100% ऑफ़लाइन व सुरक्षित'
@@ -769,6 +772,27 @@ class AppStrings {
   String get rateAppSub => hindi
       ? 'ऐप पसंद आया? रिव्यू देकर मदद करें'
       : 'Enjoying Lebar Book? Leave a quick rating';
+  String get shareAppTitle =>
+      hindi ? 'मित्रों को ऐप शेयर करें' : 'Share App with Friends';
+  String get shareAppSub => hindi
+      ? 'रूममेट, वर्कर और ठेकेदार को Play Store लिंक भेजें'
+      : 'Invite roommates, coworkers & contractors';
+  String get shareAppSheetDesc => hindi
+      ? 'QR स्कैन करवाएँ या सीधे WhatsApp से Play Store लिंक भेजें'
+      : 'Scan QR or send the Google Play link via WhatsApp';
+  String get scanQrToDownloadHint => hindi
+      ? 'पास बैठे मित्र के फोन से QR स्कैन कर Play Store खोलें'
+      : 'Scan with a friend\'s camera to open Google Play';
+  String get shareAudienceWorker =>
+      hindi ? 'सभी वर्कर' : 'For Workers';
+  String get shareAudienceRoommate =>
+      hindi ? 'रूममेट्स' : 'Roommates';
+  String get shareAudienceContractor =>
+      hindi ? 'ठेकेदार' : 'Contractors';
+  String get shareNowBtn =>
+      hindi ? 'WhatsApp / शेयर करें' : 'Share on WhatsApp';
+  String get copyLinkBtn =>
+      hindi ? 'लिंक कॉपी करें' : 'Copy Link';
   String get reviewPopupTitle =>
       hindi ? 'लेबर बुक कैसा लग रहा है?' : 'Enjoying Lebar Book?';
   String get reviewPopupDesc => hindi

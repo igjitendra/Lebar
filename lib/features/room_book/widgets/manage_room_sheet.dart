@@ -9,6 +9,7 @@ import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_scanner_sheet.dart';
 import 'package:lebar_book/features/room_book/widgets/room_qr_sync_sheet.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -519,8 +520,8 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                       ),
                       onPressed: () {
                         final msg = strings.hindi
-                            ? 'हमारा रूम "${currentRoom.roomName}" Lebar Book पर है।\nरूम कोड: ${currentRoom.roomCode}'
-                            : 'Join our room "${currentRoom.roomName}" on Lebar Book.\nRoom Code: ${currentRoom.roomCode}';
+                            ? 'हमारा रूम "${currentRoom.roomName}" Lebar Book पर है।\nरूम कोड: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: true)}'
+                            : 'Join our room "${currentRoom.roomName}" on Lebar Book.\nRoom Code: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: false)}';
                         Share.share(msg);
                       },
                       icon: const Icon(LucideIcons.share2, size: 17),

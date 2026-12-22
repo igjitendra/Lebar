@@ -190,7 +190,7 @@ class _RoomShareCardDialogState extends State<RoomShareCardDialog> {
                     const Divider(color: Colors.white24, height: 1),
                     const SizedBox(height: 8),
                     Text(
-                      s.brandingFooter,
+                      s.shareCardFooter,
                       style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 11,

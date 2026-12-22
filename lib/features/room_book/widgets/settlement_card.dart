@@ -11,6 +11,7 @@ import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/room_share_card.dart';
 import 'package:lebar_book/services/app_review_service.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -52,7 +53,7 @@ class SettlementCard extends StatelessWidget {
     }
     buf
       ..writeln('')
-      ..writeln(strings.brandingFooter);
+      ..writeln(AppShareService.textShareFooter(hindi: strings.hindi));
 
     await Share.share(buf.toString().trim());
     if (context.mounted) {

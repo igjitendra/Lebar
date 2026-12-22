@@ -185,7 +185,7 @@ class _AttendanceShareCardDialogState extends State<AttendanceShareCardDialog> {
                     const Divider(color: Colors.white24, height: 1),
                     const SizedBox(height: 8),
                     Text(
-                      s.brandingFooter,
+                      s.shareCardFooter,
                       style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 11,

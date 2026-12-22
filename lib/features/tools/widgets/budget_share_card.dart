@@ -243,7 +243,7 @@ class _BudgetShareCardDialogState extends State<BudgetShareCardDialog> {
                     ],
                     const SizedBox(height: 8),
                     Text(
-                      'Lebar Book',
+                      s.shareCardFooter,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 11,

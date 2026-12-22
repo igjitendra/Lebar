@@ -340,7 +340,7 @@ class _ChecklistShareCardDialogState extends State<ChecklistShareCardDialog> {
                           ],
                           const SizedBox(height: 12),
                           Text(
-                            'Lebar Book',
+                            s.shareCardFooter,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.55),
                               fontSize: 11,

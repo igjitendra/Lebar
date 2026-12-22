@@ -6,6 +6,7 @@ import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lebar_book/core/widgets/share_app_sheet.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
 import 'package:lebar_book/features/lebar_book/widgets/contractor_team_sheet.dart';
@@ -360,6 +361,14 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
                         summary: currentSummary,
                         strings: strings,
                       ),
+                    ),
+                    ExpressGroupTile(
+                      icon: LucideIcons.userPlus,
+                      tint: tokens.present,
+                      title: strings.shareAppTitle,
+                      subtitle: strings.shareAppSub,
+                      trailing: const Icon(LucideIcons.share2, size: 17),
+                      onTap: () => ShareAppSheet.show(context),
                     ),
                     ExpressGroupTile(
                       icon: LucideIcons.wallet,

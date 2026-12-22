@@ -402,6 +402,17 @@ void main() {
     );
     expect(checkUpdatesFinder, findsOneWidget);
 
+    final shareAppFinder = find.text('मित्रों को ऐप शेयर करें');
+    await tester.scrollUntilVisible(
+      shareAppFinder,
+      250,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(shareAppFinder, findsOneWidget);
+
     final rateAppFinder = find.text('Play Store पर रेटिंग दें');
     await tester.scrollUntilVisible(
       rateAppFinder,
@@ -414,7 +425,7 @@ void main() {
     expect(rateAppFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.20 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.21 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,

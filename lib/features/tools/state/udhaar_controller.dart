@@ -3,6 +3,7 @@ import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:uuid/uuid.dart';
 
 class UdhaarPersonSummary {
@@ -257,9 +258,7 @@ class UdhaarController extends ChangeNotifier {
       }
     }
     buf.writeln('');
-    buf.write(
-      hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App',
-    );
+    buf.write(AppShareService.textShareFooter(hindi: hindi));
     return buf.toString();
   }
 }

@@ -7,6 +7,7 @@ import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
+import 'package:lebar_book/core/widgets/share_app_sheet.dart';
 import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/state/attendance_controller.dart';
@@ -71,8 +72,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _checkingUpdates = false;
   bool _openingReview = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.20',
-    versionCode: 10,
+    versionName: '1.0.21',
+    versionCode: 11,
     packageName: 'com.procsctools.lebarbook',
   );
 
@@ -665,6 +666,14 @@ class _SettingsPageState extends State<SettingsPage> {
               index: 5,
               child: ExpressGroup(
                 children: [
+                  ExpressGroupTile(
+                    icon: LucideIcons.share2,
+                    tint: tokens.present,
+                    title: strings.shareAppTitle,
+                    subtitle: strings.shareAppSub,
+                    trailing: const Icon(LucideIcons.qrCode, size: 17),
+                    onTap: () => ShareAppSheet.show(context),
+                  ),
                   ExpressGroupTile(
                     icon: LucideIcons.star,
                     tint: tokens.halfDay,

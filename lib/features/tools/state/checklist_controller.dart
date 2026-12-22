@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/tools/data/checklist_item.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:uuid/uuid.dart';
 
 class ChecklistController extends ChangeNotifier {
@@ -133,9 +134,7 @@ class ChecklistController extends ChangeNotifier {
       );
     }
     buf.writeln('');
-    buf.write(
-      hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App',
-    );
+    buf.write(AppShareService.textShareFooter(hindi: hindi));
     return buf.toString();
   }
 }

@@ -1,45 +1,94 @@
 (function () {
   "use strict";
 
+  const PLAY_STORE_URL =
+    "https://play.google.com/store/apps/details?id=com.procsctools.lebarbook";
+
+  const INVITE_MESSAGES = {
+    en: {
+      general:
+        "Track daily attendance, overtime salary, timestamped photo proofs, room expenses, shopping checklists, budget & udhaar — 100% offline and subscription-free with Lebar Book!\n\nDownload free on Google Play:\n" +
+        PLAY_STORE_URL,
+      roommate:
+        "Let's manage our room ration, milk, gas & rent expenses cleanly on Lebar Book! Split costs fairly, exclude anyone away at home, and sync across phones via QR scan without internet.\n\nDownload free on Google Play:\n" +
+        PLAY_STORE_URL,
+      contractor:
+        "Manage multiple workers' daily attendance, overtime, cash advances, and timestamped site photo proof PDFs in one offline app — Lebar Book!\n\nDownload free on Google Play:\n" +
+        PLAY_STORE_URL,
+    },
+    hi: {
+      general:
+        "रोज़ की हाजिरी, कंपनी/दिहाड़ी सैलरी, ओवरटाइम, तारीख-समय छपी फोटो प्रूफ, रूम राशन हिसाब, चेकलिस्ट, बजट और उधार खाता — सब 100% फ्री व बिना इंटरनेट के Lebar Book में रखें!\n\nGoogle Play Store से डाउनलोड करें:\n" +
+        PLAY_STORE_URL,
+      roommate:
+        "रूम के राशन, दूध, सब्जी, गैस और किराए का पक्का हिसाब अब Lebar Book पर रखें! गांव जाने पर टिक हटाएं और सिर्फ QR स्कैन करके सबके फोन में बराबर हिसाब देखें।\n\nGoogle Play Store से डाउनलोड करें:\n" +
+        PLAY_STORE_URL,
+      contractor:
+        "साइट के सभी मिस्त्री व मजदूरों की हाजिरी, खर्ची, ओवरटाइम और प्रूफ फोटो सहित PDF रिपोर्ट एक ही ऑफ़लाइन ऐप Lebar Book में संभालें — बिना किसी सब्सक्रिप्शन के!\n\nGoogle Play Store से डाउनलोड करें:\n" +
+        PLAY_STORE_URL,
+    },
+  };
+
   const I18N = {
     en: {
       brand_name: "Lebar Book",
       nav_features: "Features",
       nav_screens: "Screenshots",
+      nav_share: "Share App",
       nav_support: "Support",
       nav_privacy: "Privacy Policy",
       nav_terms: "Terms",
-      hero_title: "Work ledger, room splits, and udhaar — without internet.",
+      hero_title: "Work ledger, room splits, and budget — completely offline.",
       hero_lead:
-        "Track daily attendance, overtime salary, timestamped proof photos, roommate expenses, shopping checklists, and personal udhaar completely offline in Hindi or English.",
-      btn_download_apk: "Download Android APK (v1.0.14)",
-      btn_view_screens: "View Screenshots",
-      hero_meta: "Free · No Subscriptions · Works 100% Offline (Android 7.0+)",
+        "Built for factory workers, construction staff, contractors, and roommates. Track attendance, 28–31d company overtime, timestamped proof photos, shared room bills, udhaar, and monthly budgets in Hindi or English.",
+      btn_play_store: "Get it on Google Play",
+      btn_share_hero: "Share with Friends",
+      btn_view_screens: "Screenshots",
+      hero_meta:
+        "v1.0.21 · Free & Ad-Free Today · Zero Subscriptions · 100% Offline (Android 7.0+)",
+      hero_alt_link: "Also available: Signed APK & Releases on GitHub",
       tab_home: "Hajiri",
+      tab_calendar: "Calendar",
       tab_room: "Room Book",
       tab_udhaar: "Udhaar",
       tab_reports: "Reports",
       mod_title: "Everything workers & roommates need",
       mod_sub:
-        "Simple enough for 1-tap daily marking, accurate enough for monthly settlements without contractor disputes.",
+        "One fast offline register built to stop end-of-month payroll disputes and roommate bill confusion.",
       m1_badge: "Lebar Book",
-      m1_title: "Hajiri, Overtime & Photo Proof",
+      m1_title: "Hajiri, Company Payroll, OT & Proof",
       m1_desc:
-        "Mark Present, Half Day, Paid Holiday, or Absent in one tap. Calculate daily or monthly payroll, 1x/1.5x/2x OT rates, cash advances, contractor worker teams, and timestamped photo proofs.",
+        "One-tap Present, Half Day, Paid Holiday, and Absent marking on a color-coded calendar with contractor team support.",
+      m1_li1: "Daily Wage & Company Monthly modes (28–31 calendar days, 26d, or 30d)",
+      m1_li2: "Fixed ₹/hr plus 1x, 1.5x & 2x OT + Paid Sunday Off calculation",
+      m1_li3: "Camera/gallery photos automatically stamped with date & time",
+      m1_li4: "Bulk Mark missed days + multi-worker Contractor Team payroll",
       m2_badge: "Room Book",
-      m2_title: "Room Expenses & QR Live Sync",
+      m2_title: "Shared Ration, Rent & QR Wi-Fi Sync",
       m2_desc:
-        "Log ration, vegetables, gas, and rent together. Exclude roommates away in the village, see exact \"who owes whom\" settlements, and sync across phones via QR scan or Wi-Fi.",
+        "Track ration, vegetables, milk, gas, electricity, and rent together without cloud logins or internet servers.",
+      m2_li1: "Exclude absent/away roommates per expense & attach bill photos",
+      m2_li2: "Minimal-transfer settlement (Who pays whom) + Paid & Undo",
+      m2_li3: "Edit/delete members, manage multiple rooms & archive monthly history",
+      m2_li4: "Instant 2-phone merge via QR Scan + local Wi-Fi / Hotspot sync",
       m3_badge: "Tools Hub",
-      m3_title: "Udhaar Khata & Shopping Checklist",
+      m3_title: "Udhaar Khata, Checklist & Budget Planner",
       m3_desc:
-        "Keep clear given/received hisab records with one-tap Full Settle and WhatsApp share, plus quick shopping checklists that send bought items straight into Room Book.",
+        "Three everyday financial tools inside one fast hub with instant Hindi & English WhatsApp card sharing.",
+      m3_li1: "Udhaar Khata: person-wise given/received ledger & 1-tap Settle",
+      m3_li2: "Shopping Checklist: quick chips & 1-tap send directly to Room Book",
+      m3_li3: "Personal Budget: auto-syncs Lebar work pay & your Room expense share",
+      m3_li4: "Budget gauge ring, Daily Safe Spend, Fixed Bills & Savings Goals",
       m4_badge: "Reports & Vault",
-      m4_title: "PDF Export, Widgets & Backup",
+      m4_title: "Heatmaps, PDF Reports, Widgets & ZIP",
       m4_desc:
-        "View 12-week heatmaps and earnings vs spend charts, send Contractor PDF reports with photos, pin Home Screen widgets, and keep data safe with PIN/Fingerprint lock and .zip backups.",
+        "Turn your daily logs into contractor-proof statements while protecting your privacy on-device.",
+      m4_li1: "12-week consistency heatmap & 1M/3M/6M/1Y earnings vs spend chart",
+      m4_li2: "A4 Contractor PDF reports embedding all timestamped proof photos",
+      m4_li3: "Home Screen widgets (1-tap P/HD/+1h OT) & app-icon quick shortcuts",
+      m4_li4: "Fingerprint/PIN lock, 8 PM offline reminder & full .zip backup",
       gal_title: "App Screenshots",
-      gal_sub: "Clean dark interface built for bright sites and night rooms alike.",
+      gal_sub: "Real mobile screens built for bright worksites and night rooms alike.",
       gal_c1: "1-Tap Hajiri & Salary",
       gal_c2: "Calendar & Bulk Mark",
       gal_c3: "OT, Advance & Proof",
@@ -48,12 +97,36 @@
       gal_c6: "Shopping Checklist",
       gal_c7: "Heatmap & PDF Reports",
       gal_c8: "Lock, Widgets & Backup",
+      share_badge: "Grow Together · Share Free App",
+      share_title: "Share Lebar Book with Co-Workers & Roommates",
+      share_desc:
+        "Room Book QR Sync works best when every roommate has Lebar Book installed, and workers save real money when contractors accept photo-proof PDFs. Send the official Play Store link in 1 tap.",
+      role_general: "For Co-Workers",
+      role_roommate: "For Roommates",
+      role_contractor: "For Contractors",
+      btn_share_whatsapp: "Share on WhatsApp",
+      btn_native_share: "Share via...",
+      btn_copy_play: "Copy Play Store Link",
+      faq_title: "Common Questions",
+      faq_sub: "Clear answers about offline reliability, backups, and our zero-subscription promise.",
+      faq_q1: "Does Lebar Book really work without mobile internet?",
+      faq_a1:
+        "Yes. Marking attendance, OT, camera timestamp proofs, Room Book splits, Udhaar, Budget Planner, PDF generation, and .zip backups work 100% offline. Roommates can even sync phones over a shared hotspot without internet.",
+      faq_q2: "Is there any monthly subscription or hidden fee?",
+      faq_a2:
+        "No. Every module — Contractor Team mode, photo PDFs, Budget Planner, Widgets, and .zip backups — is unlocked with zero subscriptions. Current versions also have zero ads.",
+      faq_q3: "What happens if I change or reset my phone?",
+      faq_a3:
+        "Because data never touches cloud servers, open Settings -> Export Full Backup (.zip) to save your registers and all proof/bill photos to Google Drive or WhatsApp before switching phones, then restore offline.",
+      faq_q4: "Will future updates add ads?",
+      faq_a4:
+        "Early releases stay completely ad-free. If non-intrusive ads are introduced in a much later update to cover maintenance, all ledgers remain free without subscriptions and Play Data Safety will be updated beforehand.",
       foot_copy:
         "Lebar Book (com.procsctools.lebarbook) · Built by Jitendra Kumar · Free, Offline-First & Zero Subscriptions.",
       support_kicker: "Help Center & Direct Support",
       support_title: "Support & Contact",
       support_intro:
-        "Need help with attendance wage modes, Room Book QR/Wi-Fi sync, .zip backup restore, or Play Store compliance? Contact us directly by email or check the offline guides below.",
+        "Need help with company salary modes, Room Book QR/Hotspot sync, Budget Planner, .zip backup restore, or Play Store updates? Write to us directly or check the quick guides below.",
       support_card_title: "Official Support Desk",
       support_card_desc:
         "Write to contact@procsctools.in with your app version (found in Settings), phone model, and a short description or screenshot. Typical response window is 24 to 48 hours.",
@@ -61,21 +134,21 @@
       support_btn_copy: "Copy Email Address",
       support_h2_guides: "1. Quick Offline Guides & Troubleshooting",
       support_g1:
-        "Backup & Phone Transfer: Open Reports tab -> Settings -> Export Backup (.zip) and save the archive in Google Drive or another folder before changing phones. All proof photos and ledgers restore offline.",
+        "Backup & Phone Transfer: Open Reports -> Settings -> Export Full Backup (.zip) and save the file to Google Drive or personal WhatsApp before changing phones. All proof and bill photos restore offline.",
       support_g2:
-        "Room Book QR Scan & Wi-Fi Sync: Connect roommates to the same Wi-Fi router or one person's mobile hotspot, then open Room Book -> QR / Live Sync to share expenses across phones without internet.",
+        "Room Book QR Scan & Wi-Fi Sync: Connect roommates to one Wi-Fi router or a phone's hotspot, then use Room Book -> Sync / QR to merge expenses, edits, and deletions without internet.",
       support_g3:
-        "Salary & Overtime Setup: Tap the rate pill on the Lebar Book top bar to choose Daily Wage or Monthly Salary (26, 30, or calendar days) along with Fixed, 1x, 1.5x, or 2x OT rates.",
+        "Company Salary, Paid Sunday & OT: Tap your salary card to pick Monthly Salary, choose 28–31 Calendar Days (or 26d/30d), select 1x/1.5x/2x OT multipliers, and enable Paid Sunday Off.",
       support_g4:
-        "Google Play Store Updates: Lebar Book uses official Google Play Immediate In-App Updates so Play Store users receive a direct mandatory update prompt whenever a new version goes live.",
+        "Personal Budget, Checklist & Widgets: Use Tools -> Checklist to send bought groceries directly into Room Book, track daily safe spend in Budget Planner, and pin Home Screen widgets from Settings.",
       support_h2_ads: "2. 100% Free Utility — Zero Subscriptions",
       support_p_ads:
-        "Lebar Book will never lock your attendance, overtime, or room split tools behind paid plans or monthly subscriptions. The current Google Play release runs completely ad-free and offline-first; if any future version introduces optional ad-supported sustainability, full disclosures and Play Data Safety updates will be published in advance.",
-      support_h2_links: "3. Official Legal & Project Links",
+        "Lebar Book will never lock your attendance, overtime, PDF export, or room split tools behind paid plans or monthly subscriptions. The current Google Play release runs completely ad-free and offline-first; if any future version introduces optional ad-supported sustainability, full disclosures and Play Data Safety updates will be published in advance.",
+      support_h2_links: "3. Official Google Play & Legal Links",
       privacy_kicker: "Legal & Google Play Data Safety",
       privacy_title: "Privacy Policy",
       privacy_intro:
-        "Lebar Book (\"लेबर बुक\") is engineered as a 100% offline-first Android utility. Your attendance logs, salary rates, overtime calculations, proof photos, room expenses, shopping checklists, and Udhaar Khata records live strictly inside private local storage on your device.",
+        "Lebar Book (\"लेबर बुक\") is engineered as a 100% offline-first Android utility. Your attendance logs, salary rates, overtime calculations, proof photos, room expenses, checklists, budget plans, and Udhaar Khata records live strictly inside private local storage on your device.",
       privacy_h2_1: "1. On-Device Data Storage & Zero Ledger Selling",
       privacy_p1:
         "We do not require login accounts, do not run cloud databases, and never collect, upload, or sell your personal attendance, salary, overtime, room expenses, photos, contacts, or Udhaar records. Everything you write in the app remains strictly under your local device storage.",
@@ -86,14 +159,14 @@
       privacy_li_cam:
         "Camera (CAMERA): Used strictly when you capture site attendance proofs, bill images, or scan a roommate's offline QR code. Proof images are compressed and stamped locally.",
       privacy_li_bio:
-        "Biometric (USE_BIOMETRIC): Used locally through Android's secure biometric prompt when you enable App Lock.",
+        "Biometric (USE_BIOMETRIC): Used locally through Android's secure biometric prompt when you enable App Lock (including screen-capture protection).",
       privacy_li_notif:
         "Notifications (POST_NOTIFICATIONS): Used strictly to trigger optional local offline reminders (default 8:00 PM) via Android AlarmManager.",
       privacy_li_net:
-        "Internet (INTERNET): Used solely for Google Play In-App Updates (checking and installing official updates through Google Play Store) and opening support or policy links when tapped. Room Book QR and Wi-Fi sync run locally between devices on your shared Wi-Fi/hotspot without cloud servers.",
+        "Internet (INTERNET): Used solely for Google Play In-App Updates / Review flows and opening support or policy links when tapped. Room Book QR and Wi-Fi sync run locally between devices on your shared Wi-Fi/hotspot without cloud servers.",
       privacy_h2_3: "4. Backups, Sharing & Data Deletion",
       privacy_p3:
-        "You hold complete control over your records. Export a full .zip backup (including database boxes and proof photos) anytime from Settings, share PDF/WhatsApp summaries explicitly, or clear app storage / uninstall to permanently erase all local data.",
+        "You hold complete control over your records. Export a full .zip backup (including database boxes and proof photos) anytime from Settings, share PDF/WhatsApp summaries or invite friends explicitly, or clear app storage / uninstall to permanently erase all local data.",
       privacy_h2_4: "5. Children's Privacy & Contact",
       privacy_p4:
         "Lebar Book is built for working adults and contractors (18+). We do not knowingly collect personal data from children under 13. For privacy questions, support, or data requests, email Jitendra Kumar at contact@procsctools.in or visit lebarbook.procsctools.in/support.html.",
@@ -103,7 +176,7 @@
         "By downloading or using Lebar Book (com.procsctools.lebarbook), you agree to these straightforward offline utility terms.",
       terms_h2_1: "1. Personal Ledger & Calculator Tool",
       terms_p1:
-        "Lebar Book helps workers, contractors, and roommates track attendance, overtime, split expenses, and udhaar balances locally. Calculations follow formulas you configure (Daily/Monthly rate, OT multiplier, and split selections). Always verify totals against site registers before final payroll or cash settlements.",
+        "Lebar Book helps workers, contractors, and roommates track attendance, overtime, split expenses, personal budgets, and udhaar balances locally. Calculations follow formulas you configure (Daily/Monthly rate, OT multiplier, and split selections). Always verify totals against site registers before final payroll or cash settlements.",
       terms_h2_2: "2. Personal Offline Ledger Only",
       terms_p2:
         "This app does not process digital payments, transfer funds, hold money, or act as a certified accounting or tax platform. Marked 'Paid' entries and Udhaar notes are personal offline reminders only.",
@@ -118,61 +191,106 @@
         "Questions, bug reports, or feedback? Contact Jitendra Kumar at contact@procsctools.in or visit lebarbook.procsctools.in/support.html.",
       err_title: "Page not found on Lebar Book",
       err_desc:
-        "The page you requested does not exist or moved. Return to the main overview or open our Google Play Privacy Policy.",
+        "The page you requested does not exist or moved. Return to the main overview or open Google Play Store.",
       btn_go_home: "Back to Home",
     },
     hi: {
       brand_name: "लेबर बुक",
       nav_features: "फीचर्स",
       nav_screens: "स्क्रीनशॉट",
+      nav_share: "ऐप शेयर करें",
       nav_support: "सहायता (Support)",
       nav_privacy: "प्राइवेसी पॉलिसी",
       nav_terms: "नियम व शर्तें",
-      hero_title: "हाजिरी, रूम खर्च और उधार खाता — बिना इंटरनेट के।",
+      hero_title: "हाजिरी, ओवरटाइम, रूम खर्च और बजट — 100% ऑफ़लाइन।",
       hero_lead:
-        "रोज़ की हाजिरी, ओवरटाइम सैलरी, तारीख-समय वाली प्रूफ फोटो, रूममेट्स का हिसाब, खरीददारी चेकलिस्ट और उधार खाता सीधे फोन में रखें — हिंदी व English में।",
-      btn_download_apk: "Android APK डाउनलोड करें (v1.0.14)",
+        "फैक्ट्री वर्कर, कंस्ट्रक्शन लेबर, ठेकेदारों और रूममेट्स के लिए बनाया गया देसी डिजिटल रजिस्टर। दिहाड़ी व कंपनी सैलरी, टाइमस्टैम्प फोटो प्रूफ, रूम स्प्लिट, उधार खाता और बजट प्लानर अब हिंदी व English में।",
+      btn_play_store: "Google Play से डाउनलोड करें",
+      btn_share_hero: "मित्रों को शेयर करें",
       btn_view_screens: "स्क्रीनशॉट देखें",
-      hero_meta: "100% फ्री · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले (Android 7.0+)",
+      hero_meta:
+        "v1.0.21 · पूरी तरह फ्री व विज्ञापन-मुक्त · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले",
+      hero_alt_link: "वैकल्पिक: GitHub Releases पर साइन किया हुआ APK भी उपलब्ध",
       tab_home: "हाजिरी",
+      tab_calendar: "कैलेंडर",
       tab_room: "रूम बुक",
       tab_udhaar: "उधार खाता",
       tab_reports: "रिपोर्ट",
-      mod_title: "मज़दूरों और रूममेट्स के काम की हर चीज़",
+      mod_title: "मज़दूरों, ठेकेदारों और रूममेट्स के काम की हर चीज़",
       mod_sub:
-        "1-टैप में रोज़ाना एंट्री और महीने के अंत में ठेकेदार व रूममेट्स के साथ पक्का हिसाब।",
+        "रोज़ 1-टैप में एंट्री और महीने के अंत में बिना किसी बहस के पाई-पाई का पक्का हिसाब।",
       m1_badge: "लेबर बुक",
-      m1_title: "हाजिरी, ओवरटाइम और फोटो प्रूफ",
+      m1_title: "हाजिरी, कंपनी सैलरी, OT व प्रूफ",
       m1_desc:
-        "1 टैप में P, HD, PH या A लगाएँ। दिहाड़ी या मासिक सैलरी, 1x/1.5x/2x OT रेट, खर्ची कटौती, ठेकेदार टीम मोड और तारीख-समय छपी प्रूफ फोटो सेव करें।",
+        "1 टैप में P, HD, PH या A लगाएँ — ठेकेदार टीम मोड और कस्टम डे-रेट के साथ।",
+      m1_li1: "दिहाड़ी और कंपनी मासिक सैलरी (28–31 दिन, 26 दिन या 30 दिन नियम)",
+      m1_li2: "फिक्स ₹/घंटा या 1x, 1.5x, 2x OT + रविवार पेड छुट्टी (Paid Sunday)",
+      m1_li3: "काम या रजिस्टर फोटो पर अपने आप तारीख व समय (Timestamp) छपना",
+      m1_li4: "छूटी तारीखों के लिए बल्क मार्क + 5–30 मजदूरों की ठेकेदार टीम बुक",
       m2_badge: "रूम बुक",
-      m2_title: "रूम का राशन, किराया और QR सिंक",
+      m2_title: "राशन, किराया और QR Wi-Fi सिंक",
       m2_desc:
-        "राशन, सब्ज़ी, गैस व किराया जोड़ें। गांव गए सदस्य को अनचेक करें, जानें किसे किसको रुपये देने हैं और QR या Wi-Fi से सबके फोन में सिंक करें।",
+        "कमरे का राशन, सब्ज़ी, दूध, गैस, बिजली व किराया बिना किसी इंटरनेट सर्वर के संभालें।",
+      m2_li1: "गाँव/बाहर गए रूममेट को स्प्लिट से अनचेक करें व बिल फोटो जोड़ें",
+      m2_li2: "सटीक हिसाब ('किसे किसको कितने ₹ देने हैं') + Paid चुकता और Undo",
+      m2_li3: "रूममेट एडिट/डिलीट, मल्टीपल रूम व महीना क्लोज़ आर्काइव हिस्ट्री",
+      m2_li4: "बिना इंटरनेट QR स्कैन व लोकल Wi-Fi/Hotspot से सबके फोन में सिंक",
       m3_badge: "टूल्स टैब",
-      m3_title: "उधार खाता और खरीददारी चेकलिस्ट",
+      m3_title: "उधार खाता, चेकलिस्ट और बजट प्लानर",
       m3_desc:
-        "किसको उधार दिया और कितना मिला — 1-टैप में चुकता करें व WhatsApp स्टेटमेंट भेजें। राशन-सामान चेकलिस्ट से खरीदा सामान सीधे रूम खर्चे में जोड़ें।",
-      m4_badge: "रिपोर्ट व बैकअप",
-      m4_title: "PDF रिपोर्ट, विजेट्स और .zip बैकअप",
+        "पैसों के लेन-देन, सामान की लिस्ट और मासिक बचत के तीन स्मार्ट टूल्स एक साथ।",
+      m3_li1: "उधार खाता: किससे लेना / किसको देना + व्यक्ति-वार खाता व WhatsApp",
+      m3_li2: "खरीददारी चेकलिस्ट: 1 क्लिक में खरीदा सामान सीधे रूम बुक में भेजें",
+      m3_li3: "बजट प्लानर: लेबर बुक कमाई और रूम बुक आपका हिस्सा अपने आप सिंक",
+      m3_li4: "बजट रिंग, रोज़ सुरक्षित खर्च, निश्चित मासिक बिल व बचत लक्ष्य",
+      m4_badge: "रिपोर्ट व सुरक्षा",
+      m4_title: "हीटमैप, PDF रिपोर्ट, विजेट्स व .zip बैकअप",
       m4_desc:
-        "12-सप्ताह हीटमैप और कमाई ग्राफ देखें, ठेकेदार को फोटो प्रूफ सहित PDF भेजें, होम स्क्रीन विजेट लगाएँ और फ़िंगरप्रिंट लॉक व .zip बैकअप रखें।",
+        "पूरे साल का कामकाज साफ़ ग्राफ में देखें और अपना डेटा सुरक्षित फोन में लॉक रखें।",
+      m4_li1: "12-सप्ताह स्ट्रीक हीटमैप और 1 माह/3 माह/6 माह/1 साल कमाई-खर्च ग्राफ",
+      m4_li2: "ठेकेदार के लिए फोटो प्रूफ सहित साफ A4 PDF व WhatsApp इमेज कार्ड",
+      m4_li3: "होम स्क्रीन विजेट (बाहर से 1-टैप P/HD/+1h OT) व ऐप शॉर्टकट्स",
+      m4_li4: "फिंगरप्रिंट/PIN लॉक, शाम 8 बजे अलर्ट और फोटो सहित .zip बैकअप",
       gal_title: "ऐप के असली स्क्रीनशॉट",
-      gal_sub: "तेज़ धूप और कम रोशनी दोनों में साफ दिखने वाला डार्क इंटरफ़ेस।",
+      gal_sub: "तेज़ धूप व कम रोशनी दोनों में साफ़ दिखने वाला भरोसेमंद इंटरफ़ेस।",
       gal_c1: "1-टैप हाजिरी व सैलरी",
-      gal_c2: "कैलेंडर व एक साथ मार्क",
-      gal_c3: "OT, एडवांस व प्रूफ",
+      gal_c2: "कैलेंडर व बल्क मार्क",
+      gal_c3: "OT, खर्ची व फोटो प्रूफ",
       gal_c4: "रूम हिसाब व चुकता",
       gal_c5: "उधार खाता लेज़र",
       gal_c6: "खरीददारी चेकलिस्ट",
       gal_c7: "हीटमैप व PDF रिपोर्ट",
       gal_c8: "लॉक, विजेट व बैकअप",
+      share_badge: "साथ बढ़ें · फ्री ऐप शेयर करें",
+      share_title: "मित्रों, साथियों और रूममेट्स को ऐप शेयर करें",
+      share_desc:
+        "रूम बुक QR सिंक तभी मज़ेदार चलता है जब कमरे के सभी लोगों के फोन में Lebar Book हो — और जब कामगार प्रूफ PDF भेजते हैं तो विवाद भी रुकते हैं। नीचे से सीधे Play Store लिंक भेजें।",
+      role_general: "सभी साथियों के लिए",
+      role_roommate: "रूममेट्स के लिए",
+      role_contractor: "ठेकेदार भाइयों के लिए",
+      btn_share_whatsapp: "WhatsApp पर भेजें",
+      btn_native_share: "अन्य ऐप से शेयर करें",
+      btn_copy_play: "Play Store लिंक कॉपी करें",
+      faq_title: "अक्सर पूछे जाने वाले सवाल",
+      faq_sub: "ऑफ़लाइन उपयोग, डेटा सुरक्षा और बिना सब्सक्रिप्शन मॉडल के बारे में साफ़ जवाब।",
+      faq_q1: "क्या Lebar Book सच में बिना इंटरनेट चलता है?",
+      faq_a1:
+        "हाँ। हाजिरी, OT, टाइमस्टैम्प फोटो प्रूफ, रूम स्प्लिट, उधार, बजट प्लानर, PDF रिपोर्ट व .zip बैकअप 100% बिना इंटरनेट काम करते हैं। रूममेट्स भी लोकल हॉटस्पॉट से डेटा सिंक कर सकते हैं।",
+      faq_q2: "क्या इसमें कोई मासिक सब्सक्रिप्शन या छिपा चार्ज है?",
+      faq_a2:
+        "नहीं। ठेकेदार टीम मोड, फोटो PDF, बजट प्लानर, होम विजेट और .zip बैकअप सहित सारे फीचर पूरी तरह फ्री व खुले हैं। वर्तमान वर्ज़न में कोई विज्ञापन भी नहीं है।",
+      faq_q3: "फोन बदलने या रीसेट होने पर डेटा कैसे बचेगा?",
+      faq_a3:
+        "क्योंकि डेटा सिर्फ आपके फोन में सेव रहता है, नया फोन लेने से पहले Settings -> पूरा बैकअप (.zip) सेव/शेयर करें दबाकर Google Drive या अपने WhatsApp में फाइल रख लें और नए फोन में 1 क्लिक में रिस्टोर करें।",
+      faq_q4: "क्या आगे चलकर ऐप में विज्ञापन (Ads) आएंगे?",
+      faq_a4:
+        "शुरुआती रिलीज़ 100% विज्ञापन-मुक्त हैं। बहुत बाद के अपडेट में ऐप को बिना सब्सक्रिप्शन चलाए रखने के लिए हल्के विज्ञापन आएँ भी, तो डेटा प्राइवेसी पर असर नहीं होगा और Play Store पर पहले जानकारी दी जाएगी।",
       foot_copy:
         "Lebar Book (com.procsctools.lebarbook) · Jitendra Kumar · 100% फ्री, ऑफ़लाइन-फर्स्ट और बिना सब्सक्रिप्शन।",
       support_kicker: "सहायता केंद्र व डायरेक्ट सपोर्ट",
       support_title: "सहायता और संपर्क (Support)",
       support_intro:
-        "क्या आपको हाजिरी-ओवरटाइम रेट, रूम बुक QR/Wi-Fi सिंक, .zip बैकअप रिस्टोर या Play Store जानकारी में मदद चाहिए? नीचे दिए ईमेल पर सीधे लिखें या गाइड पढ़ें।",
+        "कंपनी सैलरी मोड, रूम बुक QR/Wi-Fi सिंक, बजट प्लानर, .zip बैकअप रिस्टोर या Play Store अपडेट में मदद चाहिए? नीचे ईमेल लिखें या त्वरित गाइड पढ़ें।",
       support_card_title: "आधिकारिक सपोर्ट ईमेल",
       support_card_desc:
         "contact@procsctools.in पर ईमेल भेजते समय अपना ऐप वर्ज़न (Settings में देखें), फोन मॉडल और समस्या का छोटा विवरण या स्क्रीनशॉट जोड़ें। आमतौर पर 24 से 48 घंटे में जवाब मिलता है।",
@@ -180,21 +298,21 @@
       support_btn_copy: "ईमेल एड्रेस कॉपी करें",
       support_h2_guides: "1. त्वरित ऑफ़लाइन गाइड और समाधान",
       support_g1:
-        "बैकअप और नया फोन ट्रांसफर: फोन बदलने या रीसेट करने से पहले रिपोर्ट -> सेटिंग्स -> बैकअप निकालें (.zip) से फाइल को Google Drive या सुरक्षित फोल्डर में सेव करें। फोटो सहित सारा डेटा बिना इंटरनेट रिस्टोर होता है।",
+        "बैकअप और नया फोन ट्रांसफर: फोन बदलने से पहले रिपोर्ट -> सेटिंग्स -> पूरा बैकअप (.zip) सेव करें दबाकर Google Drive या WhatsApp में रखें। सभी प्रूफ व बिल फोटो ऑफ़लाइन रिस्टोर होते हैं।",
       support_g2:
-        "रूम बुक QR स्कैन व Wi-Fi सिंक: सभी रूममेट्स को एक ही Wi-Fi या किसी एक के मोबाइल हॉटस्पॉट से जोड़ें, फिर Room Book -> QR / Live Sync से बिना इंटरनेट के खर्चा बराबर सिंक करें।",
+        "रूम बुक QR स्कैन व Wi-Fi सिंक: सभी रूममेट्स को एक ही Wi-Fi या हॉटस्पॉट से जोड़ें, फिर Room Book -> सिंक / QR से बिना इंटरनेट के खर्चा व डिलीट एंट्री सिंक करें।",
       support_g3:
-        "सैलरी और OT सेटअप: लेबर बुक के ऊपर बने रेट कार्ड पर टैप करके दिहाड़ी या मासिक (26, 30 या कैलेंडर दिन) सैलरी और Fixed, 1x, 1.5x या 2x OT रेट सेट करें।",
+        "कंपनी सैलरी, Paid Sunday व OT: सैलरी सेटअप में मासिक वेतन, 28–31 कैलेंडर दिन (या 26/30 दिन), 1x/1.5x/2x OT और रविवार पेड छुट्टी चुनें।",
       support_g4:
-        "Google Play Store अपडेट्स: Lebar Book में ऑफिशियल Google Play Immediate In-App Updates लगा है — Play Store पर नया वर्ज़न आते ही ऐप के अंदर सीधा अनिवार्य अपडेट पॉपअप मिल जाता है।",
+        "पर्सनल बजट, चेकलिस्ट व विजेट: Tools -> चेकलिस्ट से खरीदे सामान सीधे रूम बुक में भेजें, बजट प्लानर में रोज़ की सुरक्षित खर्च सीमा देखें और Settings से होम स्क्रीन विजेट पिन करें।",
       support_h2_ads: "2. 100% फ्री ऐप — कोई सब्सक्रिप्शन नहीं",
       support_p_ads:
-        "लेबर बुक कभी भी हाजिरी, सैलरी या रूम हिसाब पर मासिक सब्सक्रिप्शन (पेड लॉक) नहीं लगाएगा। वर्तमान Play Store रिलीज़ पूरी तरह विज्ञापन-मुक्त और ऑफ़लाइन-फर्स्ट है; यदि भविष्य में ऐप को फ्री रखने के लिए कोई वैकल्पिक विज्ञापन जुड़ेगा तो पहले प्राइवेसी पॉलिसी और Data Safety में उसकी पूरी जानकारी दी जाएगी।",
-      support_h2_links: "3. कानूनी पेज और आधिकारिक लिंक",
+        "लेबर बुक कभी भी हाजिरी, सैलरी, PDF रिपोर्ट या रूम हिसाब पर मासिक सब्सक्रिप्शन (पेड लॉक) नहीं लगाएगा। वर्तमान Play Store रिलीज़ पूरी तरह विज्ञापन-मुक्त और ऑफ़लाइन-फर्स्ट है; यदि भविष्य में ऐप को फ्री रखने के लिए कोई वैकल्पिक विज्ञापन जुड़ेगा तो पहले प्राइवेसी पॉलिसी और Data Safety में उसकी पूरी जानकारी दी जाएगी।",
+      support_h2_links: "3. Play Store, कानूनी पेज व आधिकारिक लिंक",
       privacy_kicker: "कानूनी जानकारी व Google Play Data Safety",
       privacy_title: "प्राइवेसी पॉलिसी (Privacy Policy)",
       privacy_intro:
-        "लेबर बुक (Lebar Book) पूरी तरह ऑफ़लाइन-फर्स्ट Android ऐप है। आपकी हाजिरी, सैलरी रेट, ओवरटाइम, फोटो प्रूफ, रूम खर्चे, चेकलिस्ट और उधार खाता डेटा सिर्फ आपके फोन के लोकल स्टोरेज में सुरक्षित रहता है।",
+        "लेबर बुक (Lebar Book) पूरी तरह ऑफ़लाइन-फर्स्ट Android ऐप है। आपकी हाजिरी, सैलरी रेट, ओवरटाइम, फोटो प्रूफ, रूम खर्चे, चेकलिस्ट, बजट और उधार खाता डेटा सिर्फ आपके फोन के लोकल स्टोरेज में सुरक्षित रहता है।",
       privacy_h2_1: "1. फोन में ही डेटा स्टोरेज व शून्य निजी डेटा बिक्री",
       privacy_p1:
         "इस ऐप में कोई लॉगिन अकाउंट या क्लाउड सर्वर नहीं है। हम आपकी व्यक्तिगत हाजिरी, पगार, रूम खर्च, फोटो, फोन नंबर या उधार रिकॉर्ड कभी इकट्ठा, सर्वर पर अपलोड या किसी को बेचते नहीं हैं।",
@@ -205,14 +323,14 @@
       privacy_li_cam:
         "कैमरा (CAMERA): केवल तब उपयोग होता है जब आप काम की प्रूफ फोटो, बिल फोटो या Room Book QR कोड स्कैन करते हैं।",
       privacy_li_bio:
-        "बायोमेट्रिक (USE_BIOMETRIC): आपके द्वारा ऐप लॉक चालू करने पर फोन के फ़िंगरप्रिंट सिस्टम से लॉक खोलने के लिए।",
+        "बायोमेट्रिक (USE_BIOMETRIC): आपके द्वारा ऐप लॉक चालू करने पर फोन के फ़िंगरप्रिंट सिस्टम से लॉक खोलने और स्क्रीनशॉट सुरक्षा के लिए।",
       privacy_li_notif:
         "नोटिफिकेशन (POST_NOTIFICATIONS): फोन में ऑफ़लाइन चलने वाले शाम 8 बजे के हाजिरी रिमाइंडर के लिए।",
       privacy_li_net:
-        "इंटरनेट (INTERNET): केवल Google Play In-App Updates के ज़रिए Play Store से आधिकारिक अपडेट जांचने व आपके द्वारा लिंक खोलने पर उपयोग होता है। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच चलता है।",
+        "इंटरनेट (INTERNET): केवल Google Play In-App Updates / Review व आपके द्वारा लिंक खोलने पर उपयोग होता है। रूम बुक Wi-Fi सिंक बिना इंटरनेट के एक ही Wi-Fi/Hotspot वाले फोनों के बीच चलता है।",
       privacy_h2_3: "4. बैकअप, शेयरिंग और डेटा डिलीट",
       privacy_p3:
-        "आपके डेटा पर 100% नियंत्रण आपका है। सेटिंग्स से कभी भी पूरा .zip बैकअप निकालें, अपनी मर्ज़ी से WhatsApp/PDF भेजें, या ऐप का डेटा क्लियर / अनइंस्टॉल करके सारा रिकॉर्ड हमेशा के लिए हटा दें।",
+        "आपके डेटा पर 100% नियंत्रण आपका है। सेटिंग्स से कभी भी पूरा .zip बैकअप निकालें, अपनी मर्ज़ी से WhatsApp/PDF भेजें या मित्रों को शेयर करें, या ऐप का डेटा क्लियर / अनइंस्टॉल करके सारा रिकॉर्ड हमेशा के लिए हटा दें।",
       privacy_h2_4: "5. बच्चों की प्राइवेसी और संपर्क",
       privacy_p4:
         "यह ऐप वयस्क कामगारों और ठेकेदारों (18+) के लिए है; हम जानबूझकर 13 वर्ष से कम बच्चों का डेटा एकत्र नहीं करते। किसी भी सवाल या सहायता के लिए Jitendra Kumar से contact@procsctools.in पर ईमेल करें या lebarbook.procsctools.in/support.html पर जाएँ।",
@@ -222,7 +340,7 @@
         "Lebar Book (com.procsctools.lebarbook) डाउनलोड या उपयोग करने पर नीचे दिए गए सरल नियम लागू होते हैं।",
       terms_h2_1: "1. व्यक्तिगत हिसाब और कैलकुलेटर सहायता",
       terms_p1:
-        "यह ऐप वर्कर, ठेकेदार और रूममेट्स को हाजिरी, ओवरटाइम, खर्चे और उधार रिकॉर्ड रखने में मदद करता है। सभी गणनाएँ आपके द्वारा सेट रेट के आधार पर होती हैं — अंतिम सैलरी या नकद लेन-देन से पहले कृपया खुद भी मिलान करें।",
+        "यह ऐप वर्कर, ठेकेदार और रूममेट्स को हाजिरी, ओवरटाइम, खर्चे, बजट और उधार रिकॉर्ड रखने में मदद करता है। सभी गणनाएँ आपके द्वारा सेट रेट के आधार पर होती हैं — अंतिम सैलरी या नकद लेन-देन से पहले कृपया खुद भी मिलान करें।",
       terms_h2_2: "2. केवल व्यक्तिगत ऑफ़लाइन रजिस्टर",
       terms_p2:
         "Lebar Book कोई डिजिटल पेमेंट, UPI वॉलेट, पैसे ट्रांसफर या बैंकिंग सेवा नहीं देता है। ऐप में दर्ज उधार व चुकता एंट्री केवल व्यक्तिगत ऑफ़लाइन याददाश्त के लिए हैं।",
@@ -237,10 +355,32 @@
         "सहायता, समस्या रिपोर्ट या सुझाव के लिए ईमेल करें: contact@procsctools.in या देखें lebarbook.procsctools.in/support.html",
       err_title: "यह पेज उपलब्ध नहीं है",
       err_desc:
-        "आप जो पेज खोलना चाहते हैं वह मौजूद नहीं है। मुख्य पेज पर जाएँ या हमारी प्राइवेसी पॉलिसी पढ़ें।",
+        "आप जो पेज खोलना चाहते हैं वह मौजूद नहीं है। मुख्य पेज पर जाएँ या Google Play Store खोलें।",
       btn_go_home: "होम पेज पर जाएँ",
     },
   };
+
+  let currentRole = "general";
+
+  function getInviteText() {
+    const lang = document.documentElement.lang === "hi" ? "hi" : "en";
+    return INVITE_MESSAGES[lang][currentRole] || INVITE_MESSAGES[lang].general;
+  }
+
+  function updateInviteUI() {
+    const preview = document.getElementById("invite-preview-text");
+    const waBtn = document.getElementById("share-wa-btn");
+    const text = getInviteText();
+    if (preview) {
+      preview.textContent = text;
+    }
+    if (waBtn) {
+      waBtn.setAttribute(
+        "href",
+        "https://wa.me/?text=" + encodeURIComponent(text)
+      );
+    }
+  }
 
   function getInitialLang() {
     try {
@@ -274,6 +414,8 @@
     try {
       window.localStorage.setItem("lebar_lang", safeLang);
     } catch (_) {}
+
+    updateInviteUI();
   }
 
   function initLang() {
@@ -319,6 +461,29 @@
     });
   }
 
+  async function copyTextSafe(value) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = value;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function initCopyButtons() {
     document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -327,28 +492,7 @@
         const feedbackEl = feedbackId ? document.getElementById(feedbackId) : null;
         if (!value) return;
 
-        let copied = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(value);
-            copied = true;
-          }
-        } catch (_) {}
-
-        if (!copied) {
-          try {
-            const ta = document.createElement("textarea");
-            ta.value = value;
-            ta.setAttribute("readonly", "");
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            copied = document.execCommand("copy");
-            document.body.removeChild(ta);
-          } catch (_) {}
-        }
-
+        const copied = await copyTextSafe(value);
         if (feedbackEl) {
           const isHi = document.documentElement.lang === "hi";
           feedbackEl.textContent = copied
@@ -361,10 +505,64 @@
     });
   }
 
+  function initShareControls() {
+    document.querySelectorAll(".role-pill[data-role]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        currentRole = pill.getAttribute("data-role") || "general";
+        document.querySelectorAll(".role-pill[data-role]").forEach((p) => {
+          p.setAttribute("aria-pressed", p === pill ? "true" : "false");
+        });
+        updateInviteUI();
+      });
+    });
+
+    const nativeBtn = document.getElementById("native-share-btn");
+    const heroShareBtn = document.getElementById("hero-share-btn");
+    const feedbackEl = document.getElementById("share-feedback");
+
+    async function triggerNativeOrCopy() {
+      const text = getInviteText();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Lebar Book",
+            text: text,
+            url: PLAY_STORE_URL,
+          });
+          return;
+        } catch (_) {}
+      }
+      const ok = await copyTextSafe(text);
+      if (feedbackEl) {
+        const isHi = document.documentElement.lang === "hi";
+        feedbackEl.textContent = ok
+          ? isHi
+            ? "शेयर संदेश व Play Store लिंक कॉपी हो गया!"
+            : "Invite message & Play Store link copied!"
+          : PLAY_STORE_URL;
+      }
+    }
+
+    if (nativeBtn) {
+      nativeBtn.addEventListener("click", triggerNativeOrCopy);
+    }
+    if (heroShareBtn) {
+      heroShareBtn.addEventListener("click", () => {
+        const section = document.getElementById("share-app");
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+
+    updateInviteUI();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initLang();
     initScreenSwitcher();
     initMobileMenu();
     initCopyButtons();
+    initShareControls();
   });
 })();

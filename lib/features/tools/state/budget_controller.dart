@@ -11,6 +11,7 @@ import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/tools/data/budget_plan.dart';
 import 'package:lebar_book/features/tools/data/budget_transaction.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:uuid/uuid.dart';
 
 class BudgetCategoryBreakdown {
@@ -629,9 +630,7 @@ class BudgetController extends ChangeNotifier {
       }
     }
     buf.writeln('');
-    buf.write(
-      hindi ? 'हिसाब बनाया गया: Lebar Book App से' : 'Made with Lebar Book App',
-    );
+    buf.write(AppShareService.textShareFooter(hindi: hindi));
     return buf.toString();
   }
 
