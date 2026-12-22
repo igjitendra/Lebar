@@ -1,6 +1,11 @@
 -keepattributes Exceptions,InnerClasses,Signature,Deprecated,SourceFile,LineNumberTable,*Annotation*,EnclosingMethod
 -keep class com.procsctools.lebarbook.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
 -keep class com.google.android.play.core.** { *; }
+-keep class com.google.android.play.core.appupdate.** { *; }
+-keep class com.google.android.play.core.install.** { *; }
+-keep class com.google.android.play.core.review.** { *; }
+-keepnames class com.google.android.play.core.review.ReviewInfo
 -keep class androidx.core.content.FileProvider { *; }
 -keep class androidx.core.content.FileProvider$* { *; }
 -keep class io.flutter.app.** { *; }

@@ -1,25 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/services/app_update_service.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-/// Un-dismissible barrier shown if a mandatory Play Store immediate update was
-/// backed out or interrupted so the user must update to continue.
+/// Un-dismissible barrier shown if a mandatory Play Store update was cancelled,
+/// interrupted, downloaded ready to install, or disallowed inline preconditions.
 class UpdateDialog extends StatefulWidget {
-  const UpdateDialog({super.key, required this.installed});
+  const UpdateDialog({
+    super.key,
+    required this.installed,
+    this.downloadedReady = false,
+  });
 
   final InstalledAppInfo installed;
+  final bool downloadedReady;
 
   static Future<void> showMandatory(
     BuildContext context, {
     required InstalledAppInfo installed,
+    bool downloadedReady = false,
   }) {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => UpdateDialog(installed: installed),
+      builder: (_) =>
+          UpdateDialog(installed: installed, downloadedReady: downloadedReady),
+    );
+  }
+
+  /// Informative manual update check dialog shown from Settings when no inline
+  /// update flow took over the screen (upToDate, notOwned APK, or unavailable).
+  static Future<PlayUpdateResult?> showStatusSheet(
+    BuildContext context, {
+    required InstalledAppInfo installed,
+    required PlayUpdateResult outcome,
+    required Future<PlayUpdateResult> Function() onRetry,
+  }) {
+    return showDialog<PlayUpdateResult>(
+      context: context,
+      builder: (_) => _UpdateStatusDialog(
+        installed: installed,
+        initialOutcome: outcome,
+        onRetry: onRetry,
+      ),
     );
   }
 
@@ -29,13 +57,41 @@ class UpdateDialog extends StatefulWidget {
 
 class _UpdateDialogState extends State<UpdateDialog> {
   bool _busy = false;
+  late bool _downloadedReady = widget.downloadedReady;
   String? _error;
 
-  Future<void> _retryPlayUpdate(AppStrings strings) async {
+  @override
+  void didUpdateWidget(covariant UpdateDialog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.downloadedReady != widget.downloadedReady) {
+      _downloadedReady = widget.downloadedReady;
+    }
+  }
+
+  Future<void> _openPlayStoreSafe(AppStrings strings) async {
+    final opened = await AppUpdateService.openPlayStore();
+    if (!opened && mounted) {
+      await Clipboard.setData(const ClipboardData(text: AppStrings.playStoreUrl));
+      if (mounted) {
+        AppToast.show(context, strings.linkCopiedMsg(AppStrings.playStoreUrl));
+      }
+    }
+  }
+
+  Future<void> _triggerUpdate(AppStrings strings) async {
     setState(() {
       _busy = true;
       _error = null;
     });
+    if (_downloadedReady) {
+      final ok = await AppUpdateService.completeFlexibleUpdate();
+      if (!mounted) return;
+      if (ok) {
+        Navigator.of(context).pop();
+        return;
+      }
+    }
+
     final outcome = await AppUpdateService.checkAndStartImmediateUpdate(
       force: true,
     );
@@ -45,11 +101,29 @@ class _UpdateDialogState extends State<UpdateDialog> {
       Navigator.of(context).pop();
       return;
     }
+    if (outcome == PlayUpdateResult.downloadedReady) {
+      setState(() {
+        _busy = false;
+        _downloadedReady = true;
+      });
+      return;
+    }
+    if (outcome == PlayUpdateResult.storeUpdateAvailable ||
+        outcome == PlayUpdateResult.unavailable) {
+      setState(() {
+        _busy = false;
+        _error = outcome == PlayUpdateResult.unavailable
+            ? strings.updateCheckFailedMsg
+            : null;
+      });
+      if (outcome == PlayUpdateResult.storeUpdateAvailable) {
+        await _openPlayStoreSafe(strings);
+      }
+      return;
+    }
     setState(() {
       _busy = false;
-      _error = outcome == PlayUpdateResult.unavailable
-          ? strings.updateCheckFailedMsg
-          : null;
+      _error = null;
     });
   }
 
@@ -95,7 +169,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          strings.updateAvailableTitle,
+                          _downloadedReady
+                              ? strings.updateReadyTitle
+                              : strings.updateAvailableTitle,
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w900,
@@ -134,7 +210,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   border: Border.all(color: tokens.cardBorder),
                 ),
                 child: Text(
-                  strings.mandatoryUpdateDesc,
+                  _downloadedReady
+                      ? strings.flexibleUpdateReadyDesc
+                      : strings.mandatoryUpdateDesc,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.42,
@@ -158,7 +236,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _busy ? null : AppUpdateService.openPlayStore,
+                      onPressed: _busy
+                          ? null
+                          : () => _openPlayStoreSafe(strings),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 46),
                         maximumSize: const Size(double.infinity, 48),
@@ -181,7 +261,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   Expanded(
                     flex: 2,
                     child: FilledButton(
-                      onPressed: _busy ? null : () => _retryPlayUpdate(strings),
+                      onPressed: _busy ? null : () => _triggerUpdate(strings),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 46),
                         maximumSize: const Size(double.infinity, 48),
@@ -199,7 +279,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                           : FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                strings.updateNow,
+                                _downloadedReady
+                                    ? strings.restartAndInstall
+                                    : strings.updateNow,
                                 maxLines: 1,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w900,
@@ -214,6 +296,137 @@ class _UpdateDialogState extends State<UpdateDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _UpdateStatusDialog extends StatefulWidget {
+  const _UpdateStatusDialog({
+    required this.installed,
+    required this.initialOutcome,
+    required this.onRetry,
+  });
+
+  final InstalledAppInfo installed;
+  final PlayUpdateResult initialOutcome;
+  final Future<PlayUpdateResult> Function() onRetry;
+
+  @override
+  State<_UpdateStatusDialog> createState() => _UpdateStatusDialogState();
+}
+
+class _UpdateStatusDialogState extends State<_UpdateStatusDialog> {
+  late PlayUpdateResult _outcome = widget.initialOutcome;
+  bool _busy = false;
+
+  Future<void> _retry() async {
+    setState(() => _busy = true);
+    try {
+      final res = await widget.onRetry();
+      if (!mounted) return;
+      if (AppUpdateService.requiresMandatoryBarrier(res) ||
+          res == PlayUpdateResult.downloadedReady ||
+          res == PlayUpdateResult.updated) {
+        Navigator.of(context).pop(res);
+        return;
+      }
+      setState(() => _outcome = res);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openPlayStore(AppStrings strings) async {
+    final opened = await AppUpdateService.openPlayStore();
+    if (!opened && mounted) {
+      await Clipboard.setData(const ClipboardData(text: AppStrings.playStoreUrl));
+      if (mounted) {
+        AppToast.show(context, strings.linkCopiedMsg(AppStrings.playStoreUrl));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.watch<SettingsController>().strings;
+    final tokens = context.tokens;
+    final scheme = context.colors;
+    final isUpToDate = _outcome == PlayUpdateResult.upToDate;
+    final isNotOwned = _outcome == PlayUpdateResult.notOwned;
+
+    final Color tint = isUpToDate
+        ? tokens.present
+        : (isNotOwned ? tokens.halfDay : scheme.primary);
+    final IconData icon = isUpToDate
+        ? LucideIcons.circleCheck
+        : (isNotOwned ? LucideIcons.package : LucideIcons.refreshCw);
+    final String bodyText = isUpToDate
+        ? strings.upToDateMsg
+        : (isNotOwned
+              ? strings.updateNotOwnedDesc
+              : (_outcome == PlayUpdateResult.playStoreMissing
+                    ? strings.updatePlayMissingDesc
+                    : strings.updateCheckFailedMsg));
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 19, color: tint),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.checkForUpdates,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  'v${widget.installed.versionName} • ${widget.installed.isPlayStoreInstall ? strings.playSourceLabel : strings.apkSourceLabel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      content: Text(
+        bodyText,
+        style: TextStyle(fontSize: 13.5, height: 1.4, color: scheme.onSurface),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.cancel),
+        ),
+        if (!isUpToDate && !isNotOwned)
+          OutlinedButton(
+            onPressed: _busy ? null : _retry,
+            child: Text(strings.retryCheckLabel),
+          ),
+        FilledButton.icon(
+          onPressed: () => _openPlayStore(strings),
+          icon: const Icon(LucideIcons.externalLink, size: 15),
+          label: Text(strings.openPlayStoreLabel),
+        ),
+      ],
     );
   }
 }

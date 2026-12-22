@@ -11,6 +11,7 @@ import 'package:lebar_book/features/reports_settings/state/settings_controller.d
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/photo_proof_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -139,7 +140,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       splitMemberIds: _splitIds.toList(),
       billPhotoPath: _billPhotoPath,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      AppReviewService.triggerFromContext(context);
+      Navigator.of(context).pop();
+    }
   }
 
   @override

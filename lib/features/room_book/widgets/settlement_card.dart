@@ -10,6 +10,7 @@ import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/room_book/widgets/room_share_card.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -26,7 +27,7 @@ class SettlementCard extends StatelessWidget {
   final RoomSettlementSummary summary;
   final AppStrings strings;
 
-  void _shareWhatsAppText() {
+  Future<void> _shareWhatsAppText(BuildContext context) async {
     final buf = StringBuffer()
       ..writeln(
         '*${room.roomName}* (${AppDateUtils.formatShortDate(DateTime.now(), hindi: strings.hindi)})',
@@ -53,7 +54,10 @@ class SettlementCard extends StatelessWidget {
       ..writeln('')
       ..writeln(strings.brandingFooter);
 
-    Share.share(buf.toString().trim());
+    await Share.share(buf.toString().trim());
+    if (context.mounted) {
+      AppReviewService.triggerFromContext(context, positiveExport: true);
+    }
   }
 
   Future<void> _confirmArchive(BuildContext context) async {
@@ -135,7 +139,7 @@ class SettlementCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: strings.whatsappShareHisab,
-                onPressed: _shareWhatsAppText,
+                onPressed: () => _shareWhatsAppText(context),
                 icon: const Icon(LucideIcons.share2, size: 20),
                 visualDensity: VisualDensity.compact,
               ),
@@ -325,7 +329,7 @@ class SettlementCard extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _shareWhatsAppText,
+                  onPressed: () => _shareWhatsAppText(context),
                   icon: const Icon(LucideIcons.send, size: 17),
                   label: Text(
                     strings.whatsappShareHisab,

@@ -51,9 +51,10 @@ class _HomeShellState extends State<HomeShell>
     _swap = AnimationController(vsync: this, duration: Express.quick, value: 1);
     WidgetsBinding.instance.addObserver(this);
     QuickActionHub.instance.addListener(_scheduleQuickActionCheck);
-    AppLockGate.isLockedNotifier.addListener(_scheduleQuickActionCheck);
-    AppUpdateService.registerMandatoryBlockCallback(
-      _showMandatoryUpdateBarrier,
+    AppLockGate.isLockedNotifier.addListener(_onLockStateChanged);
+    AppUpdateService.registerCallbacks(
+      onMandatoryBlocked: _showMandatoryUpdateBarrier,
+      onFlexibleDownloaded: _showFlexibleDownloadedBarrier,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _attachStoreSync();
@@ -62,6 +63,14 @@ class _HomeShellState extends State<HomeShell>
       unawaited(AppReviewService.markInstallSeenIfNeeded());
       _checkStartupUpdate();
     });
+  }
+
+  void _onLockStateChanged() {
+    _scheduleQuickActionCheck();
+    if (!AppLockGate.isLockedNotifier.value && mounted) {
+      _checkStartupUpdate();
+      unawaited(AppReviewService.resumeDeferredIfAny());
+    }
   }
 
   void _attachStoreSync() {
@@ -180,15 +189,19 @@ class _HomeShellState extends State<HomeShell>
     if (state == AppLifecycleState.resumed && mounted) {
       _syncWidgetsAndConsumeOps();
       _scheduleQuickActionCheck();
+      _checkStartupUpdate();
+      unawaited(AppReviewService.resumeDeferredIfAny());
     }
   }
 
   Future<void> _checkStartupUpdate() async {
+    if (AppLockGate.isLockedNotifier.value) return;
     try {
       final outcome = await AppUpdateService.checkAndStartImmediateUpdate();
-      if (!mounted) return;
-      if (outcome == PlayUpdateResult.cancelled ||
-          outcome == PlayUpdateResult.failed) {
+      if (!mounted || AppLockGate.isLockedNotifier.value) return;
+      if (outcome == PlayUpdateResult.downloadedReady) {
+        await _showFlexibleDownloadedBarrier();
+      } else if (AppUpdateService.requiresMandatoryBarrier(outcome)) {
         await _showMandatoryUpdateBarrier();
       }
     } catch (_) {
@@ -196,13 +209,23 @@ class _HomeShellState extends State<HomeShell>
     }
   }
 
-  Future<void> _showMandatoryUpdateBarrier() async {
+  Future<void> _showMandatoryUpdateBarrier() =>
+      _openUpdateBarrier(downloadedReady: false);
+
+  Future<void> _showFlexibleDownloadedBarrier() =>
+      _openUpdateBarrier(downloadedReady: true);
+
+  Future<void> _openUpdateBarrier({required bool downloadedReady}) async {
     if (!mounted || _showingMandatoryUpdate) return;
     _showingMandatoryUpdate = true;
     try {
       final info = await AppUpdateService.getInstalledAppInfo();
       if (!mounted) return;
-      await UpdateDialog.showMandatory(context, installed: info);
+      await UpdateDialog.showMandatory(
+        context,
+        installed: info,
+        downloadedReady: downloadedReady,
+      );
     } finally {
       _showingMandatoryUpdate = false;
     }
@@ -210,13 +233,13 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   void dispose() {
-    AppUpdateService.registerMandatoryBlockCallback(null);
+    AppUpdateService.registerCallbacks();
     _widgetSyncTimer?.cancel();
     _settingsCtrl?.removeListener(_scheduleWidgetSync);
     _attendanceCtrl?.removeListener(_scheduleWidgetSync);
     _roomCtrl?.removeListener(_scheduleWidgetSync);
     QuickActionHub.instance.removeListener(_scheduleQuickActionCheck);
-    AppLockGate.isLockedNotifier.removeListener(_scheduleQuickActionCheck);
+    AppLockGate.isLockedNotifier.removeListener(_onLockStateChanged);
     WidgetsBinding.instance.removeObserver(this);
     _compact.dispose();
     _toolsSubTabNotifier.dispose();

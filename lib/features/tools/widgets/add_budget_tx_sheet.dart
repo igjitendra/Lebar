@@ -7,6 +7,7 @@ import 'package:lebar_book/features/reports_settings/state/settings_controller.d
 import 'package:lebar_book/features/tools/data/budget_transaction.dart';
 import 'package:lebar_book/features/tools/state/budget_controller.dart';
 import 'package:lebar_book/features/tools/widgets/budget_category_meta.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -122,6 +123,7 @@ class _AddBudgetTxSheetState extends State<AddBudgetTxSheet> {
       );
       if (mounted) {
         HapticFeedback.mediumImpact();
+        AppReviewService.triggerFromContext(context);
         Navigator.of(context).pop();
       }
     } finally {

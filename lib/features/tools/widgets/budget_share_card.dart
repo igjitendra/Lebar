@@ -91,6 +91,9 @@ class _BudgetShareCardDialogState extends State<BudgetShareCardDialog> {
         catName: s.budgetCatLabel,
       ),
     );
+    if (mounted) {
+      AppReviewService.triggerFromContext(context, positiveExport: true);
+    }
   }
 
   Future<void> _copyText() async {

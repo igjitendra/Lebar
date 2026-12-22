@@ -9,6 +9,7 @@ import 'package:lebar_book/features/reports_settings/state/settings_controller.d
 import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/tools/data/udhaar_entry.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -123,6 +124,7 @@ class _AddUdhaarSheetState extends State<AddUdhaarSheet> {
     );
     if (!mounted) return;
     AppToast.show(context, strings.entrySavedMsg);
+    AppReviewService.triggerFromContext(context);
     Navigator.of(context).pop();
   }
 

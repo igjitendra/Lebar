@@ -492,12 +492,28 @@ class AppStrings {
       : 'Could not check Play Store updates — verify internet and Google Play.';
   String get updateAvailableTitle =>
       hindi ? 'नया अपडेट ज़रूरी है!' : 'Update Required!';
+  String get updateReadyTitle =>
+      hindi ? 'अपडेट इंस्टॉल करने को तैयार!' : 'Update Ready to Install!';
   String get mandatoryUpdateDesc => hindi
       ? 'नए सुधार व सुरक्षा के लिए ऐप को आगे चलाने से पहले Google Play Store से अपडेट करना ज़रूरी है।'
       : 'Please install the latest update from Google Play Store to continue using Lebar Book.';
+  String get flexibleUpdateReadyDesc => hindi
+      ? 'नया अपडेट डाउनलोड हो चुका है। बदलाव लागू करने के लिए रीस्टार्ट दबाएँ।'
+      : 'The latest update has finished downloading. Tap below to restart and finish installing.';
+  String get restartAndInstall =>
+      hindi ? 'रीस्टार्ट व इंस्टॉल करें' : 'Restart & Install';
   String get updateNow => hindi ? 'अभी अपडेट करें' : 'Update Now';
   String get openPlayStoreLabel =>
       hindi ? 'Play Store खोलें' : 'Open Play Store';
+  String get playSourceLabel => hindi ? 'Google Play Store' : 'Google Play Store';
+  String get apkSourceLabel => hindi ? 'डायरेक्ट APK इंस्टॉल' : 'Direct APK Install';
+  String get updateNotOwnedDesc => hindi
+      ? 'यह बिल्ड Google Play Store से डाउनलोड नहीं हुआ है — Play ऑटो-अपडेट सिर्फ Play Store वर्ज़न पर काम करता है।'
+      : 'This build was not installed from Google Play Store — Play auto-updates only run on Play Store installs.';
+  String get updatePlayMissingDesc => hindi
+      ? 'इस फोन में Google Play Store उपलब्ध नहीं मिला। नीचे से लिंक खोलें या बाद में प्रयास करें।'
+      : 'Google Play Store could not be reached on this device. Open Play Store link below or retry.';
+  String get retryCheckLabel => hindi ? 'दोबारा जांचें' : 'Retry';
 
   // Home Screen Widgets & App Icon Quick Actions
   String get widgetsSectionTitle => hindi
@@ -783,8 +799,17 @@ class AppStrings {
   String get rateAppTitle =>
       hindi ? 'Play Store पर रेटिंग दें' : 'Rate on Play Store';
   String get rateAppSub => hindi
-      ? 'ऐप पसंद आया? 5-स्टार रिव्यू देकर मदद करें'
+      ? 'ऐप पसंद आया? रिव्यू देकर मदद करें'
       : 'Enjoying Lebar Book? Leave a quick rating';
+  String get reviewPopupTitle =>
+      hindi ? 'लेबर बुक कैसा लग रहा है?' : 'Enjoying Lebar Book?';
+  String get reviewPopupDesc => hindi
+      ? 'Play Store पर आपकी 1 रेटिंग से हम ऐप को हमेशा मुफ़्त और बेहतर बनाए रख पाते हैं।'
+      : 'Your quick rating on Google Play keeps Lebar Book free and improving.';
+  String get reviewRateNowBtn =>
+      hindi ? 'Google Play पर रेटिंग दें' : 'Rate on Google Play';
+  String get reviewFeedbackBtn => hindi ? 'सुझाव भेजें' : 'Send Feedback';
+  String get reviewLaterBtn => hindi ? 'बाद में' : 'Later';
   String get emailSupportTitle =>
       hindi ? 'सपोर्ट ईमेल (Support)' : 'Support Email';
   String get websiteSupportTitle =>

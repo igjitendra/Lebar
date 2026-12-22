@@ -6,6 +6,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/app/lebar_app.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/widgets/qr_code_box.dart';
+import 'package:lebar_book/core/widgets/review_prompt_dialog.dart';
 import 'package:lebar_book/core/widgets/update_dialog.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/features/lebar_book/pages/lebar_book_page.dart';
@@ -412,7 +413,7 @@ void main() {
     expect(rateAppFinder, findsOneWidget);
 
     final footerFinder = find.text(
-      'Lebar Book v1.0.18 • 100% ऑफ़लाइन व सुरक्षित',
+      'Lebar Book v1.0.19 • 100% ऑफ़लाइन व सुरक्षित',
     );
     await tester.scrollUntilVisible(
       footerFinder,
@@ -523,5 +524,75 @@ void main() {
     );
     expect(tester.getSize(updateBtn).height, lessThanOrEqualTo(50.0));
     expect(tester.getSize(playBtn).height, lessThanOrEqualTo(50.0));
+
+    // Verify Flexible downloaded-ready UpdateDialog renders Restart & Install CTA cleanly.
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>.value(
+        value: settings,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: UpdateDialog(
+              downloadedReady: true,
+              installed: InstalledAppInfo(
+                versionName: '1.0.19',
+                versionCode: 9,
+                packageName: 'com.procsctools.lebarbook',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('अपडेट इंस्टॉल करने को तैयार!'), findsOneWidget);
+    expect(find.text('रीस्टार्ट व इंस्टॉल करें'), findsOneWidget);
+
+    // Verify Settings manual update status sheet & neutral ReviewPromptDialog.
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>.value(
+        value: settings,
+        child: MaterialApp(
+          home: Builder(
+            builder: (ctx) => Scaffold(
+              body: Column(
+                children: [
+                  ElevatedButton(
+                    onPressed: () => UpdateDialog.showStatusSheet(
+                      ctx,
+                      installed: const InstalledAppInfo(
+                        versionName: '1.0.19',
+                        versionCode: 9,
+                        packageName: 'com.procsctools.lebarbook',
+                      ),
+                      outcome: PlayUpdateResult.notOwned,
+                      onRetry: () async => PlayUpdateResult.notOwned,
+                    ),
+                    child: const Text('StatusSheet'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => ReviewPromptDialog.show(ctx),
+                    child: const Text('ReviewDialog'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('StatusSheet'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('डायरेक्ट APK इंस्टॉल'), findsOneWidget);
+    await tester.tap(find.text('रद्द करें'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ReviewDialog'));
+    await tester.pumpAndSettle();
+    expect(find.text('लेबर बुक कैसा लग रहा है?'), findsOneWidget);
+    expect(find.text('सुझाव भेजें'), findsOneWidget);
+    await tester.tap(find.text('बाद में'));
+    await tester.pumpAndSettle();
   });
 }

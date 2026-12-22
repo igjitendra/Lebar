@@ -69,9 +69,10 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool _busyBackup = false;
   bool _checkingUpdates = false;
+  bool _openingReview = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.18',
-    versionCode: 8,
+    versionName: '1.0.19',
+    versionCode: 9,
     packageName: 'com.procsctools.lebarbook',
   );
 
@@ -96,6 +97,44 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() => _appInfo = info);
   }
 
+  Future<void> _handleUpdateOutcome(
+    PlayUpdateResult outcome,
+    AppStrings strings, {
+    required bool allowStatusSheet,
+  }) async {
+    if (!mounted) return;
+    if (outcome == PlayUpdateResult.downloadedReady) {
+      await UpdateDialog.showMandatory(
+        context,
+        installed: _appInfo,
+        downloadedReady: true,
+      );
+      return;
+    }
+    if (AppUpdateService.requiresMandatoryBarrier(outcome)) {
+      await UpdateDialog.showMandatory(context, installed: _appInfo);
+      return;
+    }
+    if (outcome == PlayUpdateResult.updated) {
+      AppToast.show(context, strings.upToDateMsg);
+      return;
+    }
+    if (outcome == PlayUpdateResult.inProgress) {
+      AppToast.show(context, strings.checkingUpdates);
+      return;
+    }
+    if (!allowStatusSheet) return;
+    final retried = await UpdateDialog.showStatusSheet(
+      context,
+      installed: _appInfo,
+      outcome: outcome,
+      onRetry: () => AppUpdateService.checkAndStartImmediateUpdate(force: true),
+    );
+    if (retried != null && mounted) {
+      await _handleUpdateOutcome(retried, strings, allowStatusSheet: false);
+    }
+  }
+
   Future<void> _checkForUpdates() async {
     final strings = context.read<SettingsController>().strings;
     setState(() => _checkingUpdates = true);
@@ -103,27 +142,22 @@ class _SettingsPageState extends State<SettingsPage> {
       final outcome = await AppUpdateService.checkAndStartImmediateUpdate(
         force: true,
       );
+      final info = await AppUpdateService.getInstalledAppInfo();
       if (!mounted) return;
-      if (outcome == PlayUpdateResult.cancelled ||
-          outcome == PlayUpdateResult.failed) {
-        await UpdateDialog.showMandatory(context, installed: _appInfo);
-      } else if (outcome == PlayUpdateResult.upToDate) {
-        AppToast.show(context, strings.upToDateMsg);
-      } else if (outcome == PlayUpdateResult.unavailable) {
-        AppToast.show(context, strings.updateCheckFailedMsg, isError: true);
-      }
+      setState(() => _appInfo = info);
+      await _handleUpdateOutcome(outcome, strings, allowStatusSheet: true);
     } finally {
       if (mounted) setState(() => _checkingUpdates = false);
     }
   }
 
   Future<void> _openPlayStoreReview() async {
-    final strings = context.read<SettingsController>().strings;
-    final opened = await AppReviewService.openPlayStoreForRating();
-    if (!opened) {
-      await Clipboard.setData(const ClipboardData(text: AppStrings.playStoreUrl));
-      if (!mounted) return;
-      AppToast.show(context, strings.linkCopiedMsg(AppStrings.playStoreUrl));
+    if (_openingReview) return;
+    setState(() => _openingReview = true);
+    try {
+      await AppReviewService.requestManualReview(context);
+    } finally {
+      if (mounted) setState(() => _openingReview = false);
     }
   }
 
@@ -636,7 +670,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     tint: tokens.halfDay,
                     title: strings.rateAppTitle,
                     subtitle: strings.rateAppSub,
-                    trailing: const Icon(LucideIcons.externalLink, size: 17),
+                    trailing: _openingReview
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(LucideIcons.externalLink, size: 17),
                     onTap: _openPlayStoreReview,
                   ),
                   ExpressGroupTile(

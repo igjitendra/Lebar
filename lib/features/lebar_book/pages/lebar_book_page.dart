@@ -17,6 +17,7 @@ import 'package:lebar_book/features/reports_settings/pages/settings_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/reports_settings/widgets/attendance_share_card.dart';
 import 'package:lebar_book/features/reports_settings/widgets/salary_setup_sheet.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -477,6 +478,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   AttendanceStatus.present,
                                   settings,
                                 );
+                                AppReviewService.triggerFromContext(context);
                               },
                             ),
                           ),
@@ -495,6 +497,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   AttendanceStatus.halfDay,
                                   settings,
                                 );
+                                AppReviewService.triggerFromContext(context);
                               },
                             ),
                           ),
@@ -513,6 +516,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   AttendanceStatus.paidHoliday,
                                   settings,
                                 );
+                                AppReviewService.triggerFromContext(context);
                               },
                             ),
                           ),
@@ -530,6 +534,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   AttendanceStatus.absent,
                                   settings,
                                 );
+                                AppReviewService.triggerFromContext(context);
                               },
                             ),
                           ),
@@ -557,6 +562,9 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                             1,
                                             settings,
                                           );
+                                          AppReviewService.triggerFromContext(
+                                            context,
+                                          );
                                         },
                                       ),
                                       const SizedBox(width: 6),
@@ -569,6 +577,9 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                           attendance.quickAddTodayOt(
                                             2,
                                             settings,
+                                          );
+                                          AppReviewService.triggerFromContext(
+                                            context,
                                           );
                                         },
                                       ),
@@ -583,6 +594,9 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                           attendance.quickAddTodayOt(
                                             halfShiftHours,
                                             settings,
+                                          );
+                                          AppReviewService.triggerFromContext(
+                                            context,
                                           );
                                         },
                                       ),

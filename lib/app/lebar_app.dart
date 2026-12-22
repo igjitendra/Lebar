@@ -5,10 +5,13 @@ import 'package:lebar_book/app/home_shell.dart';
 import 'package:lebar_book/app/theme/app_theme.dart';
 import 'package:lebar_book/features/onboarding/pages/onboarding_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
+import 'package:lebar_book/services/app_review_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:provider/provider.dart';
 
 class LebarApp extends StatefulWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
   const LebarApp({super.key});
 
   @override
@@ -19,6 +22,7 @@ class _LebarAppState extends State<LebarApp> {
   @override
   void initState() {
     super.initState();
+    AppReviewService.attachNavigatorKey(LebarApp.navigatorKey);
     WidgetBridgeService.initialize();
   }
 
@@ -27,6 +31,7 @@ class _LebarAppState extends State<LebarApp> {
     final settings = context.watch<SettingsController>();
 
     return MaterialApp(
+      navigatorKey: LebarApp.navigatorKey,
       title: 'Lebar Book',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(settings.accentColor),

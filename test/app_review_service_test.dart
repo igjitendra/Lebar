@@ -1,10 +1,13 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/core/database/local_store.dart';
+import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/services/app_review_service.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,10 +41,22 @@ void main() {
   });
 
   group('AppReviewService (Play In-App Review)', () {
-    test('parsePlayReviewResult maps platform outcomes accurately', () {
+    test('parsePlayReviewResult & parseNativeResponse map outcomes accurately', () {
+      expect(
+        AppReviewService.parsePlayReviewResult('shown'),
+        PlayReviewResult.shown,
+      );
       expect(
         AppReviewService.parsePlayReviewResult('completed'),
-        PlayReviewResult.completed,
+        PlayReviewResult.shown,
+      );
+      expect(
+        AppReviewService.parsePlayReviewResult('silent'),
+        PlayReviewResult.silent,
+      );
+      expect(
+        AppReviewService.parsePlayReviewResult('deferred'),
+        PlayReviewResult.deferred,
       );
       expect(
         AppReviewService.parsePlayReviewResult('unavailable'),
@@ -51,18 +66,34 @@ void main() {
         AppReviewService.parsePlayReviewResult(null),
         PlayReviewResult.unavailable,
       );
+
+      final parsedMap = AppReviewService.parseNativeResponse({
+        'status': 'silent',
+        'elapsedMs': 64,
+        'isPlayInstall': true,
+      });
+      expect(parsedMap.result, PlayReviewResult.silent);
+      expect(parsedMap.elapsedMs, 64);
+      expect(parsedMap.isPlayInstall, isTrue);
     });
 
-    test('eligibility respects activity threshold, install age, cooldown & cap', () {
-      final now = DateTime(2026, 12, 20, 14, 0);
-      final twoDaysAgoMs = now
-          .subtract(const Duration(days: 2))
-          .millisecondsSinceEpoch;
-      final oneDayAgoMs = now
-          .subtract(const Duration(days: 1))
-          .millisecondsSinceEpoch;
+    test('eligibility respects immediate value milestones, 30d cooldown & cap', () {
+      final now = DateTime(2026, 12, 22, 14, 0);
 
-      // New user with low activity: not eligible.
+      // Low activity: not eligible.
+      expect(
+        AppReviewService.isEligibleForAutoPrompt(
+          activityCount: 1,
+          positiveActions: 1,
+          firstSeenMs: now.millisecondsSinceEpoch,
+          lastPromptMs: 0,
+          promptCount: 0,
+          now: now,
+        ),
+        isFalse,
+      );
+
+      // Exported PDF/Card after >= 2 logged entries: eligible immediately on Day 0.
       expect(
         AppReviewService.isEligibleForAutoPrompt(
           activityCount: 2,
@@ -72,14 +103,14 @@ void main() {
           promptCount: 0,
           now: now,
         ),
-        isFalse,
+        isTrue,
       );
 
-      // Exported PDF/Card after >= 3 logged entries: eligible immediately.
+      // Sustained usage (>= 4 entries) even without export: eligible on Day 0.
       expect(
         AppReviewService.isEligibleForAutoPrompt(
-          activityCount: 3,
-          positiveActions: 1,
+          activityCount: 4,
+          positiveActions: 0,
           firstSeenMs: now.millisecondsSinceEpoch,
           lastPromptMs: 0,
           promptCount: 0,
@@ -88,40 +119,14 @@ void main() {
         isTrue,
       );
 
-      // 5 entries on day 1 (< 2 days): waits until 2 days install age.
-      expect(
-        AppReviewService.isEligibleForAutoPrompt(
-          activityCount: 5,
-          positiveActions: 0,
-          firstSeenMs: oneDayAgoMs,
-          lastPromptMs: 0,
-          promptCount: 0,
-          now: now,
-        ),
-        isFalse,
-      );
-
-      // 5 entries after >= 2 days: eligible.
-      expect(
-        AppReviewService.isEligibleForAutoPrompt(
-          activityCount: 5,
-          positiveActions: 0,
-          firstSeenMs: twoDaysAgoMs,
-          lastPromptMs: 0,
-          promptCount: 0,
-          now: now,
-        ),
-        isTrue,
-      );
-
-      // Inside 45-day cooldown: blocked.
+      // Inside 30-day cooldown: blocked.
       expect(
         AppReviewService.isEligibleForAutoPrompt(
           activityCount: 20,
           positiveActions: 3,
-          firstSeenMs: twoDaysAgoMs,
+          firstSeenMs: now.millisecondsSinceEpoch,
           lastPromptMs: now
-              .subtract(const Duration(days: 44))
+              .subtract(const Duration(days: 29))
               .millisecondsSinceEpoch,
           promptCount: 1,
           now: now,
@@ -129,14 +134,14 @@ void main() {
         isFalse,
       );
 
-      // After 45 days cooldown & under max cap: eligible again.
+      // After 30 days cooldown & under max cap: eligible again.
       expect(
         AppReviewService.isEligibleForAutoPrompt(
           activityCount: 20,
           positiveActions: 3,
-          firstSeenMs: twoDaysAgoMs,
+          firstSeenMs: now.millisecondsSinceEpoch,
           lastPromptMs: now
-              .subtract(const Duration(days: 45))
+              .subtract(const Duration(days: 30))
               .millisecondsSinceEpoch,
           promptCount: 2,
           now: now,
@@ -149,7 +154,7 @@ void main() {
         AppReviewService.isEligibleForAutoPrompt(
           activityCount: 40,
           positiveActions: 5,
-          firstSeenMs: twoDaysAgoMs,
+          firstSeenMs: now.millisecondsSinceEpoch,
           lastPromptMs: now
               .subtract(const Duration(days: 90))
               .millisecondsSinceEpoch,
@@ -161,19 +166,19 @@ void main() {
     });
 
     test(
-      'maybeTriggerAfterMilestone invokes native review once per session and persists count only when completed',
+      'maybeTriggerAfterMilestone invokes native review once per session and persists count only when shown',
       () async {
         var nativeCalls = 0;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (call) async {
               if (call.method == 'requestInAppReview') {
                 nativeCalls += 1;
-                return 'completed';
+                return {'status': 'shown', 'elapsedMs': 950, 'isPlayInstall': true};
               }
               return null;
             });
 
-        final t0 = DateTime(2026, 12, 20, 12, 0);
+        final t0 = DateTime(2026, 12, 22, 12, 0);
         final first = await AppReviewService.maybeTriggerAfterMilestone(
           activityCount: 4,
           positiveExport: true,
@@ -205,12 +210,12 @@ void main() {
     );
 
     test(
-      'unavailable response (offline/sideloaded) does not consume lifetime quota',
+      'silent or unavailable response without fallback dialog does not consume lifetime quota',
       () async {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (call) async {
               if (call.method == 'requestInAppReview') {
-                return 'unavailable';
+                return {'status': 'silent', 'elapsedMs': 42, 'isPlayInstall': true};
               }
               return null;
             });
@@ -221,11 +226,66 @@ void main() {
           delay: Duration.zero,
           allowInTests: true,
           forcePlatformCall: true,
-          now: DateTime(2026, 12, 20, 12, 0),
+          allowFallbackDialog: false,
+          now: DateTime(2026, 12, 22, 12, 0),
         );
         expect(fired, isFalse);
         expect(LocalStore.setting<int>('reviewPromptCount', 0), 0);
         expect(LocalStore.setting<int>('reviewLastPromptMs', 0), 0);
+      },
+    );
+
+    testWidgets(
+      'fallback ReviewPromptDialog appears via navigatorKey when native review returns silent',
+      (tester) async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              if (call.method == 'requestInAppReview') {
+                return {'status': 'silent', 'elapsedMs': 38, 'isPlayInstall': true};
+              }
+              return null;
+            });
+
+        final navKey = GlobalKey<NavigatorState>();
+        AppReviewService.attachNavigatorKey(navKey);
+        final settings = SettingsController()..load();
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<SettingsController>.value(
+            value: settings,
+            child: MaterialApp(
+              navigatorKey: navKey,
+              home: const Scaffold(body: SizedBox.shrink()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final triggerFuture = AppReviewService.maybeTriggerAfterMilestone(
+          activityCount: 4,
+          positiveExport: true,
+          delay: Duration.zero,
+          allowInTests: true,
+          forcePlatformCall: true,
+          now: DateTime(2026, 12, 22, 12, 0),
+        );
+
+        for (var i = 0; i < 15; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+          if (find.text('लेबर बुक कैसा लग रहा है?').evaluate().isNotEmpty) {
+            break;
+          }
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('लेबर बुक कैसा लग रहा है?'), findsOneWidget);
+        expect(LocalStore.setting<int>('reviewFallbackCount', 0), 1);
+
+        await tester.tap(find.text('बाद में'));
+        await tester.pumpAndSettle();
+        expect(await triggerFuture, isTrue);
       },
     );
   });

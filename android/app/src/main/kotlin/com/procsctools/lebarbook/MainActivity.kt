@@ -9,13 +9,22 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.view.WindowManager
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.pm.PackageInfoCompat
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallException
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallErrorCode
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewManagerFactory
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -28,27 +37,72 @@ class MainActivity : FlutterFragmentActivity() {
     private val updaterChannel = "lebar_book/updater"
     private val widgetsChannelName = "lebar_book/widgets"
     private val reqPostNotif = 4082
-    private val reqImmediateUpdate = 4083
+
     private var updaterChannelRef: MethodChannel? = null
     private var pendingUpdateResult: MethodChannel.Result? = null
+    private var activeUpdateFlowType: Int = AppUpdateType.IMMEDIATE
+    private var isActivityResumed: Boolean = false
+    private var reviewFlowInFlight: Boolean = false
+    private var reviewSawFocusLoss: Boolean = false
+
     private val appUpdateManager: AppUpdateManager by lazy {
         AppUpdateManagerFactory.create(applicationContext)
     }
+
+    private val updateLauncher: ActivityResultLauncher<IntentSenderRequest> =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { activityResult ->
+            val callback = pendingUpdateResult
+            pendingUpdateResult = null
+            val wasImmediate = activeUpdateFlowType == AppUpdateType.IMMEDIATE
+            when (activityResult.resultCode) {
+                Activity.RESULT_OK -> {
+                    callback?.success(if (wasImmediate) "updated" else "inProgress")
+                }
+                Activity.RESULT_CANCELED -> {
+                    if (callback != null) {
+                        callback.success(if (wasImmediate) "cancelled" else "upToDate")
+                    } else if (wasImmediate) {
+                        updaterChannelRef?.invokeMethod("onImmediateUpdateBlocked", null)
+                    }
+                }
+                else -> {
+                    if (callback != null) {
+                        callback.success("failed")
+                    } else if (wasImmediate) {
+                        updaterChannelRef?.invokeMethod("onImmediateUpdateBlocked", null)
+                    }
+                }
+            }
+        }
+
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            updaterChannelRef?.invokeMethod("onFlexibleUpdateDownloaded", null)
+        }
+    }
+
     private var widgetsChannel: MethodChannel? = null
     private var pendingQuickAction: String? = null
 
     override fun onResume() {
         super.onResume()
+        isActivityResumed = true
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                updaterChannelRef?.invokeMethod("onFlexibleUpdateDownloaded", null)
+                return@addOnSuccessListener
+            }
             if (info.updateAvailability() ==
                 UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
             ) {
                 try {
+                    activeUpdateFlowType = AppUpdateType.IMMEDIATE
                     appUpdateManager.startUpdateFlowForResult(
                         info,
-                        this,
-                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
-                        reqImmediateUpdate,
+                        updateLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE)
+                            .setAllowAssetPackDeletion(true)
+                            .build(),
                     )
                 } catch (_: Exception) {
                 }
@@ -58,22 +112,27 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == reqImmediateUpdate) {
-            val callback = pendingUpdateResult
-            pendingUpdateResult = null
-            if (callback != null) {
-                when (resultCode) {
-                    Activity.RESULT_OK -> callback.success("updated")
-                    Activity.RESULT_CANCELED -> callback.success("cancelled")
-                    else -> callback.success("failed")
-                }
-            } else if (resultCode != Activity.RESULT_OK) {
-                updaterChannelRef?.invokeMethod("onImmediateUpdateBlocked", null)
-            }
+    override fun onPause() {
+        isActivityResumed = false
+        if (reviewFlowInFlight) {
+            reviewSawFocusLoss = true
         }
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && reviewFlowInFlight) {
+            reviewSawFocusLoss = true
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            appUpdateManager.unregisterListener(installStateListener)
+        } catch (_: Exception) {
+        }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -101,8 +160,37 @@ class MainActivity : FlutterFragmentActivity() {
         return null
     }
 
+    private fun installingPackage(): String? {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                packageManager.getInstallSourceInfo(packageName).installingPackageName
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getInstallerPackageName(packageName)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun isPlayStoreInstall(): Boolean = installingPackage() == "com.android.vending"
+
+    private fun mapUpdateException(ex: Exception?): String {
+        val code = (ex as? InstallException)?.errorCode
+        return when (code) {
+            InstallErrorCode.ERROR_APP_NOT_OWNED -> "notOwned"
+            InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND -> "playStoreMissing"
+            else -> if (!isPlayStoreInstall()) "notOwned" else "unavailable"
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        try {
+            appUpdateManager.registerListener(installStateListener)
+        } catch (_: Exception) {
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, securityChannel)
             .setMethodCallHandler { call, result ->
@@ -152,141 +240,242 @@ class MainActivity : FlutterFragmentActivity() {
         val uChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
         updaterChannelRef = uChannel
         uChannel.setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "getAppInfo" -> {
-                        try {
-                            val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                packageManager.getPackageInfo(
-                                    packageName,
-                                    PackageManager.PackageInfoFlags.of(0),
-                                )
-                            } else {
-                                @Suppress("DEPRECATION")
-                                packageManager.getPackageInfo(packageName, 0)
-                            }
-                            result.success(
-                                mapOf(
-                                    "versionName" to (pkgInfo.versionName ?: "1.0.18"),
-                                    "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
-                                    "packageName" to packageName,
-                                    "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
-                                ),
+            when (call.method) {
+                "getAppInfo" -> {
+                    try {
+                        val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getPackageInfo(
+                                packageName,
+                                PackageManager.PackageInfoFlags.of(0),
                             )
-                        } catch (e: Exception) {
-                            result.error("APP_INFO_FAILED", e.message, null)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getPackageInfo(packageName, 0)
                         }
-                    }
-                    "checkAndStartPlayUpdate" -> {
-                        if (pendingUpdateResult != null) {
-                            result.success("inProgress")
-                            return@setMethodCallHandler
-                        }
-                        appUpdateManager.appUpdateInfo
-                            .addOnSuccessListener { info ->
-                                val availability = info.updateAvailability()
-                                val shouldStart =
-                                    (availability == UpdateAvailability.UPDATE_AVAILABLE &&
-                                        info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) ||
-                                        availability ==
-                                        UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
-                                if (shouldStart) {
-                                    pendingUpdateResult = result
-                                    try {
-                                        val started = appUpdateManager.startUpdateFlowForResult(
-                                            info,
-                                            this@MainActivity,
-                                            AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE)
-                                                .build(),
-                                            reqImmediateUpdate,
-                                        )
-                                        if (!started) {
-                                            pendingUpdateResult = null
-                                            result.success("failed")
-                                        }
-                                    } catch (_: Exception) {
-                                        pendingUpdateResult = null
-                                        result.success("failed")
-                                    }
-                                } else if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
-                                    result.success("upToDate")
-                                } else {
-                                    result.success("unavailable")
-                                }
-                            }
-                            .addOnFailureListener {
-                                result.success("unavailable")
-                            }
-                    }
-                    "requestInAppReview" -> {
-                        try {
-                            val manager = ReviewManagerFactory.create(applicationContext)
-                            manager.requestReviewFlow().addOnCompleteListener { request ->
-                                if (!request.isSuccessful) {
-                                    result.success("unavailable")
-                                    return@addOnCompleteListener
-                                }
-                                val reviewInfo = request.result
-                                if (isFinishing || isDestroyed) {
-                                    result.success("unavailable")
-                                    return@addOnCompleteListener
-                                }
-                                try {
-                                    manager.launchReviewFlow(this@MainActivity, reviewInfo)
-                                        .addOnCompleteListener {
-                                            result.success("completed")
-                                        }
-                                } catch (_: Exception) {
-                                    result.success("unavailable")
-                                }
-                            }
-                        } catch (_: Exception) {
-                            result.success("unavailable")
-                        }
-                    }
-                    "openPlayStore" -> {
-                        val marketUri = Uri.parse("market://details?id=$packageName")
-                        val webUri = Uri.parse(
-                            "https://play.google.com/store/apps/details?id=$packageName",
+                        val installer = installingPackage() ?: ""
+                        result.success(
+                            mapOf(
+                                "versionName" to (pkgInfo.versionName ?: "1.0.19"),
+                                "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
+                                "packageName" to packageName,
+                                "installerPackage" to installer,
+                                "isPlayStoreInstall" to (installer == "com.android.vending"),
+                                "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
+                            ),
                         )
-                        try {
-                            startActivity(
-                                Intent(Intent.ACTION_VIEW, marketUri).apply {
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                },
-                            )
-                            result.success(true)
-                        } catch (_: Exception) {
-                            try {
-                                startActivity(
-                                    Intent(Intent.ACTION_VIEW, webUri).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    },
-                                )
-                                result.success(true)
-                            } catch (_: Exception) {
-                                result.success(false)
-                            }
-                        }
+                    } catch (e: Exception) {
+                        result.error("APP_INFO_FAILED", e.message, null)
                     }
-                    "openUrl" -> {
-                        val url = call.argument<String>("url")?.trim()
-                        if (url.isNullOrEmpty()) {
-                            result.success(false)
-                            return@setMethodCallHandler
-                        }
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            startActivity(intent)
-                            result.success(true)
-                        } catch (_: Exception) {
-                            result.success(false)
-                        }
-                    }
-                    else -> result.notImplemented()
                 }
+                "checkAndStartPlayUpdate" -> {
+                    if (pendingUpdateResult != null) {
+                        result.success("inProgress")
+                        return@setMethodCallHandler
+                    }
+                    if (!isActivityResumed || isFinishing || isDestroyed) {
+                        result.success("deferred")
+                        return@setMethodCallHandler
+                    }
+                    appUpdateManager.appUpdateInfo
+                        .addOnSuccessListener { info ->
+                            if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                                result.success("downloadedReady")
+                                return@addOnSuccessListener
+                            }
+                            val availability = info.updateAvailability()
+                            val immediateAllowed = info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                            val flexibleAllowed = info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+
+                            val targetType: Int? = when {
+                                availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS ->
+                                    AppUpdateType.IMMEDIATE
+                                availability == UpdateAvailability.UPDATE_AVAILABLE && immediateAllowed ->
+                                    AppUpdateType.IMMEDIATE
+                                availability == UpdateAvailability.UPDATE_AVAILABLE && flexibleAllowed ->
+                                    AppUpdateType.FLEXIBLE
+                                else -> null
+                            }
+
+                            if (targetType != null) {
+                                if (!isActivityResumed || isFinishing || isDestroyed) {
+                                    result.success("deferred")
+                                    return@addOnSuccessListener
+                                }
+                                activeUpdateFlowType = targetType
+                                pendingUpdateResult = result
+                                try {
+                                    val started = appUpdateManager.startUpdateFlowForResult(
+                                        info,
+                                        updateLauncher,
+                                        AppUpdateOptions.newBuilder(targetType)
+                                            .setAllowAssetPackDeletion(true)
+                                            .build(),
+                                    )
+                                    if (!started) {
+                                        pendingUpdateResult = null
+                                        result.success(
+                                            if (availability == UpdateAvailability.UPDATE_AVAILABLE) {
+                                                "storeUpdateAvailable"
+                                            } else {
+                                                "failed"
+                                            },
+                                        )
+                                    }
+                                } catch (_: Exception) {
+                                    pendingUpdateResult = null
+                                    result.success(
+                                        if (availability == UpdateAvailability.UPDATE_AVAILABLE) {
+                                            "storeUpdateAvailable"
+                                        } else {
+                                            "failed"
+                                        },
+                                    )
+                                }
+                            } else if (availability == UpdateAvailability.UPDATE_AVAILABLE) {
+                                result.success("storeUpdateAvailable")
+                            } else if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
+                                result.success("upToDate")
+                            } else {
+                                result.success(if (isPlayStoreInstall()) "unavailable" else "notOwned")
+                            }
+                        }
+                        .addOnFailureListener { ex ->
+                            result.success(mapUpdateException(ex))
+                        }
+                }
+                "completeFlexibleUpdate" -> {
+                    try {
+                        appUpdateManager.completeUpdate()
+                            .addOnSuccessListener { result.success(true) }
+                            .addOnFailureListener { result.success(false) }
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
+                "requestInAppReview" -> {
+                    if (!isActivityResumed || isFinishing || isDestroyed) {
+                        result.success(
+                            mapOf(
+                                "status" to "deferred",
+                                "elapsedMs" to 0L,
+                                "isPlayInstall" to isPlayStoreInstall(),
+                            ),
+                        )
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val manager = ReviewManagerFactory.create(this@MainActivity)
+                        manager.requestReviewFlow().addOnCompleteListener { request ->
+                            if (!request.isSuccessful) {
+                                val errCode = (request.exception as? ReviewException)?.errorCode
+                                val status = if (errCode == -1) "playStoreMissing" else "unavailable"
+                                result.success(
+                                    mapOf(
+                                        "status" to status,
+                                        "elapsedMs" to 0L,
+                                        "isPlayInstall" to isPlayStoreInstall(),
+                                    ),
+                                )
+                                return@addOnCompleteListener
+                            }
+                            val reviewInfo = request.result
+                            if (!isActivityResumed || isFinishing || isDestroyed) {
+                                result.success(
+                                    mapOf(
+                                        "status" to "deferred",
+                                        "elapsedMs" to 0L,
+                                        "isPlayInstall" to isPlayStoreInstall(),
+                                    ),
+                                )
+                                return@addOnCompleteListener
+                            }
+                            reviewFlowInFlight = true
+                            reviewSawFocusLoss = false
+                            val startMs = SystemClock.elapsedRealtime()
+                            try {
+                                manager.launchReviewFlow(this@MainActivity, reviewInfo)
+                                    .addOnCompleteListener {
+                                        val elapsedMs = SystemClock.elapsedRealtime() - startMs
+                                        val wasShown = reviewSawFocusLoss || elapsedMs >= 650L
+                                        reviewFlowInFlight = false
+                                        reviewSawFocusLoss = false
+                                        result.success(
+                                            mapOf(
+                                                "status" to if (wasShown) "shown" else "silent",
+                                                "elapsedMs" to elapsedMs,
+                                                "isPlayInstall" to isPlayStoreInstall(),
+                                            ),
+                                        )
+                                    }
+                            } catch (_: Exception) {
+                                reviewFlowInFlight = false
+                                reviewSawFocusLoss = false
+                                result.success(
+                                    mapOf(
+                                        "status" to "unavailable",
+                                        "elapsedMs" to 0L,
+                                        "isPlayInstall" to isPlayStoreInstall(),
+                                    ),
+                                )
+                            }
+                        }
+                    } catch (_: Exception) {
+                        result.success(
+                            mapOf(
+                                "status" to "unavailable",
+                                "elapsedMs" to 0L,
+                                "isPlayInstall" to isPlayStoreInstall(),
+                            ),
+                        )
+                    }
+                }
+                "openPlayStore" -> {
+                    val marketUri = Uri.parse("market://details?id=$packageName")
+                    val webUri = Uri.parse(
+                        "https://play.google.com/store/apps/details?id=$packageName",
+                    )
+                    val intents = listOf(
+                        Intent(Intent.ACTION_VIEW, marketUri).apply {
+                            setPackage("com.android.vending")
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        },
+                        Intent(Intent.ACTION_VIEW, webUri).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        },
+                        Intent(Intent.ACTION_VIEW, marketUri).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        },
+                    )
+                    var opened = false
+                    for (candidate in intents) {
+                        try {
+                            startActivity(candidate)
+                            opened = true
+                            break
+                        } catch (_: Exception) {
+                        }
+                    }
+                    result.success(opened)
+                }
+                "openUrl" -> {
+                    val url = call.argument<String>("url")?.trim()
+                    if (url.isNullOrEmpty()) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
+                else -> result.notImplemented()
             }
+        }
 
         ShortcutHelper.syncShortcuts(this, WidgetDataStore.isHindi(this))
         if (pendingQuickAction == null) {
