@@ -45,7 +45,7 @@
       btn_share_hero: "Share with Friends",
       btn_view_screens: "Screenshots",
       hero_meta:
-        "v1.0.21 · Free & Ad-Free Today · Zero Subscriptions · 100% Offline (Android 7.0+)",
+        "v1.0.22 · Free & Ad-Free Today · Zero Subscriptions · 100% Offline (Android 7.0+)",
       hero_alt_link: "Also available: Signed APK & Releases on GitHub",
       tab_home: "Hajiri",
       tab_calendar: "Calendar",
@@ -158,6 +158,8 @@
       privacy_h2_2: "3. Exact Permissions & On-Device Usage",
       privacy_li_cam:
         "Camera (CAMERA): Used strictly when you capture site attendance proofs, bill images, or scan a roommate's offline QR code. Proof images are compressed and stamped locally.",
+      privacy_li_voice:
+        "Voice Entry (optional): When you tap the mic, Android's built-in speech service (Google) turns your words into text. Lebar Book does not record or store audio and needs no microphone permission; only the recognised text is used on-device to fill today's entry.",
       privacy_li_bio:
         "Biometric (USE_BIOMETRIC): Used locally through Android's secure biometric prompt when you enable App Lock (including screen-capture protection).",
       privacy_li_notif:
@@ -209,7 +211,7 @@
       btn_share_hero: "मित्रों को शेयर करें",
       btn_view_screens: "स्क्रीनशॉट देखें",
       hero_meta:
-        "v1.0.21 · पूरी तरह फ्री व विज्ञापन-मुक्त · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले",
+        "v1.0.22 · पूरी तरह फ्री व विज्ञापन-मुक्त · कोई सब्सक्रिप्शन नहीं · बिना इंटरनेट चले",
       hero_alt_link: "वैकल्पिक: GitHub Releases पर साइन किया हुआ APK भी उपलब्ध",
       tab_home: "हाजिरी",
       tab_calendar: "कैलेंडर",
@@ -322,6 +324,8 @@
       privacy_h2_2: "3. अनुमतियों का सटीक उपयोग",
       privacy_li_cam:
         "कैमरा (CAMERA): केवल तब उपयोग होता है जब आप काम की प्रूफ फोटो, बिल फोटो या Room Book QR कोड स्कैन करते हैं।",
+      privacy_li_voice:
+        "बोलकर एंट्री (वैकल्पिक): माइक दबाने पर फोन की अपनी Google स्पीच सेवा आपकी आवाज़ को टेक्स्ट में बदलती है। लेबर बुक आवाज़ रिकॉर्ड या सेव नहीं करता और माइक की अनुमति नहीं माँगता; सिर्फ़ बना हुआ टेक्स्ट फोन में आज की एंट्री भरने के लिए उपयोग होता है।",
       privacy_li_bio:
         "बायोमेट्रिक (USE_BIOMETRIC): आपके द्वारा ऐप लॉक चालू करने पर फोन के फ़िंगरप्रिंट सिस्टम से लॉक खोलने और स्क्रीनशॉट सुरक्षा के लिए।",
       privacy_li_notif:

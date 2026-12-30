@@ -205,7 +205,7 @@ void main() {
 
         // Full LocalStore backup & restore round-trip.
         final payload = LocalStore.exportBackupPayload();
-        expect(payload['version'], 4);
+        expect(payload['version'], 5);
         await LocalStore.restoreBackupPayload(payload);
 
         final reloaded = BudgetController();

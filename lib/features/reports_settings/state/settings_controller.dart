@@ -31,6 +31,9 @@ class SettingsController extends ChangeNotifier {
   bool _reminderEnabled = false;
   int _reminderHour = 20;
   int _reminderMinute = 0;
+  int _lastBackupAtMs = 0;
+  int _backupSnoozeUntilMs = 0;
+  String _backupPassword = '';
 
   String get userName => _userName;
   WageType get wageType => _wageType;
@@ -57,6 +60,10 @@ class SettingsController extends ChangeNotifier {
   bool get reminderEnabled => _reminderEnabled;
   int get reminderHour => _reminderHour;
   int get reminderMinute => _reminderMinute;
+  int get lastBackupAtMs => _lastBackupAtMs;
+  int get backupSnoozeUntilMs => _backupSnoozeUntilMs;
+  String get backupPassword => _backupPassword;
+  bool get hasBackupPassword => _backupPassword.isNotEmpty;
 
   double effectiveDailyRateFor(int year, int month) =>
       SalaryCalculator.effectiveDailyRate(
@@ -102,6 +109,34 @@ class SettingsController extends ChangeNotifier {
     _reminderEnabled = LocalStore.setting('reminderEnabled', false);
     _reminderHour = LocalStore.setting('reminderHour', 20);
     _reminderMinute = LocalStore.setting('reminderMinute', 0);
+    _lastBackupAtMs = LocalStore.setting('lastBackupAtMs', 0);
+    _backupSnoozeUntilMs = LocalStore.setting('backupSnoozeUntilMs', 0);
+    _backupPassword = LocalStore.setting('backupPassword', '');
+    notifyListeners();
+  }
+
+  Future<void> markBackupDone() async {
+    _lastBackupAtMs = DateTime.now().millisecondsSinceEpoch;
+    _backupSnoozeUntilMs = 0;
+    await Future.wait([
+      LocalStore.writeSetting('lastBackupAtMs', _lastBackupAtMs),
+      LocalStore.writeSetting('backupSnoozeUntilMs', 0),
+    ]);
+    notifyListeners();
+  }
+
+  /// Empty string removes the password (backups become plain .zip again).
+  Future<void> setBackupPassword(String password) async {
+    _backupPassword = password.trim();
+    await LocalStore.writeSetting('backupPassword', _backupPassword);
+    notifyListeners();
+  }
+
+  Future<void> snoozeBackupReminder({int days = 3}) async {
+    _backupSnoozeUntilMs = DateTime.now()
+        .add(Duration(days: days))
+        .millisecondsSinceEpoch;
+    await LocalStore.writeSetting('backupSnoozeUntilMs', _backupSnoozeUntilMs);
     notifyListeners();
   }
 

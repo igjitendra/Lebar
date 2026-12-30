@@ -5,7 +5,9 @@ import 'package:lebar_book/app/theme/app_palette.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
+import 'package:lebar_book/core/utils/backup_reminder.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/core/widgets/backup_password_dialog.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/core/widgets/share_app_sheet.dart';
 import 'package:lebar_book/core/widgets/update_dialog.dart';
@@ -72,7 +74,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _checkingUpdates = false;
   bool _openingReview = false;
   InstalledAppInfo _appInfo = const InstalledAppInfo(
-    versionName: '1.0.21',
+    versionName: '1.0.22',
     versionCode: 11,
     packageName: 'com.procsctools.lebarbook',
   );
@@ -232,15 +234,38 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _exportBackup() async {
-    final strings = context.read<SettingsController>().strings;
+    final settings = context.read<SettingsController>();
+    final strings = settings.strings;
     setState(() => _busyBackup = true);
     try {
-      await BackupService.exportAndShareZip();
+      final shared = await BackupService.exportAndShareZip(
+        password: settings.backupPassword,
+      );
+      if (shared) await settings.markBackupDone();
       if (mounted) AppToast.show(context, strings.backupExported);
     } catch (_) {
       if (mounted) AppToast.show(context, strings.restoreFailed, isError: true);
     } finally {
       if (mounted) setState(() => _busyBackup = false);
+    }
+  }
+
+  Future<void> _configureBackupPassword() async {
+    final settings = context.read<SettingsController>();
+    final strings = settings.strings;
+    final choice = await BackupPasswordDialog.configure(
+      context,
+      strings: strings,
+      hasExisting: settings.hasBackupPassword,
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case BackupPasswordSet(:final password):
+        await settings.setBackupPassword(password);
+        if (mounted) AppToast.show(context, strings.backupPasswordSavedMsg);
+      case BackupPasswordRemoved():
+        await settings.setBackupPassword('');
+        if (mounted) AppToast.show(context, strings.backupPasswordRemovedMsg);
     }
   }
 
@@ -255,7 +280,17 @@ class _SettingsPageState extends State<SettingsPage> {
 
     setState(() => _busyBackup = true);
     try {
-      final restored = await BackupService.pickAndRestoreBackup();
+      final restored = await BackupService.pickAndRestoreBackup(
+        knownPassword: settings.backupPassword,
+        askPassword: (wrong) async {
+          if (!mounted) return null;
+          return BackupPasswordDialog.ask(
+            context,
+            strings: strings,
+            wrongAttempt: wrong,
+          );
+        },
+      );
       if (!restored || !mounted) return;
       settings.load();
       attendance.load();
@@ -263,6 +298,9 @@ class _SettingsPageState extends State<SettingsPage> {
       checklist.load();
       udhaar.load();
       budget.load();
+      // The user clearly has a backup file, so restart the reminder clock.
+      await settings.markBackupDone();
+      if (!mounted) return;
       AppToast.show(context, settings.strings.restoreSuccess);
     } catch (_) {
       if (mounted) AppToast.show(context, strings.restoreFailed, isError: true);
@@ -631,10 +669,26 @@ class _SettingsPageState extends State<SettingsPage> {
                     icon: LucideIcons.hardDriveDownload,
                     tint: tokens.present,
                     title: strings.exportBackup,
-                    subtitle: strings.exportBackupSub,
+                    subtitle:
+                        '${strings.exportBackupSub}\n${strings.lastBackupInfo(BackupReminderPolicy.daysSince(settings.lastBackupAtMs, DateTime.now()))}',
                     busy: _busyBackup,
                     trailing: const Icon(LucideIcons.share2, size: 17),
                     onTap: _exportBackup,
+                  ),
+                  ExpressGroupTile(
+                    icon: LucideIcons.keyRound,
+                    tint: scheme.primary,
+                    title: strings.backupPasswordTitle,
+                    subtitle: settings.hasBackupPassword
+                        ? strings.backupPasswordOnSub
+                        : strings.backupPasswordOffSub,
+                    trailing: Icon(
+                      settings.hasBackupPassword
+                          ? LucideIcons.lock
+                          : LucideIcons.chevronRight,
+                      size: 17,
+                    ),
+                    onTap: _configureBackupPassword,
                   ),
                   ExpressGroupTile(
                     icon: LucideIcons.folderInput,

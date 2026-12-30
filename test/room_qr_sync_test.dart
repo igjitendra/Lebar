@@ -404,5 +404,55 @@ void main() {
         expect(LocalStore.setting('activeRoomId', ''), isEmpty);
       },
     );
+
+    test(
+      'LAN sync rejects ?token= on data endpoints but allows ping',
+      () async {
+        final server = await RoomLanSyncServer.start(
+          roomId: 'room-token-test',
+          roomName: 'Token Test',
+          overrideHosts: const ['127.0.0.1'],
+          bindAddress: InternetAddress.loopbackIPv4,
+          onMergeIncoming: (incoming) async =>
+              throw StateError('merge must not run without header token'),
+        );
+        expect(server, isNotNull);
+        final srv = server!;
+        final client = HttpClient();
+        try {
+          Future<int> status(
+            String method,
+            String path, {
+            bool header = false,
+          }) async {
+            final uri = Uri(
+              scheme: 'http',
+              host: '127.0.0.1',
+              port: srv.port,
+              path: path,
+              queryParameters: header ? null : {'token': srv.token},
+            );
+            final req = await client.openUrl(method, uri);
+            if (header) req.headers.set('x-lebar-token', srv.token);
+            if (method == 'POST') req.write('{}');
+            final res = await req.close();
+            await res.drain<void>();
+            return res.statusCode;
+          }
+
+          expect(await status('POST', '/sync'), HttpStatus.forbidden);
+          expect(await status('GET', '/ping'), HttpStatus.ok);
+          expect(await status('GET', '/ping', header: true), HttpStatus.ok);
+          // Header token reaches the handler (bad body → 400, not 403).
+          expect(
+            await status('POST', '/sync', header: true),
+            HttpStatus.badRequest,
+          );
+        } finally {
+          client.close(force: true);
+          await srv.close();
+        }
+      },
+    );
   });
 }

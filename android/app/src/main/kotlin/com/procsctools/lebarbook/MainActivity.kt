@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.speech.RecognizerIntent
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -38,6 +39,24 @@ class MainActivity : FlutterFragmentActivity() {
     private val reminderChannel = "lebar_book/reminder"
     private val updaterChannel = "lebar_book/updater"
     private val widgetsChannelName = "lebar_book/widgets"
+    private val speechChannelName = "lebar_book/speech"
+    private var pendingSpeechResult: MethodChannel.Result? = null
+
+    // Uses the system speech screen (Google), so the app itself needs no
+    // RECORD_AUDIO permission.
+    private val speechLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { activityResult ->
+            val callback = pendingSpeechResult
+            pendingSpeechResult = null
+            val text = if (activityResult.resultCode == Activity.RESULT_OK) {
+                activityResult.data
+                    ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                    ?.firstOrNull()
+            } else {
+                null
+            }
+            callback?.success(text)
+        }
     private val reqPostNotif = 4082
 
     private var updaterChannelRef: MethodChannel? = null
@@ -262,7 +281,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val installer = installingPackage() ?: ""
                         result.success(
                             mapOf(
-                                "versionName" to (pkgInfo.versionName ?: "1.0.21"),
+                                "versionName" to (pkgInfo.versionName ?: "1.0.22"),
                                 "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                 "packageName" to packageName,
                                 "installerPackage" to installer,
@@ -483,6 +502,40 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, speechChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "listen" -> {
+                        if (pendingSpeechResult != null) {
+                            result.success(null)
+                            return@setMethodCallHandler
+                        }
+                        val locale = call.argument<String>("locale") ?: "hi-IN"
+                        val prompt = call.argument<String>("prompt") ?: ""
+                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(
+                                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+                            )
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale)
+                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                            if (prompt.isNotEmpty()) {
+                                putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+                            }
+                        }
+                        try {
+                            pendingSpeechResult = result
+                            speechLauncher.launch(intent)
+                        } catch (_: Exception) {
+                            pendingSpeechResult = null
+                            result.error("SPEECH_UNAVAILABLE", "No speech recognizer", null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         ShortcutHelper.syncShortcuts(this, WidgetDataStore.isHindi(this))
         if (pendingQuickAction == null) {

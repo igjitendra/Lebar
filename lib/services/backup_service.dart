@@ -8,13 +8,22 @@ import 'package:lebar_book/core/database/local_store.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Asks the user for the backup password. [wrongAttempt] is true when the
+/// previous password did not open the file. Return `null` to cancel.
+typedef BackupPasswordPrompt = Future<String?> Function(bool wrongAttempt);
+
 class BackupService {
   const BackupService._();
+
+  static const _maxPasswordAttempts = 3;
 
   static const _backupJsonName = 'backup.json';
   static const _mediaPrefix = 'files';
 
-  static Future<File> createZipBackup() async {
+  /// Creates the backup zip. When [password] is non-empty the zip is
+  /// AES-encrypted and needs the same password to restore.
+  static Future<File> createZipBackup({String? password}) async {
+    final pw = (password ?? '').isEmpty ? null : password;
     final payload = LocalStore.exportBackupPayload();
     final tmpDir = await getTemporaryDirectory();
     final now = DateTime.now();
@@ -23,18 +32,27 @@ class BackupService {
         '${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
     final outPath = '${tmpDir.path}/lebar_book_backup_$stamp.zip';
 
-    await Isolate.run(() => _packZipIsolate(payload, outPath));
+    await Isolate.run(() => _packZipIsolate(payload, outPath, pw));
     return File(outPath);
   }
 
-  static Future<void> exportAndShareZip() async {
-    final file = await createZipBackup();
-    await Share.shareXFiles([
+  /// Returns `false` only when the user closed the share sheet without
+  /// choosing a target (so the backup did not leave the phone).
+  static Future<bool> exportAndShareZip({String? password}) async {
+    final file = await createZipBackup(password: password);
+    final result = await Share.shareXFiles([
       XFile(file.path, mimeType: 'application/zip'),
     ], subject: 'Lebar Book Backup');
+    return result.status != ShareResultStatus.dismissed;
   }
 
-  static Future<bool> pickAndRestoreBackup() async {
+  /// [knownPassword] (the one saved on this phone) is tried first; if the
+  /// file still needs a password, [askPassword] is used. Returns `false` if
+  /// the user cancels.
+  static Future<bool> pickAndRestoreBackup({
+    String? knownPassword,
+    BackupPasswordPrompt? askPassword,
+  }) async {
     final result = await FilePicker.platform.pickFiles(
       dialogTitle: 'Select Lebar Book Backup (.zip or .json)',
       type: FileType.any,
@@ -49,11 +67,30 @@ class BackupService {
 
     final isZip = bytes.length >= 4 && bytes[0] == 0x50 && bytes[1] == 0x4B;
 
-    final Map<String, dynamic>? restoredPayload;
+    Map<String, dynamic>? restoredPayload;
     if (isZip) {
-      restoredPayload = await Isolate.run(
-        () => _unpackZipIsolate(bytes, docsDir.path),
-      );
+      final targetDir = docsDir.path;
+      String? password = (knownPassword ?? '').isEmpty ? null : knownPassword;
+      var attempts = 0;
+      var askedOnce = false;
+      while (true) {
+        final pw = password;
+        final result = await Isolate.run(
+          () => _unpackZipIsolate(bytes, targetDir, pw),
+        );
+        if (!result.passwordError) {
+          restoredPayload = result.payload;
+          break;
+        }
+        if (askPassword == null || attempts >= _maxPasswordAttempts) {
+          throw const FormatException('Backup password required');
+        }
+        final typed = await askPassword(askedOnce);
+        if (typed == null) return false;
+        askedOnce = true;
+        attempts++;
+        password = typed;
+      }
     } else {
       final rawText = utf8.decode(bytes, allowMalformed: true);
       final decoded = jsonDecode(rawText);
@@ -70,7 +107,11 @@ class BackupService {
     return true;
   }
 
-  static void _packZipIsolate(Map<String, Object?> payload, String outPath) {
+  static void _packZipIsolate(
+    Map<String, Object?> payload,
+    String outPath,
+    String? password,
+  ) {
     final archive = Archive();
     final packedMap = <String, String>{};
 
@@ -89,7 +130,7 @@ class BackupService {
     final jsonBytes = utf8.encode(jsonText);
     archive.addFile(ArchiveFile(_backupJsonName, jsonBytes.length, jsonBytes));
 
-    final zipBytes = ZipEncoder().encode(archive);
+    final zipBytes = ZipEncoder(password: password).encode(archive);
     File(outPath).writeAsBytesSync(zipBytes, flush: true);
   }
 
@@ -129,11 +170,28 @@ class BackupService {
     return archivePath;
   }
 
-  static Map<String, dynamic>? _unpackZipIsolate(
+  static ({Map<String, dynamic>? payload, bool passwordError})
+  _unpackZipIsolate(
     List<int> zipBytes,
     String targetDocsDir,
+    String? password,
   ) {
-    final archive = ZipDecoder().decodeBytes(zipBytes);
+    try {
+      return (
+        payload: _unpackZip(zipBytes, targetDocsDir, password),
+        passwordError: false,
+      );
+    } on ArchivePasswordException {
+      return (payload: null, passwordError: true);
+    }
+  }
+
+  static Map<String, dynamic>? _unpackZip(
+    List<int> zipBytes,
+    String targetDocsDir,
+    String? password,
+  ) {
+    final archive = ZipDecoder().decodeBytes(zipBytes, password: password);
     final placed = <String, String>{};
     String? jsonRaw;
 

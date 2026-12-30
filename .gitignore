@@ -30,3 +30,10 @@
 /android/key.properties
 **/*.keystore
 **/*.jks
+
+# Launch video (HyperFrames): keep sources, skip caches & rendered output
+/launch_video/.hyperframes/
+/launch_video/.thumbnails/
+/launch_video/.waveform-cache/
+/launch_video/node_modules/
+/launch_video/*.mp4

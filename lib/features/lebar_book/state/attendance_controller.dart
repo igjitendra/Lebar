@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
+import 'package:lebar_book/core/calc/salary_ledger.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/data/salary_payment.dart';
 import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:uuid/uuid.dart';
@@ -25,6 +27,7 @@ class AttendanceController extends ChangeNotifier {
   static const _uuid = Uuid();
 
   Map<String, AttendanceEntry> _entries = {};
+  List<SalaryPayment> _payments = [];
   List<WorkerProfile> _workers = [];
   String _activeWorkerId = ''; // '' = Self
   DateTime _selectedMonth = DateTime(
@@ -48,6 +51,9 @@ class AttendanceController extends ChangeNotifier {
 
   List<AttendanceEntry> get allEntries => entriesForLedger(_activeWorkerId);
 
+  /// Total saved records across all ledgers (used for backup reminders).
+  int get totalRecordCount => _entries.length + _payments.length;
+
   static String _storageKey(String workerId, String dateKey) =>
       workerId.isEmpty ? dateKey : '$workerId::$dateKey';
 
@@ -64,6 +70,7 @@ class AttendanceController extends ChangeNotifier {
   void load() {
     _entries = LocalStore.readAttendance();
     _workers = LocalStore.readWorkers();
+    _payments = LocalStore.readSalaryPayments();
     _activeWorkerId = LocalStore.setting('activeWorkerId', '');
     if (activeWorker == null) _activeWorkerId = '';
     notifyListeners();
@@ -555,6 +562,71 @@ class AttendanceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Salary Payments (पगार मिली / दी) & carry-forward balance
+  List<SalaryPayment> paymentsForLedger(String workerId) => [
+    for (final p in _payments)
+      if (p.workerId == workerId) p,
+  ];
+
+  SalaryLedgerMonth ledgerForMonth(
+    int year,
+    int month,
+    SettingsController settings, {
+    String? workerId,
+  }) {
+    final wId = workerId ?? _activeWorkerId;
+    return SalaryLedger.forMonth(
+      year: year,
+      month: month,
+      payments: paymentsForLedger(wId),
+      netPayableForMonth: (y, m) =>
+          summarizeMonth(y, m, settings, workerId: wId).netPayable,
+    );
+  }
+
+  Future<void> savePayment({
+    String? existingId,
+    required int year,
+    required int month,
+    required DateTime paidOn,
+    required double amount,
+    String note = '',
+    String? workerId,
+  }) async {
+    final wId = workerId ?? _activeWorkerId;
+    final idx = existingId == null
+        ? -1
+        : _payments.indexWhere((p) => p.paymentId == existingId);
+    final payment = SalaryPayment(
+      paymentId: idx >= 0 ? existingId! : 'pay_${_uuid.v4().substring(0, 12)}',
+      workerId: idx >= 0 ? _payments[idx].workerId : wId,
+      monthKey: SalaryLedger.monthKeyOf(year, month),
+      dateKey: AppDateUtils.dayKey(paidOn),
+      amount: amount < 0 ? 0 : (amount * 100).round() / 100.0,
+      note: note.trim(),
+      createdAtMs: idx >= 0
+          ? _payments[idx].createdAtMs
+          : DateTime.now().millisecondsSinceEpoch,
+    );
+    if (idx >= 0) {
+      _payments[idx] = payment;
+    } else {
+      _payments.add(payment);
+    }
+    _payments.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    notifyListeners();
+    await LocalStore.writeSalaryPayment(payment);
+  }
+
+  Future<void> deletePayment(String paymentId) async {
+    _payments.removeWhere((p) => p.paymentId == paymentId);
+    notifyListeners();
+    await LocalStore.removeSalaryPayment(paymentId);
+  }
+
   // Contractor Worker Management
   Future<WorkerProfile> addWorker({
     required String name,
@@ -605,6 +677,10 @@ class AttendanceController extends ChangeNotifier {
         _entries.remove(key);
         await LocalStore.removeAttendance(key);
       }
+    }
+    for (final p in _payments.where((p) => p.workerId == workerId).toList()) {
+      _payments.remove(p);
+      await LocalStore.removeSalaryPayment(p.paymentId);
     }
     if (_activeWorkerId == workerId) {
       _activeWorkerId = '';

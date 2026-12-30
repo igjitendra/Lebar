@@ -814,4 +814,138 @@ class AppStrings {
   String get termsSub => 'lebarbook.procsctools.in/terms.html';
   String linkCopiedMsg(String text) =>
       hindi ? 'कॉपी किया गया: $text' : 'Copied: $text';
+
+  // Salary Payments & Carry-forward Ledger (पगार मिली / बाकी हिसाब)
+  String get salaryLedgerTitle => hindi ? 'पगार का हिसाब' : 'Salary Account';
+  String get ledgerOpeningLabel => hindi ? 'पिछला बाकी' : 'Previous Pending';
+  String get ledgerOpeningExtraLabel =>
+      hindi ? 'पिछला ज़्यादा मिला' : 'Previous Extra Paid';
+  String get ledgerMonthNetLabel =>
+      hindi ? 'इस महीने की कमाई (खर्ची घटाकर)' : 'This Month (after advance)';
+  String ledgerPaidLabel(bool contractor) => contractor
+      ? (hindi ? 'पगार दी' : 'Salary Paid')
+      : (hindi ? 'पगार मिली' : 'Salary Received');
+  String get ledgerClosingLabel => hindi ? 'अभी बाकी' : 'Still Pending';
+  String get ledgerClosingExtraLabel =>
+      hindi ? 'ज़्यादा मिला (एडवांस)' : 'Paid Extra (Advance)';
+  String get ledgerSettledLabel => hindi ? 'पूरा चुकता ✓' : 'Fully Settled ✓';
+  String addPaymentBtn(bool contractor) => contractor
+      ? (hindi ? '+ पगार दी' : '+ Paid Salary')
+      : (hindi ? '+ पगार मिली' : '+ Got Salary');
+  String get settleFullBtn => hindi ? 'पूरा बाकी चुकता' : 'Settle Full';
+  String get paymentForMonthLabel =>
+      hindi ? 'किस महीने की पगार' : 'Salary for Month';
+  String get paymentDateLabel => hindi ? 'पैसा मिलने की तारीख' : 'Paid On';
+  String get paymentAmountLabel => hindi ? 'रकम (₹)' : 'Amount (₹)';
+  String get paymentNoteHint =>
+      hindi ? 'जैसे: नकद, UPI, बैंक' : 'e.g. Cash, UPI, Bank';
+  String get paymentAmountError =>
+      hindi ? 'सही रकम लिखें' : 'Enter a valid amount';
+  String get paymentSavedMsg => hindi ? 'पगार दर्ज हो गई' : 'Salary recorded';
+  String get paymentDeletedMsg => hindi ? 'एंट्री हटा दी' : 'Entry deleted';
+  String get deletePaymentConfirm =>
+      hindi ? 'यह पगार एंट्री हटानी है?' : 'Delete this salary entry?';
+  String get ledgerStartHint => hindi
+      ? 'जिस महीने आप पहली बार पगार दर्ज करेंगे, उसी से आगे का बाकी अपने आप जुड़ता जाएगा।'
+      : 'Pending balance carries forward from the first month you record a salary payment.';
+
+  // Backup Reminder
+  String lastBackupInfo(int days) => switch (days) {
+    < 0 => hindi ? 'अभी तक कोई बैकअप नहीं लिया' : 'No backup taken yet',
+    0 => hindi ? 'आखिरी बैकअप: आज' : 'Last backup: today',
+    1 => hindi ? 'आखिरी बैकअप: कल' : 'Last backup: yesterday',
+    _ => hindi ? 'आखिरी बैकअप: $days दिन पहले' : 'Last backup: $days days ago',
+  };
+  String get backupReminderTitle =>
+      hindi ? 'अपना हिसाब सुरक्षित करें' : 'Keep your records safe';
+  String backupReminderBody(int days) => days < 0
+      ? (hindi
+            ? 'फोन खोया या खराब हुआ तो सारी हाजिरी और फोटो चली जाएगी। बैकअप फाइल WhatsApp (खुद को) या Google Drive पर भेज दें।'
+            : 'If your phone is lost, all attendance & photos are gone. Send a backup to yourself on WhatsApp or Google Drive.')
+      : (hindi
+            ? '$days दिन से बैकअप नहीं लिया। नया बैकअप WhatsApp (खुद को) या Google Drive पर भेज दें।'
+            : 'No backup for $days days. Send a fresh backup to WhatsApp (yourself) or Google Drive.');
+  String get backupNowBtn => hindi ? 'अभी बैकअप लें' : 'Backup Now';
+  String get backupLaterBtn => hindi ? '3 दिन बाद' : 'In 3 days';
+
+  // Backup Password
+  String get backupPasswordTitle =>
+      hindi ? 'बैकअप पर पासवर्ड' : 'Backup Password';
+  String get backupPasswordOnSub => hindi
+      ? 'चालू: बैकअप फाइल बिना पासवर्ड के नहीं खुलेगी'
+      : 'On: backup file needs this password to open';
+  String get backupPasswordOffSub => hindi
+      ? 'बंद: कोई भी बैकअप फाइल खोलकर हिसाब और फोटो देख सकता है'
+      : 'Off: anyone with the file can see your records & photos';
+  String get backupPasswordWarn => hindi
+      ? 'यह पासवर्ड कहीं लिखकर रखें। पासवर्ड भूल गए तो बैकअप फाइल कभी नहीं खुलेगी।'
+      : 'Write this password down. If you forget it, the backup can never be opened.';
+  String get backupPasswordLabel => hindi ? 'पासवर्ड' : 'Password';
+  String get backupPasswordAskTitle =>
+      hindi ? 'बैकअप का पासवर्ड डालें' : 'Enter Backup Password';
+  String get backupPasswordAskBody => hindi
+      ? 'यह बैकअप फाइल पासवर्ड से लॉक है।'
+      : 'This backup file is password protected.';
+  String get backupPasswordWrong =>
+      hindi ? 'पासवर्ड गलत है, फिर से कोशिश करें' : 'Wrong password, try again';
+  String get backupPasswordEmpty =>
+      hindi ? 'पासवर्ड लिखें' : 'Enter the password';
+  String get backupPasswordTooShort =>
+      hindi ? 'कम से कम 4 अक्षर/अंक रखें' : 'Use at least 4 characters';
+  String get backupPasswordRemoveBtn =>
+      hindi ? 'पासवर्ड हटाएँ' : 'Remove';
+  String get backupPasswordSavedMsg => hindi
+      ? 'अब हर बैकअप पासवर्ड से लॉक होगा'
+      : 'Backups will now be password protected';
+  String get backupPasswordRemovedMsg =>
+      hindi ? 'बैकअप पासवर्ड हटा दिया' : 'Backup password removed';
+
+  // Voice Entry (बोलकर हाजिरी)
+  String get voiceTooltip => hindi ? 'बोलकर एंट्री करें' : 'Voice entry';
+  String get voicePrompt => hindi
+      ? 'बोलें: "आज हाजिर, 2 घंटे ओवरटाइम, 500 खर्ची"'
+      : 'Say: "Present, 2 hours overtime, 500 advance"';
+  String get voiceConfirmTitle =>
+      hindi ? 'आज की एंट्री सही है?' : "Save today's entry?";
+  String voiceNotUnderstood(String heard) => hindi
+      ? 'समझ नहीं आया: "$heard"। "हाजिर", "2 घंटे ओवरटाइम" या "500 खर्ची" जैसा बोलें।'
+      : 'Could not understand: "$heard". Try "present", "2 hours overtime" or "500 advance".';
+  String get voiceUnavailable => hindi
+      ? 'इस फोन में बोलकर लिखने की सुविधा (Google) नहीं मिली'
+      : 'Speech recognition (Google) is not available on this phone';
+
+  // Attendance Match (ठेकेदार ↔ मज़दूर हाजिरी मिलान)
+  String get matchTitle => hindi ? 'हाजिरी मिलान (QR)' : 'Match Attendance (QR)';
+  String get matchSubtitle => hindi
+      ? 'ठेकेदार और मज़दूर अपनी-अपनी हाजिरी मिलाएँ, ताकि महीने के अंत में झगड़ा न हो।'
+      : 'Contractor & worker compare records to avoid month-end disputes.';
+  String get matchBtn => hindi ? 'मिलान' : 'Match';
+  String get matchShowMine => hindi ? 'मेरा QR' : 'My QR';
+  String get matchScanOther => hindi ? 'स्कैन करके मिलाएँ' : 'Scan & Compare';
+  String get matchDaysWord => hindi ? 'दिन' : 'days';
+  String get matchShowHint => hindi
+      ? 'सामने वाला अपने Lebar Book में "स्कैन करके मिलाएँ" से इसे स्कैन करे।'
+      : 'The other person scans this from "Scan & Compare" in their Lebar Book.';
+  String get matchShareCodeBtn =>
+      hindi ? 'कोड WhatsApp पर भेजें' : 'Send code on WhatsApp';
+  String matchShareText(String name, String month) => hindi
+      ? 'Lebar Book हाजिरी: $name • $month\nLebar Book में "हाजिरी मिलान" → "स्कैन करके मिलाएँ" → "कोड पेस्ट करें" में यह कोड डालें:'
+      : 'Lebar Book attendance: $name • $month\nIn Lebar Book open "Match Attendance" → "Scan & Compare" → paste this code:';
+  String matchScanHint(String ledger) => hindi
+      ? 'आपका "$ledger" वाला हिसाब मिलाया जाएगा। दूसरा मज़दूर चुनना हो तो पहले उसे ऊपर से चुनें।'
+      : 'Your "$ledger" ledger will be compared. Switch worker first if needed.';
+  String get matchCompareBtn => hindi ? 'मिलाएँ' : 'Compare';
+  String get matchInvalidCode => hindi
+      ? 'यह Lebar Book का हाजिरी QR/कोड नहीं है'
+      : 'Not a Lebar Book attendance QR/code';
+  String matchAllGood(int days) => hindi
+      ? 'सब मेल खाता है ✓ ($days दिन)'
+      : 'Everything matches ✓ ($days days)';
+  String matchSomeDiff(int diff, int same) => hindi
+      ? '$diff दिन में फ़र्क है, $same दिन मेल खाते हैं'
+      : '$diff days differ, $same days match';
+  String get matchMineLabel => hindi ? 'मेरा' : 'Mine';
+  String get matchTheirsLabel => hindi ? 'उनका' : 'Theirs';
+  String get matchNotMarked => hindi ? 'दर्ज नहीं' : 'Not marked';
+  String get matchScanAgain => hindi ? 'फिर से स्कैन करें' : 'Scan again';
 }

@@ -1,6 +1,6 @@
 # Privacy Policy — Lebar Book (`com.procsctools.lebarbook`)
 
-**Effective Date:** December 16, 2026  
+**Effective Date:** December 30, 2026  
 **Developer & Support Email:** `contact@procsctools.in` (Jitendra Kumar)  
 **Website:** https://lebarbook.procsctools.in  
 **Support URL:** https://lebarbook.procsctools.in/support.html  
@@ -19,12 +19,13 @@
 
 ## 3. Permissions Used
 - **Camera (`CAMERA`):** Used only when you attach timestamped work/bill proof photos or scan a roommate's offline QR code.
+- **Voice Entry (optional, no permission):** When you tap the mic, Android's built-in speech service (Google) turns your words into text. Lebar Book does not record or store audio and needs no microphone permission; only the recognised text is used on-device to fill today's entry.
 - **Biometric Authentication (`USE_BIOMETRIC` / `USE_FINGERPRINT`):** Optional on-device fingerprint/PIN lock handled directly by Android's system biometric prompt.
 - **Notifications (`POST_NOTIFICATIONS`):** Optional offline local daily attendance reminder scheduled on-device (default 8:00 PM).
 - **Internet (`INTERNET`) & Network State (`ACCESS_NETWORK_STATE`):** Used for Google Play In-App Updates (`AppUpdateManager`) and opening support or policy links when tapped by you. Local Room Book Wi-Fi sync connects strictly peer-to-peer over your local Wi-Fi or mobile hotspot without internet servers.
 
 ## 4. Backups & Data Deletion
-Export a full `.zip` backup (including local records and proof photos) anytime via **Settings → Backup**, restore onto any device offline, or uninstall / clear app storage to permanently erase all local records.
+Export a full `.zip` backup (including local records and proof photos) anytime via **Settings → Backup**, optionally lock it with a password (AES-encrypted .zip), restore onto any device offline, or uninstall / clear app storage to permanently erase all local records.
 
 ## 5. Children's Privacy & Contact
 Lebar Book is designed for working adults and contractors (18+) and does not knowingly collect personal data from children under 13.

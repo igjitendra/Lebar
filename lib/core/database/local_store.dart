@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
+import 'package:lebar_book/features/lebar_book/data/salary_payment.dart';
 import 'package:lebar_book/features/lebar_book/data/worker_profile.dart';
 import 'package:lebar_book/features/room_book/data/room_expense.dart';
 import 'package:lebar_book/features/room_book/data/room_group.dart';
@@ -27,6 +28,7 @@ class LocalStore {
   static const budgetConfigBoxName = 'budgetConfigBox';
   static const budgetBillsBoxName = 'budgetBillsBox';
   static const budgetGoalsBoxName = 'budgetGoalsBox';
+  static const salaryPaymentsBoxName = 'salaryPaymentsBox';
 
   static bool _initialized = false;
   static late Box<dynamic> _settings;
@@ -42,6 +44,7 @@ class LocalStore {
   static late Box<dynamic> _budgetConfig;
   static late Box<dynamic> _budgetBills;
   static late Box<dynamic> _budgetGoals;
+  static late Box<dynamic> _salaryPayments;
 
   static Future<void> init({String? testDir}) async {
     if (testDir != null) {
@@ -62,6 +65,7 @@ class LocalStore {
     _budgetConfig = await Hive.openBox<dynamic>(budgetConfigBoxName);
     _budgetBills = await Hive.openBox<dynamic>(budgetBillsBoxName);
     _budgetGoals = await Hive.openBox<dynamic>(budgetGoalsBoxName);
+    _salaryPayments = await Hive.openBox<dynamic>(salaryPaymentsBoxName);
     _initialized = true;
   }
 
@@ -109,6 +113,31 @@ class LocalStore {
 
   static Future<void> removeAttendance(String storageKey) =>
       _attendance.delete(storageKey);
+
+  // Salary Payments Box (पगार मिली / दी)
+  static List<SalaryPayment> readSalaryPayments() {
+    final list = <SalaryPayment>[];
+    for (final raw in _salaryPayments.values) {
+      if (raw is! Map) continue;
+      try {
+        final item = SalaryPayment.fromMap(Map<String, dynamic>.from(raw));
+        if (item.paymentId.isNotEmpty) list.add(item);
+      } catch (e) {
+        debugPrint('Skipped unreadable salary payment: $e');
+      }
+    }
+    list.sort((a, b) {
+      final byDate = b.dateKey.compareTo(a.dateKey);
+      return byDate != 0 ? byDate : b.createdAtMs.compareTo(a.createdAtMs);
+    });
+    return list;
+  }
+
+  static Future<void> writeSalaryPayment(SalaryPayment payment) =>
+      _salaryPayments.put(payment.paymentId, payment.toMap());
+
+  static Future<void> removeSalaryPayment(String paymentId) =>
+      _salaryPayments.delete(paymentId);
 
   // Workers Box (Contractor Mode)
   static List<WorkerProfile> readWorkers() {
@@ -363,7 +392,7 @@ class LocalStore {
     final attendanceMap = readAttendance();
     return {
       'app': 'lebar_book',
-      'version': 4,
+      'version': 5,
       'exportedAt': DateTime.now().toIso8601String(),
       'settings': exportSettingsMap(),
       'workers': readWorkers().map((w) => w.toMap()).toList(),
@@ -383,6 +412,7 @@ class LocalStore {
           .toList(),
       'budgetBills': readFixedBills().map((f) => f.toMap()).toList(),
       'budgetGoals': readSavingsGoals().map((g) => g.toMap()).toList(),
+      'salaryPayments': readSalaryPayments().map((p) => p.toMap()).toList(),
     };
   }
 
@@ -403,6 +433,7 @@ class LocalStore {
     await _budgetConfig.clear();
     await _budgetBills.clear();
     await _budgetGoals.clear();
+    await _salaryPayments.clear();
     await _settings.clear();
 
     final settings = payload['settings'];
@@ -559,6 +590,18 @@ class LocalStore {
           final goal = SavingsGoal.fromMap(Map<String, dynamic>.from(raw));
           if (goal.goalId.isNotEmpty) {
             await writeSavingsGoal(goal);
+          }
+        }
+      }
+    }
+
+    final salaryPayments = payload['salaryPayments'];
+    if (salaryPayments is List) {
+      for (final raw in salaryPayments) {
+        if (raw is Map) {
+          final pay = SalaryPayment.fromMap(Map<String, dynamic>.from(raw));
+          if (pay.paymentId.isNotEmpty) {
+            await writeSalaryPayment(pay);
           }
         }
       }

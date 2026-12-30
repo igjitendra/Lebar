@@ -133,14 +133,28 @@ class RoomLanSyncServer {
     return instance;
   }
 
+  /// Constant-time comparison so response timing does not leak the token.
+  static bool _tokensMatch(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
   void _listen(RoomBundleMergeCallback onMergeIncoming) {
     _server.listen((HttpRequest req) async {
       try {
+        // Data endpoints accept the token only via header so it never lands in
+        // URLs/logs. `?token=` is still accepted for /ping alone (no data) so
+        // roommates on older app versions can keep syncing.
+        final isPing = req.method == 'GET' && req.uri.path == '/ping';
         final providedToken =
             req.headers.value('x-lebar-token') ??
-            req.uri.queryParameters['token'] ??
+            (isPing ? req.uri.queryParameters['token'] : null) ??
             '';
-        if (providedToken != token) {
+        if (!_tokensMatch(providedToken, token)) {
           req.response
             ..statusCode = HttpStatus.forbidden
             ..write('Forbidden');
@@ -257,9 +271,9 @@ class RoomLanSyncClient {
             host: host,
             port: endpoint.port,
             path: '/ping',
-            queryParameters: {'token': endpoint.token},
           );
           final req = await client.getUrl(uri);
+          req.headers.set('x-lebar-token', endpoint.token);
           final res = await req.close().timeout(const Duration(seconds: 3));
           await res.drain<void>();
           if (res.statusCode == HttpStatus.ok && !completer.isCompleted) {

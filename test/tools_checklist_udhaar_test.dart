@@ -175,7 +175,7 @@ void main() {
       );
 
       final payload = LocalStore.exportBackupPayload();
-      expect(payload['version'], 4);
+      expect(payload['version'], 5);
       expect((payload['checklist'] as List).length, 1);
       expect((payload['udhaar'] as List).length, 1);
 
