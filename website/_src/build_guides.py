@@ -173,11 +173,18 @@ def md_to_html(md: str) -> tuple[str, list[tuple[str, str]]]:
                 i += 1
             out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>")
         elif re.match(r"^\d+\. ", line):
-            items = []
-            while i < len(lines) and re.match(r"^\d+\. ", lines[i]):
-                items.append(re.sub(r"^\d+\. ", "", lines[i]).strip())
+            items: list[list] = []
+            while i < len(lines) and (re.match(r"^\d+\. ", lines[i]) or (items and re.match(r"^\s+- ", lines[i]))):
+                if re.match(r"^\s+- ", lines[i]):
+                    items[-1][1].append(lines[i].strip()[2:].strip())
+                else:
+                    items.append([re.sub(r"^\d+\. ", "", lines[i]).strip(), []])
                 i += 1
-            out.append("<ol>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ol>")
+            lis = []
+            for text, subs in items:
+                sub = ("<ul>" + "".join(f"<li>{inline(s)}</li>" for s in subs) + "</ul>") if subs else ""
+                lis.append(f"<li>{inline(text)}{sub}</li>")
+            out.append("<ol>" + "".join(lis) + "</ol>")
         else:
             buf = []
             while i < len(lines) and lines[i].strip() and not re.match(r"^(#{2,3} |> |\||- |\d+\. )", lines[i]):
