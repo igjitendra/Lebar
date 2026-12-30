@@ -288,7 +288,7 @@ class _SalaryPaymentSheetState extends State<SalaryPaymentSheet> {
                     ActionChip(
                       avatar: const Icon(LucideIcons.circleCheck, size: 16),
                       label: Text(
-                        '${strings.settleFullBtn} ${AppFormatters.formatInr(pending)}',
+                        '${strings.ledgerSettleFullBtn} ${AppFormatters.formatInr(pending)}',
                       ),
                       onPressed: () =>
                           setState(() => _amountCtrl.text = _plain(pending)),

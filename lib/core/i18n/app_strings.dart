@@ -832,7 +832,7 @@ class AppStrings {
   String addPaymentBtn(bool contractor) => contractor
       ? (hindi ? '+ पगार दी' : '+ Paid Salary')
       : (hindi ? '+ पगार मिली' : '+ Got Salary');
-  String get settleFullBtn => hindi ? 'पूरा बाकी चुकता' : 'Settle Full';
+  String get ledgerSettleFullBtn => hindi ? 'पूरा बाकी चुकता' : 'Settle Full';
   String get paymentForMonthLabel =>
       hindi ? 'किस महीने की पगार' : 'Salary for Month';
   String get paymentDateLabel => hindi ? 'पैसा मिलने की तारीख' : 'Paid On';

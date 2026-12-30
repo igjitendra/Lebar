@@ -111,7 +111,7 @@ class VoiceEntryParser {
 
     return VoiceEntryDraft(
       status: status,
-      otHours: ot == null ? null : ot.clamp(0.0, 24.0).toDouble(),
+      otHours: ot?.clamp(0.0, 24.0).toDouble(),
       advanceAmount: adv == null || adv <= 0 ? null : adv,
       heardText: raw.trim(),
     );
