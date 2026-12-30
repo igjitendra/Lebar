@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 7 - Final Google Play End Card</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "HindiBold";
+          src: url("assets/fonts/SECDevanagari-Bold.otf");
+        }
+        @font-face {
+          font-family: "HindiBody";
+          src: url("assets/fonts/NotoSansDevanagari-VF.ttf");
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "HindiBody", Outfit, sans-serif;
+          background: #060f09;
+          color: #f8fafc;
+        }
+        #s7-stage {
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(circle at 50% 42%, rgba(34, 197, 94, 0.20), transparent 52%),
+            linear-gradient(180deg, #050d08 0%, #0b1e13 100%);
+          background-image:
+            radial-gradient(circle at 50% 42%, rgba(34, 197, 94, 0.20), transparent 52%),
+            linear-gradient(to right, rgba(34, 197, 94, 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(34, 197, 94, 0.045) 1px, transparent 1px);
+          background-size: 100% 100%, 56px 56px, 56px 56px;
+        }
+        #s7-safe {
+          position: absolute;
+          left: 192px;
+          top: 250px;
+          width: 696px;
+          height: 890px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+          text-align: center;
+          padding: 12px 0;
+        }
+        #s7-icon-wrap {
+          width: 190px;
+          height: 190px;
+          border-radius: 46px;
+          overflow: hidden;
+          box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+          border: 3px solid rgba(74, 222, 128, 0.48);
+        }
+        #s7-icon-wrap img {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        #s7-wordmark {
+          font-family: Outfit, sans-serif;
+          font-size: 76px;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          line-height: 1.02;
+          color: #ffffff;
+        }
+        #s7-hi-tag {
+          font-family: "HindiBold", "HindiBody", sans-serif;
+          font-size: 38px;
+          font-weight: 800;
+          color: #4ade80;
+          max-width: 650px;
+        }
+        #s7-cta-card {
+          width: 696px;
+          padding: 24px 26px;
+          border-radius: 28px;
+          background: #0c1d13;
+          border: 2.5px solid rgba(74, 222, 128, 0.52);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          text-align: left;
+        }
+        #s7-gp-copy {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        #s7-gp-title {
+          font-family: Outfit, sans-serif;
+          font-size: 32px;
+          font-weight: 800;
+          color: #ffffff;
+        }
+        #s7-gp-sub {
+          font-family: "JetBrains Mono", Outfit, monospace;
+          font-size: 28px;
+          font-weight: 700;
+          color: #86efac;
+        }
+        #s7-qr-box {
+          width: 148px;
+          height: 148px;
+          padding: 10px;
+          border-radius: 18px;
+          background: #ffffff;
+          flex-shrink: 0;
+        }
+        #s7-qr-box img {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        #s7-trio {
+          position: absolute;
+          left: 192px;
+          width: 696px;
+          top: 1215px;
+          height: 448px;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
+          opacity: 0.92;
+        }
+        .s7-thumb {
+          border-radius: 28px;
+          overflow: hidden;
+          border: 2.5px solid rgba(251, 191, 36, 0.35);
+          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+        }
+        .s7-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene7">
+        <div id="s7-stage" class="clip" data-start="0" data-duration="3.4">
+          <div id="s7-safe" data-hold>
+            <div id="s7-icon-wrap">
+              <img src="assets/brand/app_icon.png" alt="Lebar Book Icon" />
+            </div>
+
+            <div id="s7-wordmark" data-var-text="brand_name">Lebar Book</div>
+            <div id="s7-hi-tag">100% फ्री · बिना इंटरनेट काम का हिसाब</div>
+
+            <div id="s7-cta-card">
+              <div id="s7-gp-copy">
+                <div id="s7-gp-title" data-var-text="cta_text">Install Free on Google Play</div>
+                <div id="s7-gp-sub">No Ads · Zero Subscriptions</div>
+              </div>
+              <div id="s7-qr-box">
+                <img src="assets/brand/play_qr.svg" alt="Play Store QR" />
+              </div>
+            </div>
+          </div>
+
+          <div id="s7-trio" data-layout-ignore>
+            <div class="s7-thumb"><img src="assets/real_screens/01_home.png" alt="Home" /></div>
+            <div class="s7-thumb"><img src="assets/real_screens/04_room.png" alt="Room Book" /></div>
+            <div class="s7-thumb"><img src="assets/real_screens/06_reports_top.png" alt="Reports" /></div>
+          </div>
+        </div>
+
+        <script>
+          const tl = gsap.timeline({ paused: true });
+          tl.fromTo(
+            "#s7-icon-wrap",
+            { scale: 0.78, opacity: 0.85 },
+            { scale: 1, opacity: 1, duration: 0.28, ease: "expo.out" },
+            0.0,
+          );
+          tl.fromTo(
+            "#s7-wordmark",
+            { clipPath: "inset(0 100% 0 0)" },
+            { clipPath: "inset(0 0% 0 0)", duration: 0.28, ease: "power4.out" },
+            0.08,
+          );
+          tl.fromTo(
+            "#s7-cta-card",
+            { y: 18, opacity: 0.5 },
+            { y: 0, opacity: 1, duration: 0.26, ease: "power4.out" },
+            0.14,
+          );
+          tl.fromTo(
+            "#s7-trio",
+            { y: 34, opacity: 0.5 },
+            { y: 0, opacity: 0.92, duration: 0.36, ease: "power3.out" },
+            0.18,
+          );
+          window.__timelines["scene7"] = tl;
+        </script>
+      </div>
+    </template>
+  </body>
+</html>

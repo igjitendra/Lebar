@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 3 - Streak Calendar &amp; Photo Proof</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "HindiBold";
+          src: url("assets/fonts/SECDevanagari-Bold.otf");
+        }
+        @font-face {
+          font-family: "HindiBody";
+          src: url("assets/fonts/NotoSansDevanagari-VF.ttf");
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "HindiBody", Outfit, sans-serif;
+          background: #070b0e;
+          color: #f8fafc;
+        }
+        #s3-stage {
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(circle at 50% 58%, rgba(34, 197, 94, 0.16), transparent 52%),
+            linear-gradient(180deg, #070b0e 0%, #0b1610 100%);
+          background-image:
+            radial-gradient(circle at 50% 58%, rgba(34, 197, 94, 0.16), transparent 52%),
+            linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+          background-size: 100% 100%, 56px 56px, 56px 56px;
+        }
+        .header-box {
+          position: absolute;
+          left: 192px;
+          top: 280px;
+          width: 696px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          gap: 10px;
+          z-index: 6;
+        }
+        .en-pill {
+          display: inline-flex;
+          width: fit-content;
+          padding: 8px 18px;
+          border-radius: 99px;
+          background: rgba(34, 197, 94, 0.16);
+          border: 1.5px solid rgba(74, 222, 128, 0.45);
+          font-family: "JetBrains Mono", Outfit, monospace;
+          font-size: 28px;
+          font-weight: 700;
+          color: #bbf7d0;
+          letter-spacing: 0.04em;
+        }
+        .hi-title {
+          font-family: "HindiBold", "HindiBody", Outfit, sans-serif;
+          font-size: 46px;
+          font-weight: 800;
+          line-height: 1.15;
+          color: #ffffff;
+        }
+        .hi-title span {
+          color: #4ade80;
+        }
+        .phone-wrap {
+          position: absolute;
+          left: 245px;
+          top: 488px;
+          width: 590px;
+          height: 1210px;
+          padding: 12px;
+          border-radius: 48px;
+          background: linear-gradient(145deg, #4b5563 0%, #1c2226 35%, #374151 80%, #111827 100%);
+          box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(34, 197, 94, 0.15);
+        }
+        .phone-screen {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          border-radius: 36px;
+          overflow: hidden;
+          background: #f8f7f4;
+        }
+        #s3-zoom {
+          position: relative;
+          width: 100%;
+          height: 100%;
+        }
+        #s3-zoom img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        #s3-ring {
+          position: absolute;
+          left: 24px;
+          top: 718px;
+          right: 24px;
+          height: 242px;
+          border-radius: 22px;
+          border: 4px solid #0284c7;
+          background: rgba(2, 132, 199, 0.08);
+          pointer-events: none;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene3">
+        <div id="s3-stage" class="clip" data-start="0" data-duration="4.2">
+          <div class="header-box" data-hold>
+            <div id="s3-pill" class="en-pill">STREAK CALENDAR · PHOTO PROOF</div>
+            <div id="s3-title" class="hi-title"><span>कैलेंडर में</span> हर दिन का प्रूफ और रिकॉर्ड</div>
+          </div>
+
+          <div id="s3-phone" class="phone-wrap" data-layout-ignore>
+            <div class="phone-screen">
+              <div id="s3-zoom">
+                <img id="s3-img" src="assets/real_screens/03_calendar.png" alt="Streak Calendar and Records" />
+                <div id="s3-ring"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          const tl = gsap.timeline({ paused: true });
+          tl.fromTo("#s3-pill", { y: 10 }, { y: 0, duration: 0.24, ease: "power3.out" }, 0.0);
+          tl.fromTo("#s3-title", { y: 12 }, { y: 0, duration: 0.28, ease: "power3.out" }, 0.05);
+          tl.fromTo(
+            "#s3-phone",
+            { x: 34, scale: 0.97 },
+            { x: 0, scale: 1, duration: 0.30, ease: "power4.out" },
+            0.0,
+          );
+          tl.fromTo(
+            "#s3-ring",
+            { opacity: 0, scale: 1.06 },
+            { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" },
+            1.55,
+          );
+          tl.fromTo(
+            "#s3-zoom",
+            { scale: 1, transformOrigin: "50% 66%" },
+            { scale: 1.06, duration: 1.4, ease: "power2.inOut" },
+            1.90,
+          );
+          window.__timelines["scene3"] = tl;
+        </script>
+      </div>
+    </template>
+  </body>
+</html>
