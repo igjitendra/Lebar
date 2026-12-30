@@ -1,0 +1,9 @@
+# Visual Philosophy: Obsidian Editorial — Flagship Poster Series
+
+**Obsidian Editorial** transforms technical payroll and shared-expense ledgers into dramatic, gallery-grade mobile posters. Each canvas rests upon a deep obsidian-emerald plane carved by ultra-thin blueprint coordinates, radial spotlight cones, and an imperceptible matte grain that imbues digital darkness with physical paper warmth and anodized steel depth.
+
+Space and typographic rhythm establish immediate authority. Bold geometric grotesque headlines lock cleanly to generous outer margins while luminous italic serif accents punctuate key promises, creating crisp tension between structural utility and editorial sophistication. Text stays disciplined and minimal—every label, rupee figure, and callout acts as calibrated instrument telemetry rather than noisy marketing clutter.
+
+Hardware forms anchor each story in verifiable proof. Layered titanium-rimmed device frames catch subtle metallic rim-lighting and diagonal glass glare, casting grounded multi-layered shadows across the matte background while presenting genuine app screens cleanly framed within superellipse apertures. Complementary frosted-glass tags orbit outer silhouettes with balanced negative space so visual focus travels effortlessly from hero headline to live interface to conversion dock.
+
+Color operates with surgical restraint: saturated emerald reserves prominence for active attendance, net salary figures, and free-download conversion accents; calibrated warm amber signals shared home warmth, timestamp proof, and overtime multipliers; crisp off-white anchors primary titles and scannable QR coordinates. No arbitrary hues or decorative noise compete for attention—the result of painstaking proportion, typographic alignment, and relentless studio craftsmanship.
