@@ -97,8 +97,13 @@ class _BackupReminderBannerState extends State<BackupReminderBanner> {
               ],
             ),
             const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Wrap (not Row) so large system font sizes push the main button
+            // to the next line instead of overflowing on 360dp phones.
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              runSpacing: 4,
               children: [
                 TextButton(
                   onPressed: _busy
@@ -108,7 +113,6 @@ class _BackupReminderBannerState extends State<BackupReminderBanner> {
                         ),
                   child: Text(strings.backupLaterBtn),
                 ),
-                const SizedBox(width: 4),
                 FilledButton.icon(
                   onPressed: _busy ? null : _backupNow,
                   icon: _busy
