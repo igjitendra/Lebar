@@ -36,8 +36,8 @@ SITE = "https://lebarbook.procsctools.in"
 PLAY = "https://play.google.com/store/apps/details?id=com.procsctools.lebarbook"
 ROOT = Path(__file__).resolve().parent.parent  # website/
 SRC = ROOT / "_src" / "guides"
-CSS_V = "6"
-JS_V = "9"
+CSS_V = "7"
+JS_V = "10"
 
 CATS = {
     "hajiri": ("Attendance (Hajiri)", "हाजिरी"),

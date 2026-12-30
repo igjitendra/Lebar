@@ -48,6 +48,43 @@
       gl5: "Salary dispute with your contractor? Steps that work",
       gl6: "Backup and restore: don't lose your records",
       btn_all_guides: "Browse all guides",
+      nav_new: "What's New",
+      new_pill: "New in v1.0.22: Salary Account, Voice Entry & Attendance Match",
+      chip1: "100% Free",
+      chip2: "Works Offline",
+      chip3: "No Login",
+      chip4: "Hindi + English",
+      fc1_l: "Still Pending",
+      fc2_l: "Overtime today",
+      fc2_v: "2 h = ₹200",
+      fc3_l: "Match result",
+      fc3_v: "27 days match ✓",
+      st1: "Offline — no internet needed",
+      st2: "No subscription, no ads today",
+      st3: "Languages: हिंदी & English",
+      st4: "Free guides on salary & OT",
+      wn_badge: "What's new · v1.0.22",
+      wn_title: "Four new tools that end payday arguments",
+      wn_sub: "Built from what workers and contractors asked for most.",
+      wn1_t: "Salary Account",
+      wn1_d: "Record every payment against the right month. Pending amounts carry forward, so \"how much is still left?\" has one clear answer.",
+      wn2_t: "Voice Entry",
+      wn2_d: "Say \"aaj haazir, 2 ghante overtime, 500 kharchi\". Check it, tap save. Hindi, Hinglish or English.",
+      wn3_t: "Attendance Match (QR)",
+      wn3_d: "Worker and contractor scan once. Only the days that differ show up — no more checking 30 days by hand.",
+      wn4_t: "Backup Password & Reminder",
+      wn4_d: "Lock your .zip backup with a password, and get a gentle reminder when it's been a week since your last backup.",
+      wn_more: "Read the guide →",
+      how_title: "How it works",
+      how_sub: "Three steps. Less than a minute a day.",
+      how1_t: "Set your rate once",
+      how1_d: "Daily wage or monthly salary, OT rate, shift hours, paid Sundays. Takes five minutes.",
+      how2_t: "Mark each day in one tap",
+      how2_d: "Present, half day, OT, kharchi — from the app, the home-screen widget or by voice. Add a photo when it matters.",
+      how3_t: "Settle payday calmly",
+      how3_d: "Share a PDF or WhatsApp card, match with your contractor, and record what you were paid.",
+      fin_title: "Your hisaab, on your phone. Not in someone else's register.",
+      fin_sub: "Free on Google Play. Works without internet. Your data stays on your phone.",
       hero_title: "Work ledger, room splits, and budget — completely offline.",
       hero_lead:
         "Built for factory workers, construction staff, contractors, and roommates. Track attendance, 28–31d company overtime, timestamped proof photos, shared room bills, udhaar, and monthly budgets in Hindi or English.",
@@ -224,6 +261,43 @@
       gl5: "ठेकेदार से पगार का विवाद? ऐसे कदम जो काम करते हैं",
       gl6: "बैकअप और रिस्टोर: अपना रिकॉर्ड मत खोइए",
       btn_all_guides: "सभी गाइड देखें",
+      nav_new: "नया क्या है",
+      new_pill: "v1.0.22 में नया: पगार का हिसाब, बोलकर एंट्री और हाजिरी मिलान",
+      chip1: "100% फ्री",
+      chip2: "बिना इंटरनेट",
+      chip3: "कोई लॉगिन नहीं",
+      chip4: "हिंदी + English",
+      fc1_l: "अभी बाकी",
+      fc2_l: "आज का ओवरटाइम",
+      fc2_v: "2 घं = ₹200",
+      fc3_l: "मिलान का नतीजा",
+      fc3_v: "27 दिन मिले ✓",
+      st1: "ऑफ़लाइन — इंटरनेट की ज़रूरत नहीं",
+      st2: "कोई सब्सक्रिप्शन नहीं, अभी कोई ऐड नहीं",
+      st3: "भाषाएँ: हिंदी और English",
+      st4: "पगार और OT पर फ्री गाइड",
+      wn_badge: "नया क्या है · v1.0.22",
+      wn_title: "चार नए टूल जो पगार के दिन का झगड़ा ख़त्म करते हैं",
+      wn_sub: "मज़दूरों और ठेकेदारों ने जो सबसे ज़्यादा माँगा, वही बनाया।",
+      wn1_t: "पगार का हिसाब",
+      wn1_d: "हर भुगतान सही महीने में दर्ज कीजिए। बाकी रकम आगे चलती है, तो \"अभी कितना बाकी है?\" का एक साफ़ जवाब मिलता है।",
+      wn2_t: "बोलकर एंट्री",
+      wn2_d: "बोलिए \"आज हाजिर, 2 घंटे ओवरटाइम, 500 खर्ची\"। देखिए, सेव दबाइए। हिंदी, Hinglish या English।",
+      wn3_t: "हाजिरी मिलान (QR)",
+      wn3_d: "मज़दूर और ठेकेदार एक बार स्कैन करें। सिर्फ़ अलग वाले दिन दिखते हैं — 30 दिन हाथ से मिलाने की ज़रूरत नहीं।",
+      wn4_t: "बैकअप पासवर्ड और रिमाइंडर",
+      wn4_d: ".zip बैकअप पर पासवर्ड लगाइए, और पिछले बैकअप को हफ़्ता होने पर हल्का-सा रिमाइंडर पाइए।",
+      wn_more: "गाइड पढ़ें →",
+      how_title: "कैसे काम करता है",
+      how_sub: "तीन कदम। रोज़ एक मिनट से भी कम।",
+      how1_t: "एक बार रेट सेट कीजिए",
+      how1_d: "दिहाड़ी या मंथली सैलरी, OT रेट, शिफ्ट के घंटे, पेड रविवार। पाँच मिनट का काम।",
+      how2_t: "हर दिन एक टैप में",
+      how2_d: "हाजिर, आधा दिन, OT, खर्ची — ऐप से, होम स्क्रीन विजेट से या बोलकर। ज़रूरत हो तो फोटो जोड़िए।",
+      how3_t: "पगार का दिन शांति से",
+      how3_d: "PDF या WhatsApp कार्ड भेजिए, ठेकेदार से मिलान कीजिए, और जो पैसा मिला वो दर्ज कीजिए।",
+      fin_title: "आपका हिसाब, आपके फ़ोन में। किसी और के रजिस्टर में नहीं।",
+      fin_sub: "Google Play पर फ्री। बिना इंटरनेट चलता है। आपका डेटा आपके फ़ोन में ही रहता है।",
       hero_title: "हाजिरी, ओवरटाइम, रूम खर्च और बजट — 100% ऑफ़लाइन।",
       hero_lead:
         "फैक्ट्री वर्कर, कंस्ट्रक्शन लेबर, ठेकेदारों और रूममेट्स के लिए बनाया गया देसी डिजिटल रजिस्टर। दिहाड़ी व कंपनी सैलरी, टाइमस्टैम्प फोटो प्रूफ, रूम स्प्लिट, उधार खाता और बजट प्लानर अब हिंदी व English में।",
@@ -488,6 +562,48 @@
     });
   }
 
+
+  function initReveal() {
+    const items = document.querySelectorAll(".reveal");
+    if (!items.length) return;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    document.documentElement.classList.add("js-reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+
+  function initMobileCta() {
+    const bar = document.getElementById("mobile-cta");
+    const hero = document.querySelector(".hero");
+    const final = document.querySelector(".final-cta");
+    if (!bar || !hero) return;
+    const update = () => {
+      const pastHero = hero.getBoundingClientRect().bottom < 0;
+      const atFinal = final && final.getBoundingClientRect().top < window.innerHeight;
+      const show = pastHero && !atFinal;
+      bar.classList.toggle("show", show);
+      bar.setAttribute("aria-hidden", show ? "false" : "true");
+      const link = bar.querySelector("a");
+      if (link) link.tabIndex = show ? 0 : -1;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
   function initMobileMenu() {
     const toggle = document.getElementById("mobile-menu-btn");
     const nav = document.getElementById("site-nav");
@@ -605,6 +721,8 @@
     initLang();
     initScreenSwitcher();
     initMobileMenu();
+    initReveal();
+    initMobileCta();
     initCopyButtons();
     initShareControls();
   });

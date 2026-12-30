@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=6">
+  <link rel="stylesheet" href="/assets/style.css?v=7">
 </head>
 <body>
   <header class="site-header">
@@ -31,7 +31,7 @@
       <nav class="nav-links" id="site-nav" aria-label="Primary navigation">
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
-        <a href="#share-app" data-i18n="nav_share">Share App</a>
+        <a href="#whats-new" data-i18n="nav_new">What's New</a>
         <a href="/guides/" data-guides-link="" data-i18n="nav_guides">Guides</a>
         <a href="/support.html" data-i18n="nav_support">Support</a>
         <a href="/privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
@@ -51,6 +51,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
+          <a class="new-pill" href="#whats-new"><span class="new-dot"></span><span data-i18n="new_pill">New in v1.0.22: Salary Account, Voice Entry &amp; Attendance Match</span> <span aria-hidden="true">&rarr;</span></a>
           <h1 class="hero-title" data-i18n="hero_title">Work ledger, room splits, and budget — completely offline.</h1>
 
           <p class="hero-lead" data-i18n="hero_lead">
@@ -65,6 +66,12 @@
             <a class="btn btn-ghost" href="#screenshots" data-i18n="btn_view_screens">Screenshots</a>
           </div>
 
+          <ul class="trust-chips">
+            <li data-i18n="chip1">100% Free</li>
+            <li data-i18n="chip2">Works Offline</li>
+            <li data-i18n="chip3">No Login</li>
+            <li data-i18n="chip4">Hindi + English</li>
+          </ul>
           <p class="hero-meta" data-i18n="hero_meta">v1.0.22 · Free &amp; Ad-Free Today · Zero Subscriptions · 100% Offline (Android 7.0+)</p>
           <p class="hero-meta" style="margin-top: 0.45rem;">
             <a href="https://github.com/igjitendra/Lebar/releases/latest" rel="noopener" style="color: var(--ink-muted); text-decoration: underline;" data-i18n="hero_alt_link">Also available: Signed APK &amp; Releases on GitHub</a>
@@ -72,8 +79,13 @@
         </div>
 
         <div class="hero-device-col">
+          <div class="phone-stage">
+          <div class="float-card float-a" aria-hidden="true"><span class="fc-label" data-i18n="fc1_l">Still Pending</span><strong>₹13,700</strong></div>
+          <div class="float-card float-b" aria-hidden="true"><span class="fc-label" data-i18n="fc2_l">Overtime today</span><strong data-i18n="fc2_v">2 h = ₹200</strong></div>
+          <div class="float-card float-c" aria-hidden="true"><span class="fc-label" data-i18n="fc3_l">Match result</span><strong data-i18n="fc3_v">27 days match ✓</strong></div>
           <div class="phone-frame">
             <img id="hero-screen-img" src="/assets/screens/01_home.webp" alt="Lebar Book home screen showing today's attendance and monthly salary" width="540" height="1170">
+          </div>
           </div>
           <div class="screen-switcher" role="tablist" aria-label="Switch app preview screen">
             <button type="button" class="screen-tab" role="tab" aria-selected="true" data-src="/assets/screens/01_home.webp" data-i18n="tab_home">Hajiri</button>
@@ -83,6 +95,65 @@
             <button type="button" class="screen-tab" role="tab" aria-selected="false" data-src="/assets/screens/07_reports.webp" data-i18n="tab_reports">Reports</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="Lebar Book at a glance">
+      <div class="container stats-grid">
+        <div class="stat reveal"><strong>100%</strong><span data-i18n="st1">Offline — no internet needed</span></div>
+        <div class="stat reveal"><strong>₹0</strong><span data-i18n="st2">No subscription, no ads today</span></div>
+        <div class="stat reveal"><strong>2</strong><span data-i18n="st3">Languages: हिंदी &amp; English</span></div>
+        <div class="stat reveal"><strong>54</strong><span data-i18n="st4">Free guides on salary &amp; OT</span></div>
+      </div>
+    </section>
+
+    <section class="band" id="whats-new">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="feature-badge" data-i18n="wn_badge">What's new · v1.0.22</span>
+          <h2 class="band-title" data-i18n="wn_title">Four new tools that end payday arguments</h2>
+          <p class="band-sub" data-i18n="wn_sub">Built from what workers and contractors asked for most.</p>
+        </div>
+        <div class="new-grid">
+          <article class="new-card reveal">
+            <span class="new-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M16 13h2"/><path d="M3 10h18"/></svg></span>
+            <h3 data-i18n="wn1_t">Salary Account</h3>
+            <p data-i18n="wn1_d">Record every payment against the right month. Pending amounts carry forward, so "how much is still left?" has one clear answer.</p>
+            <a href="/guides/salary-ledger-carry-forward" data-guides-link="salary-ledger-carry-forward" data-i18n="wn_more">Read the guide &rarr;</a>
+          </article>
+          <article class="new-card reveal">
+            <span class="new-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span>
+            <h3 data-i18n="wn2_t">Voice Entry</h3>
+            <p data-i18n="wn2_d">Say "aaj haazir, 2 ghante overtime, 500 kharchi". Check it, tap save. Hindi, Hinglish or English.</p>
+            <a href="/guides/voice-entry" data-guides-link="voice-entry" data-i18n="wn_more">Read the guide &rarr;</a>
+          </article>
+          <article class="new-card reveal">
+            <span class="new-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-6"/></svg></span>
+            <h3 data-i18n="wn3_t">Attendance Match (QR)</h3>
+            <p data-i18n="wn3_d">Worker and contractor scan once. Only the days that differ show up — no more checking 30 days by hand.</p>
+            <a href="/guides/attendance-match-qr" data-guides-link="attendance-match-qr" data-i18n="wn_more">Read the guide &rarr;</a>
+          </article>
+          <article class="new-card reveal">
+            <span class="new-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <h3 data-i18n="wn4_t">Backup Password &amp; Reminder</h3>
+            <p data-i18n="wn4_d">Lock your .zip backup with a password, and get a gentle reminder when it's been a week since your last backup.</p>
+            <a href="/guides/backup-password" data-guides-link="backup-password" data-i18n="wn_more">Read the guide &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="how">
+      <div class="container">
+        <div class="band-head reveal">
+          <h2 class="band-title" data-i18n="how_title">How it works</h2>
+          <p class="band-sub" data-i18n="how_sub">Three steps. Less than a minute a day.</p>
+        </div>
+        <ol class="steps">
+          <li class="step reveal"><span class="step-num">1</span><h3 data-i18n="how1_t">Set your rate once</h3><p data-i18n="how1_d">Daily wage or monthly salary, OT rate, shift hours, paid Sundays. Takes five minutes.</p></li>
+          <li class="step reveal"><span class="step-num">2</span><h3 data-i18n="how2_t">Mark each day in one tap</h3><p data-i18n="how2_d">Present, half day, OT, kharchi — from the app, the home-screen widget or by voice. Add a photo when it matters.</p></li>
+          <li class="step reveal"><span class="step-num">3</span><h3 data-i18n="how3_t">Settle payday calmly</h3><p data-i18n="how3_d">Share a PDF or WhatsApp card, match with your contractor, and record what you were paid.</p></li>
+        </ol>
       </div>
     </section>
 
@@ -96,7 +167,8 @@
         </div>
 
         <div class="features-grid">
-          <article class="feature-card">
+          <article class="feature-card reveal">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg></span>
             <span class="feature-tag" data-i18n="m1_badge">Lebar Book</span>
             <h3 data-i18n="m1_title">Hajiri, Company Payroll, OT &amp; Proof</h3>
             <p data-i18n="m1_desc">
@@ -110,7 +182,8 @@
             </ul>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card reveal">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
             <span class="feature-tag" data-i18n="m2_badge">Room Book</span>
             <h3 data-i18n="m2_title">Shared Ration, Rent &amp; QR Wi-Fi Sync</h3>
             <p data-i18n="m2_desc">
@@ -124,7 +197,8 @@
             </ul>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card reveal">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg></span>
             <span class="feature-tag" data-i18n="m3_badge">Tools Hub</span>
             <h3 data-i18n="m3_title">Udhaar Khata, Checklist &amp; Budget Planner</h3>
             <p data-i18n="m3_desc">
@@ -138,7 +212,8 @@
             </ul>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card reveal">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
             <span class="feature-tag" data-i18n="m4_badge">Reports &amp; Vault</span>
             <h3 data-i18n="m4_title">Heatmaps, PDF Reports, Widgets &amp; ZIP</h3>
             <p data-i18n="m4_desc">
@@ -165,35 +240,35 @@
         </div>
 
         <div class="gallery-grid">
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/01_home.webp" alt="Lebar Book Home screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c1">1-Tap Hajiri &amp; Salary</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/02_calendar.webp" alt="Streak Calendar screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c2">Calendar &amp; Bulk Mark</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/03_day_entry.webp" alt="Overtime and Proof Entry sheet" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c3">OT, Advance &amp; Proof</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/04_room_book.webp" alt="Room Book settlement screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c4">Room Split &amp; Settle</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/05_udhaar.webp" alt="Udhaar Khata screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c5">Udhaar Khata Ledger</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/06_checklist.webp" alt="Shopping Checklist screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c6">Shopping Checklist</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/07_reports.webp" alt="Reports analytics screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c7">Heatmap &amp; PDF Reports</figcaption>
           </figure>
-          <figure class="gallery-item">
+          <figure class="gallery-item reveal">
             <img src="/assets/screens/08_settings.webp" alt="Settings and backup screen" loading="lazy" width="540" height="1170">
             <figcaption data-i18n="gal_c8">Lock, Widgets &amp; Backup</figcaption>
           </figure>
@@ -242,12 +317,12 @@
           <p class="band-sub" data-i18n="guides_sub">54 plain-language guides in Hindi and English — attendance, salary maths, overtime, kharchi, room expenses, udhaar and backups.</p>
         </div>
         <div class="guide-grid">
-          <a class="guide-card" href="/guides/monthly-salary-example" data-guides-link="monthly-salary-example"><strong data-i18n="gl1">Working out a full month's salary, step by step</strong></a>
-          <a class="guide-card" href="/guides/ot-rate-from-salary" data-guides-link="ot-rate-from-salary"><strong data-i18n="gl2">How to find your overtime rate from your salary</strong></a>
-          <a class="guide-card" href="/guides/salary-26-30-calendar-days" data-guides-link="salary-26-30-calendar-days"><strong data-i18n="gl3">26, 30 or calendar days: how salary is divided</strong></a>
-          <a class="guide-card" href="/guides/room-expense-split-basics" data-guides-link="room-expense-split-basics"><strong data-i18n="gl4">Splitting room expenses fairly</strong></a>
-          <a class="guide-card" href="/guides/salary-dispute-steps" data-guides-link="salary-dispute-steps"><strong data-i18n="gl5">Salary dispute with your contractor? Steps that work</strong></a>
-          <a class="guide-card" href="/guides/backup-zip-restore" data-guides-link="backup-zip-restore"><strong data-i18n="gl6">Backup and restore: don't lose your records</strong></a>
+          <a class="guide-card reveal" href="/guides/monthly-salary-example" data-guides-link="monthly-salary-example"><strong data-i18n="gl1">Working out a full month's salary, step by step</strong></a>
+          <a class="guide-card reveal" href="/guides/ot-rate-from-salary" data-guides-link="ot-rate-from-salary"><strong data-i18n="gl2">How to find your overtime rate from your salary</strong></a>
+          <a class="guide-card reveal" href="/guides/salary-26-30-calendar-days" data-guides-link="salary-26-30-calendar-days"><strong data-i18n="gl3">26, 30 or calendar days: how salary is divided</strong></a>
+          <a class="guide-card reveal" href="/guides/room-expense-split-basics" data-guides-link="room-expense-split-basics"><strong data-i18n="gl4">Splitting room expenses fairly</strong></a>
+          <a class="guide-card reveal" href="/guides/salary-dispute-steps" data-guides-link="salary-dispute-steps"><strong data-i18n="gl5">Salary dispute with your contractor? Steps that work</strong></a>
+          <a class="guide-card reveal" href="/guides/backup-zip-restore" data-guides-link="backup-zip-restore"><strong data-i18n="gl6">Backup and restore: don't lose your records</strong></a>
         </div>
         <div class="cta-row" style="margin-top: 1.2rem;">
           <a class="btn btn-ghost" href="/guides/" data-guides-link="" data-i18n="btn_all_guides">Browse all guides</a>
@@ -265,26 +340,42 @@
         </div>
 
         <div class="faq-grid">
-          <article class="faq-card">
+          <article class="faq-card reveal">
             <h3 data-i18n="faq_q1">Does Lebar Book really work without mobile internet?</h3>
             <p data-i18n="faq_a1">Yes. Marking attendance, OT, camera timestamp proofs, Room Book splits, Udhaar, Budget Planner, PDF generation, and .zip backups work 100% offline. Roommates can even sync phones over a shared hotspot without internet.</p>
           </article>
-          <article class="faq-card">
+          <article class="faq-card reveal">
             <h3 data-i18n="faq_q2">Is there any monthly subscription or hidden fee?</h3>
             <p data-i18n="faq_a2">No. Every module — Contractor Team mode, photo PDFs, Budget Planner, Widgets, and .zip backups — is unlocked with zero subscriptions. Current versions also have zero ads.</p>
           </article>
-          <article class="faq-card">
+          <article class="faq-card reveal">
             <h3 data-i18n="faq_q3">What happens if I change or reset my phone?</h3>
             <p data-i18n="faq_a3">Because data never touches cloud servers, open Settings -&gt; Export Full Backup (.zip) to save your registers and all proof/bill photos to Google Drive or WhatsApp before switching phones, then restore offline.</p>
           </article>
-          <article class="faq-card">
+          <article class="faq-card reveal">
             <h3 data-i18n="faq_q4">Will future updates add ads?</h3>
             <p data-i18n="faq_a4">Early releases stay completely ad-free. If non-intrusive ads are introduced in a much later update to cover maintenance, all ledgers remain free without subscriptions and Play Data Safety will be updated beforehand.</p>
           </article>
         </div>
       </div>
     </section>
+    <section class="final-cta">
+      <div class="container">
+        <div class="final-card reveal">
+          <h2 data-i18n="fin_title">Your hisaab, on your phone. Not in someone else's register.</h2>
+          <p data-i18n="fin_sub">Free on Google Play. Works without internet. Your data stays on your phone.</p>
+          <div class="cta-row" style="justify-content:center;">
+            <a class="btn btn-primary btn-lg" href="https://play.google.com/store/apps/details?id=com.procsctools.lebarbook" rel="noopener" data-i18n="btn_play_store">Get it on Google Play</a>
+            <a class="btn btn-ghost btn-lg" href="/guides/" data-guides-link="" data-i18n="btn_all_guides">Browse all guides</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
+    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.procsctools.lebarbook" rel="noopener" tabindex="-1" data-i18n="btn_play_store">Get it on Google Play</a>
+  </div>
 
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -301,6 +392,6 @@
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=9" defer></script>
+  <script src="/assets/app.js?v=10" defer></script>
 </body>
 </html>
