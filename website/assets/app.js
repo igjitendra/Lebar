@@ -38,6 +38,7 @@
       nav_support: "Support",
       nav_privacy: "Privacy Policy",
       nav_terms: "Terms",
+      nav_guides: "Guides",
       hero_title: "Work ledger, room splits, and budget — completely offline.",
       hero_lead:
         "Built for factory workers, construction staff, contractors, and roommates. Track attendance, 28–31d company overtime, timestamped proof photos, shared room bills, udhaar, and monthly budgets in Hindi or English.",
@@ -204,6 +205,7 @@
       nav_support: "सहायता (Support)",
       nav_privacy: "प्राइवेसी पॉलिसी",
       nav_terms: "नियम व शर्तें",
+      nav_guides: "गाइड",
       hero_title: "हाजिरी, ओवरटाइम, रूम खर्च और बजट — 100% ऑफ़लाइन।",
       hero_lead:
         "फैक्ट्री वर्कर, कंस्ट्रक्शन लेबर, ठेकेदारों और रूममेट्स के लिए बनाया गया देसी डिजिटल रजिस्टर। दिहाड़ी व कंपनी सैलरी, टाइमस्टैम्प फोटो प्रूफ, रूम स्प्लिट, उधार खाता और बजट प्लानर अब हिंदी व English में।",
@@ -387,6 +389,8 @@
   }
 
   function getInitialLang() {
+    const fixed = document.documentElement.getAttribute("data-fixed-lang");
+    if (fixed === "hi" || fixed === "en") return fixed;
     try {
       const params = new URLSearchParams(window.location.search);
       const q = params.get("lang");
@@ -410,6 +414,11 @@
       }
     });
 
+    document.querySelectorAll("a[data-guides-link]").forEach((a) => {
+      const slug = a.getAttribute("data-guides-link") || "";
+      a.setAttribute("href", (safeLang === "hi" ? "/hi/guides/" : "/guides/") + slug);
+    });
+
     document.querySelectorAll(".lang-btn[data-lang]").forEach((btn) => {
       const active = btn.getAttribute("data-lang") === safeLang;
       btn.setAttribute("aria-pressed", active ? "true" : "false");
@@ -426,7 +435,19 @@
     applyLang(getInitialLang());
     document.querySelectorAll(".lang-btn[data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        applyLang(btn.getAttribute("data-lang"));
+        const target = btn.getAttribute("data-lang");
+        const root = document.documentElement;
+        if (root.hasAttribute("data-fixed-lang")) {
+          const alt = root.getAttribute("data-alt-" + target);
+          try {
+            window.localStorage.setItem("lebar_lang", target);
+          } catch (_) {}
+          if (alt && target !== root.getAttribute("data-fixed-lang")) {
+            window.location.href = alt;
+          }
+          return;
+        }
+        applyLang(target);
       });
     });
   }
