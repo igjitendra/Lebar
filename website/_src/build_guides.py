@@ -32,12 +32,16 @@ import json
 import re
 from pathlib import Path
 
+from guide_media_map import GUIDE_MEDIA
+
 SITE = "https://lebarbook.procsctools.in"
 PLAY = "https://play.google.com/store/apps/details?id=com.procsctools.lebarbook"
 ROOT = Path(__file__).resolve().parent.parent  # website/
 SRC = ROOT / "_src" / "guides"
-CSS_V = "7"
-JS_V = "10"
+SCREENS_DIR = ROOT / "assets" / "guides" / "screens"
+THUMBS_DIR = ROOT / "assets" / "guides" / "thumbs"
+CSS_V = "8"
+JS_V = "11"
 
 CATS = {
     "hajiri": ("Attendance (Hajiri)", "हाजिरी"),
@@ -222,6 +226,54 @@ def url_for(slug: str | None, lang: str) -> str:
     return base if slug is None else f"{base}{slug}"
 
 
+def thumb_url(slug: str, lang: str) -> str:
+    return f"/assets/guides/thumbs/{lang}/{slug}.webp"
+
+
+def screen_url(shot_key: str, lang: str) -> str:
+    return f"/assets/guides/screens/{lang}/{shot_key}.webp"
+
+
+def render_shot_figure(shot_key: str, caption: str, lang: str, title: str) -> str:
+    badge = "App Screen" if lang == "en" else "ऐप स्क्रीन"
+    alt = f"{title} — {caption}"
+    return (
+        f'<figure class="guide-shot">\n'
+        f'  <div class="guide-shot-phone">\n'
+        f'    <img src="{screen_url(shot_key, lang)}" alt="{html.escape(alt)}" loading="lazy" width="540" height="1170">\n'
+        f'  </div>\n'
+        f'  <figcaption>\n'
+        f'    <span class="guide-shot-badge">{badge}</span>\n'
+        f'    <p>{html.escape(caption)}</p>\n'
+        f'  </figcaption>\n'
+        f'</figure>'
+    )
+
+
+def inject_guide_shots(body_html: str, shots: list[tuple[str, str, str]], lang: str, title: str) -> str:
+    if not shots:
+        return body_html
+    cap_idx = 1 if lang == "en" else 2
+    figures = [render_shot_figure(s[0], s[cap_idx], lang, title) for s in shots]
+    h2_starts = [m.start() for m in re.finditer(r'<h2 id="', body_html)]
+    if len(h2_starts) <= 1:
+        if len(figures) == 1:
+            return body_html + "\n" + figures[0]
+        return body_html + "\n" + "\n".join(figures)
+
+    # Insert primary screenshot right before the 2nd <h2> (after section 1),
+    # and optional secondary screenshot before the 4th <h2> (or last <h2>, else end).
+    inserts: list[tuple[int, str]] = [(h2_starts[1], figures[0])]
+    if len(figures) >= 2:
+        pos2 = h2_starts[3] if len(h2_starts) >= 4 else (h2_starts[-1] if len(h2_starts) >= 3 else len(body_html))
+        inserts.append((pos2, figures[1]))
+
+    out = body_html
+    for pos, snippet in sorted(inserts, key=lambda x: x[0], reverse=True):
+        out = out[:pos] + snippet + "\n" + out[pos:]
+    return out
+
+
 def reading_minutes(md: str, lang: str) -> int:
     words = len(re.findall(r"\S+", md))
     return max(2, round(words / (200 if lang == "en" else 170)))
@@ -274,7 +326,16 @@ def footer(lang: str) -> str:
 """
 
 
-def head(lang: str, title: str, desc: str, path: str, alt_en: str, alt_hi: str, extra: str = "") -> str:
+def head(
+    lang: str,
+    title: str,
+    desc: str,
+    path: str,
+    alt_en: str,
+    alt_hi: str,
+    extra: str = "",
+    og_image: str = "/assets/og-banner.png",
+) -> str:
     return f"""<!DOCTYPE html>
 <html lang="{lang}" data-fixed-lang="{lang}" data-alt-en="{alt_en}" data-alt-hi="{alt_hi}">
 <head>
@@ -292,8 +353,11 @@ def head(lang: str, title: str, desc: str, path: str, alt_en: str, alt_hi: str, 
   <meta property="og:title" content="{html.escape(title)}">
   <meta property="og:description" content="{html.escape(desc)}">
   <meta property="og:url" content="{SITE}{path}">
-  <meta property="og:image" content="{SITE}/assets/og-banner.png">
+  <meta property="og:image" content="{SITE}{og_image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{SITE}{og_image}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -306,7 +370,10 @@ def head(lang: str, title: str, desc: str, path: str, alt_en: str, alt_hi: str, 
 def article_page(g: dict, lang: str, all_guides: list[dict]) -> str:
     title = g[f"title_{lang}"]
     desc = g[f"desc_{lang}"]
-    body, toc = md_to_html(g[f"body_{lang}"])
+    raw_body, toc = md_to_html(g[f"body_{lang}"])
+    media = GUIDE_MEDIA[g["slug"]]
+    body = inject_guide_shots(raw_body, media["shots"], lang, title)
+    cover = thumb_url(g["slug"], lang)
     path = url_for(g["slug"], lang)
     alt_en, alt_hi = url_for(g["slug"], "en"), url_for(g["slug"], "hi")
     ui = UI[lang]
@@ -320,7 +387,7 @@ def article_page(g: dict, lang: str, all_guides: list[dict]) -> str:
         "inLanguage": lang,
         "dateModified": g["updated"],
         "mainEntityOfPage": SITE + path,
-        "image": SITE + "/assets/og-banner.png",
+        "image": SITE + cover,
         "publisher": {"@type": "Organization", "name": "Lebar Book", "url": SITE + "/"},
     }
     crumbs = {
@@ -341,8 +408,10 @@ def article_page(g: dict, lang: str, all_guides: list[dict]) -> str:
     idx = all_guides.index(g)
     related = (same + others[idx % max(1, len(others)):] + others)[:3]
     rel_html = "".join(
-        f'<a class="guide-card" href="{url_for(r["slug"], lang)}"><span class="guide-card-cat">{CATS[r["cat"]][0 if lang == "en" else 1]}</span>'
-        f'<strong>{html.escape(r[f"title_{lang}"])}</strong></a>'
+        f'<a class="guide-card has-thumb" href="{url_for(r["slug"], lang)}">'
+        f'<div class="guide-card-thumb"><img src="{thumb_url(r["slug"], lang)}" alt="" loading="lazy" width="1200" height="675"></div>'
+        f'<div class="guide-card-copy"><span class="guide-card-cat">{CATS[r["cat"]][0 if lang == "en" else 1]}</span>'
+        f'<strong>{html.escape(r[f"title_{lang}"])}</strong></div></a>'
         for r in related
     )
     toc_html = ""
@@ -352,7 +421,7 @@ def article_page(g: dict, lang: str, all_guides: list[dict]) -> str:
         ) + "</ol></nav>"
     other = alt_hi if lang == "en" else alt_en
     return (
-        head(lang, f"{title} | Lebar Book", desc, path, alt_en, alt_hi, extra)
+        head(lang, f"{title} | Lebar Book", desc, path, alt_en, alt_hi, extra, og_image=cover)
         + header(lang)
         + f"""
   <main class="guide-wrap">
@@ -365,6 +434,9 @@ def article_page(g: dict, lang: str, all_guides: list[dict]) -> str:
         <span>{mins} {ui['min']}</span>
         <a href="{other}" hreflang="{'hi' if lang == 'en' else 'en'}">{ui['other_lang']}</a>
       </div>
+      <figure class="guide-cover">
+        <img src="{cover}" alt="{html.escape(title)}" width="1200" height="675" decoding="async" fetchpriority="high">
+      </figure>
       {toc_html}
       <div class="guide-body">
 {body}
@@ -398,8 +470,10 @@ def index_page(lang: str, guides: list[dict]) -> str:
         if not items:
             continue
         cards = "".join(
-            f'<a class="guide-card" href="{url_for(g["slug"], lang)}"><strong>{html.escape(g[f"title_{lang}"])}</strong>'
-            f'<span>{html.escape(g[f"desc_{lang}"])}</span></a>'
+            f'<a class="guide-card has-thumb" href="{url_for(g["slug"], lang)}">'
+            f'<div class="guide-card-thumb"><img src="{thumb_url(g["slug"], lang)}" alt="" loading="lazy" width="1200" height="675"></div>'
+            f'<div class="guide-card-copy"><strong>{html.escape(g[f"title_{lang}"])}</strong>'
+            f'<span>{html.escape(g[f"desc_{lang}"])}</span></div></a>'
             for g in items
         )
         sections.append(
@@ -453,8 +527,21 @@ def main() -> None:
     if dup:
         raise SystemExit(f"duplicate slugs: {dup}")
     known = set(slugs)
+    missing_media = known - set(GUIDE_MEDIA)
+    if missing_media:
+        raise SystemExit(f"missing GUIDE_MEDIA entries: {sorted(missing_media)}")
     for g in guides:
+        media = GUIDE_MEDIA[g["slug"]]
+        if not media.get("shots"):
+            raise SystemExit(f"{g['slug']}: must define at least one screenshot")
         for lang in ("en", "hi"):
+            tpath = THUMBS_DIR / lang / f"{g['slug']}.webp"
+            if not tpath.exists():
+                raise SystemExit(f"missing thumbnail: {tpath}")
+            for shot_key, _, _ in media["shots"]:
+                spath = SCREENS_DIR / lang / f"{shot_key}.webp"
+                if not spath.exists():
+                    raise SystemExit(f"missing screen: {spath}")
             for link in re.findall(r"\]\((/(?:hi/)?guides/[^)#]+)", g[f"body_{lang}"]):
                 s = link.rstrip("/").split("/")[-1]
                 if s not in known:

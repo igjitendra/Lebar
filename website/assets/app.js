@@ -511,6 +511,13 @@
       a.setAttribute("href", (safeLang === "hi" ? "/hi/guides/" : "/guides/") + slug);
     });
 
+    document.querySelectorAll("img[data-guide-thumb]").forEach((img) => {
+      const slug = img.getAttribute("data-guide-thumb");
+      if (slug) {
+        img.setAttribute("src", "/assets/guides/thumbs/" + safeLang + "/" + slug + ".webp");
+      }
+    });
+
     document.querySelectorAll(".lang-btn[data-lang]").forEach((btn) => {
       const active = btn.getAttribute("data-lang") === safeLang;
       btn.setAttribute("aria-pressed", active ? "true" : "false");

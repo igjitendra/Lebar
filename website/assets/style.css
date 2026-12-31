@@ -1465,3 +1465,128 @@ html[lang="hi"] .final-card h2 {
     animation: none;
   }
 }
+
+/* ---------- Article Thumbnails & In-Article App Screenshots (v8) ---------- */
+.guide-cover {
+  margin: 0 0 1.8rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-panel);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+.guide-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.guide-card.has-thumb {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.guide-card-thumb {
+  overflow: hidden;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--rule);
+  aspect-ratio: 16 / 9;
+}
+
+.guide-card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.24s ease;
+}
+
+.guide-card.has-thumb:hover .guide-card-thumb img {
+  transform: scale(1.025);
+}
+
+.guide-card-copy {
+  padding: 0.95rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.guide-shot {
+  margin: 1.85rem 0;
+  padding: 1.25rem 1.35rem;
+  background: linear-gradient(145deg, rgba(21, 29, 24, 0.96), rgba(14, 19, 16, 0.98));
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 1.4rem;
+  align-items: center;
+}
+
+.guide-shot-phone {
+  width: 100%;
+  max-width: 230px;
+  border-radius: 28px;
+  background: #0a0e0c;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+
+.guide-shot-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+
+.guide-shot figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.guide-shot-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+}
+
+.guide-shot figcaption p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #dfe6e1;
+}
+
+@media (max-width: 640px) {
+  .guide-shot {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 1.1rem;
+    gap: 1rem;
+  }
+
+  .guide-shot-phone {
+    max-width: 250px;
+  }
+
+  .guide-shot figcaption {
+    align-items: center;
+  }
+}

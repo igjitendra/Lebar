@@ -12,3 +12,6 @@
 
 /assets/screens/*
   Cache-Control: public, max-age=2592000, immutable
+
+/assets/guides/*
+  Cache-Control: public, max-age=86400
