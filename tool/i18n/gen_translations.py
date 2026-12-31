@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds lib/core/i18n/translations/*.g.dart from tool/i18n/tr/<lang>.tsv.
 
-TSV format (one key per line, UTF-8):   <English key><TAB><translation>
+Format (one key per line, UTF-8):   <English key><TAB><translation>
+(or `<English key> ⇒ <translation>`; write newlines as \\n)
 Placeholders {0}, {1}… must match the key exactly. Lines starting with # are
 comments. Unknown keys (no longer in keys.json) are dropped with a warning.
 
@@ -28,9 +29,12 @@ def load_tsv(path: pathlib.Path) -> dict:
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
-        if "\t" not in line:
-            raise SystemExit(f"{path.name}:{n}: no TAB")
-        k, v = line.split("\t", 1)
+        if "\t" in line:
+            k, v = line.split("\t", 1)
+        elif " ⇒ " in line:
+            k, v = line.split(" ⇒ ", 1)
+        else:
+            raise SystemExit(f"{path.name}:{n}: no TAB or ' ⇒ ' separator")
         k = k.replace("\\n", "\n")
         v = v.replace("\\n", "\n").strip()
         if v:
