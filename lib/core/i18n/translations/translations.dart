@@ -3,6 +3,7 @@ import 'ar.g.dart';
 import 'bn.g.dart';
 import 'ml.g.dart';
 import 'ne.g.dart';
+import 'ta.g.dart';
 import 'ur.g.dart';
 
 /// Translation tables keyed by English text (see AppStrings.t).
@@ -14,6 +15,7 @@ class AppTranslations {
     'bn': bnStrings,
     'ml': mlStrings,
     'ne': neStrings,
+    'ta': taStrings,
     'ur': urStrings,
   };
 
