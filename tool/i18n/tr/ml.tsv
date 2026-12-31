@@ -1,0 +1,505 @@
+# Malayalam (മലയാളം). Format: English key ⇒ translation. Keep {0} placeholders and ₹ as-is.
+Lebar Book ⇒ ലേബർ ബുക്ക്
+Room Book ⇒ റൂം ബുക്ക്
+Tools ⇒ ടൂളുകൾ
+Reports ⇒ റിപ്പോർട്ട്
+Save ⇒ സേവ് ചെയ്യുക
+Cancel ⇒ റദ്ദാക്കുക
+Delete ⇒ ഇല്ലാതാക്കുക
+Edit ⇒ മാറ്റുക
+Add ⇒ ചേർക്കുക
+Clear ⇒ മായ്ക്കുക
+Close ⇒ അടയ്ക്കുക
+Confirm ⇒ ഉറപ്പാക്കുക
+Today ⇒ ഇന്ന്
+Optional ⇒ ഐച്ഛികം
+Done ⇒ കഴിഞ്ഞു
+Share ⇒ ഷെയർ ചെയ്യുക
+OK ⇒ ശരി
+Next ⇒ അടുത്തത്
+YOUR OFFLINE WORK LEDGER ⇒ നിങ്ങളുടെ ഡിജിറ്റൽ ഹാജർ രജിസ്റ്റർ
+Attendance, overtime, proofs & room expenses. ⇒ ഹാജർ, ഓവർടൈം, തെളിവുകൾ, റൂം ചെലവുകൾ.
+100% Free, No Subscription ⇒ 100% സൗജന്യം, സബ്സ്ക്രിപ്ഷൻ ഇല്ല
+Core features unlocked without subscriptions ⇒ സബ്സ്ക്രിപ്ഷൻ ഇല്ലാതെ എല്ലാ പ്രധാന ഫീച്ചറുകളും
+100% Offline & Private ⇒ 100% ഓഫ്‌ലൈൻ, സ്വകാര്യം
+Works offline, saved on phone ⇒ ഇന്റർനെറ്റ് ഇല്ലാതെ പ്രവർത്തിക്കും, ഫോണിൽ തന്നെ സേവ്
+Backup & PDF Share ⇒ ബാക്കപ്പ്, PDF ഷെയർ
+Share timestamped PDFs on WhatsApp ⇒ തീയതിയും സമയവും ഉള്ള PDF വാട്സ്ആപ്പിൽ അയയ്ക്കുക
+STEP {0} OF {1} ⇒ ഘട്ടം {0} / {1}
+1-Tap Attendance & Photo Proof ⇒ ഒറ്റ ടാപ്പിൽ ഹാജറും ഫോട്ടോ തെളിവും
+1-tap attendance with auto date-time photo proofs. ⇒ ഒറ്റ ടാപ്പിൽ ഹാജർ, ഫോട്ടോയിൽ തീയതിയും സമയവും സ്വയം പതിയും.
+Smart Room Expense Auto-Split ⇒ റൂം ചെലവ് സ്വയം വിഭജനം
+Split ration & rent fairly, settle in 1 tap. ⇒ റേഷനും വാടകയും ന്യായമായി പങ്കിടുക, ഒറ്റ ടാപ്പിൽ കണക്ക് തീർക്കുക.
+Set Your Wage & OT Rate ⇒ നിങ്ങളുടെ കൂലിയും OT നിരക്കും സെറ്റ് ചെയ്യുക
+Update anytime in Settings. ⇒ സെറ്റിംഗ്സിൽ എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.
+Your Name (Optional) ⇒ നിങ്ങളുടെ പേര് (ഐച്ഛികം)
+e.g. Rahul Kumar ⇒ ഉദാ: അനിൽ കുമാർ
+Select Salary Mode ⇒ ശമ്പള രീതി തിരഞ്ഞെടുക്കുക
+Start Lebar Book ⇒ ലേബർ ബുക്ക് തുടങ്ങുക
+Skip ⇒ ഇപ്പോൾ വേണ്ട
+Example (26d + 10h OT): {0} ⇒ ഉദാഹരണം (26 ദിവസം + 10 മണിക്കൂർ OT): {0}
+Daily ⇒ ദിവസക്കൂലി
+Monthly ⇒ മാസശമ്പളം
+Daily Wage Rate (₹) ⇒ ദിവസക്കൂലി (₹)
+Monthly Salary (₹) ⇒ മാസശമ്പളം (₹)
+OT Rate (₹ / Hour) ⇒ ഓവർടൈം നിരക്ക് (₹ / മണിക്കൂർ)
+Overtime (OT) Calculation Mode ⇒ ഓവർടൈം (OT) കണക്കാക്കുന്ന രീതി
+Normal Duty Shift Hours ⇒ സാധാരണ ഡ്യൂട്ടി മണിക്കൂർ (ഷിഫ്റ്റ്)
+Fixed ₹/hr ⇒ ഫിക്സഡ് ₹/മണിക്കൂർ
+1x Single ⇒ 1x സാധാരണ
+1.5x Rate ⇒ 1.5x നിരക്ക്
+2x Double ⇒ 2x ഡബിൾ
+Apply new rate to this month's entries ⇒ ഈ മാസത്തെ പഴയ എൻട്രികൾക്കും പുതിയ നിരക്ക്
+Recalculate {0} saved days in {1} with this rate ⇒ {1}-ലെ {0} സേവ് ചെയ്ത ദിവസങ്ങൾ ഈ നിരക്കിൽ വീണ്ടും കണക്കാക്കും
+Updated rates for {0} entries ⇒ {0} ദിവസത്തെ വരുമാനം പുതിയ നിരക്കിൽ അപ്‌ഡേറ്റ് ചെയ്തു
+Monthly Days Basis ⇒ മാസ ദിവസ കണക്ക്
+Calendar Days (28–31) ⇒ മാസത്തിലെ ദിവസങ്ങൾ (28–31)
+26 Working Days ⇒ 26 ജോലി ദിവസം
+30 Fixed Days ⇒ 30 ദിവസം ഫിക്സഡ്
+Net Payable ⇒ കിട്ടാനുള്ള ശമ്പളം
+Gross Earned ⇒ ആകെ വരുമാനം
+Base Pay ⇒ അടിസ്ഥാന വരുമാനം
+OT Pay ⇒ ഓവർടൈം
+Days ⇒ ദിവസം
+Overtime ⇒ ഓവർടൈം
+Advance ⇒ അഡ്വാൻസ്
+Kharchi / Advance (₹) ⇒ ചെലവ് / അഡ്വാൻസ് (₹)
+Present (P) ⇒ ഹാജർ (P)
+Paid Off (PH) ⇒ ശമ്പളത്തോടെ അവധി (PH)
+Paid Off ⇒ ശമ്പള അവധി
+Half Day (HD) ⇒ അര ദിവസം (HD)
+Absent (A) ⇒ അവധി (A)
+Bulk Mark ⇒ ഒരുമിച്ച് ഹാജർ
+Only empty days ⇒ ഒഴിഞ്ഞ ദിവസങ്ങൾ മാത്രം
+Last 7d ⇒ കഴിഞ്ഞ 7 ദിവസം
+1st–Today ⇒ 1 മുതൽ ഇന്നുവരെ
+All Sundays ⇒ എല്ലാ ഞായറാഴ്ചയും
+Paid Sunday Off ⇒ ഞായർ ശമ്പളത്തോടെ അവധി
+Sundays pay full day rate; hours worked on Sunday count as OT ⇒ ഞായറാഴ്ച മുഴുവൻ ദിവസത്തെ ശമ്പളം; ഞായറാഴ്ച ജോലി ചെയ്താൽ എല്ലാ മണിക്കൂറും OT ആയി കൂട്ടും
+Holiday / Sunday Duty (OT hrs) ⇒ അവധി / ഞായർ ഡ്യൂട്ടി (OT മണിക്കൂർ)
+Sunday Paid Off: base holiday rate is included; all hours worked add as OT. ⇒ ഞായർ ശമ്പള അവധി: അവധിയുടെ അടിസ്ഥാന തുക ഉൾപ്പെടും, ജോലി ചെയ്ത എല്ലാ മണിക്കൂറും OT ആയി കൂട്ടും.
+Paid Sunday (PH) ⇒ ഓട്ടോ ഞായർ അവധി (PH)
+Contractor Team ⇒ കോൺട്രാക്ടർ ടീം രജിസ്റ്റർ
+My Book ⇒ എന്റെ ബുക്ക്
+Add Worker ⇒ തൊഴിലാളിയെ ചേർക്കുക
+Edit Worker ⇒ തൊഴിലാളിയെ മാറ്റുക
+e.g. Ramesh Kumar ⇒ ഉദാ: സുരേഷ് ബാബു
+Role (e.g. Mason / Helper) ⇒ ജോലി (ഉദാ: മേസൺ / ഹെൽപ്പർ)
+Team Payroll ⇒ ടീമിന്റെ ആകെ ശമ്പളം
+Mark Today's Attendance ⇒ ഇന്നത്തെ ഹാജർ രേഖപ്പെടുത്തുക
+Pending ⇒ ബാക്കി
+Attendance Status ⇒ ഹാജർ നില
+Live Day Calculation ⇒ ഇന്നത്തെ ആകെ കണക്ക് (ലൈവ്)
+All ⇒ എല്ലാം
+Photos ⇒ ഫോട്ടോകൾ
+Overtime Hours (OT) ⇒ ഓവർടൈം മണിക്കൂർ (OT)
+Custom hrs (e.g. 2.5) ⇒ സ്വന്തം മണിക്കൂർ (ഉദാ 2.5)
+Work Note (Optional) ⇒ ജോലി കുറിപ്പ് (ഐച്ഛികം)
+e.g. Site B - Shuttering work ⇒ ഉദാ: സൈറ്റ് B - ഷട്ടറിംഗ് ജോലി
+Photo Proof (Timestamp) ⇒ ഫോട്ടോ തെളിവ് (തീയതി-സമയം)
+Take Photo ⇒ ക്യാമറ തുറക്കുക
+Gallery ⇒ ഗാലറിയിൽ നിന്ന്
+Stamping timestamp... ⇒ ഫോട്ടോയിൽ തീയതി പതിക്കുന്നു...
+Timestamped proof saved ⇒ തീയതിയും സമയവും ഉള്ള തെളിവ് സേവ് ചെയ്തു
+Could not save photo ⇒ ഫോട്ടോ സേവ് ചെയ്യാനായില്ല
+This Month Log ⇒ ഈ മാസത്തെ രേഖ
+No entries yet — tap P, HD or PH above. ⇒ ഇതുവരെ എൻട്രി ഇല്ല — മുകളിൽ P, HD അല്ലെങ്കിൽ PH അമർത്തുക.
+Clear This Day ⇒ ഈ ദിവസത്തെ രേഖ മായ്ക്കുക
+Proof ⇒ തെളിവ്
+New Room ⇒ പുതിയ റൂം
+Create Room ⇒ റൂം ഉണ്ടാക്കുക
+Room Name ⇒ റൂമിന്റെ പേര്
+e.g. Noida Room - Sector 62 ⇒ ഉദാ: ദുബായ് റൂം - കരാമ
+Members ⇒ അംഗങ്ങൾ
+Add Member ⇒ അംഗത്തെ ചേർക്കുക
+Member Name ⇒ അംഗത്തിന്റെ പേര്
+Phone (Optional) ⇒ മൊബൈൽ നമ്പർ (ഐച്ഛികം)
+Total Spend ⇒ ആകെ ചെലവ്
+Per Person ⇒ ഒരാൾക്ക്
+Expenses ⇒ എൻട്രികൾ
+Settlement (Who Owes Whom) ⇒ ആര് ആർക്ക് എത്ര കൊടുക്കണം
+All Settled Up! ⇒ എല്ലാ കണക്കും തീർന്നു!
+Paid ⇒ കൊടുത്തു / Paid
+Recorded Payments ⇒ തീർത്ത പേയ്‌മെന്റുകൾ
+Undo ⇒ തിരികെ എടുക്കുക
+Select All ⇒ എല്ലാം തിരഞ്ഞെടുക്കുക
+Share on WhatsApp ⇒ വാട്സ്ആപ്പിൽ അയയ്ക്കുക
+Share Image Card ⇒ ഇമേജ് കാർഡ് അയയ്ക്കുക
+Close Month ⇒ മാസം ക്ലോസ് ചെയ്യുക
+Archive this month's expenses to history and start a fresh month with the same members? ⇒ ഈ മാസത്തെ ചെലവുകൾ പഴയ കണക്കിലേക്ക് മാറ്റി, അതേ അംഗങ്ങളുമായി പുതിയ മാസം തുടങ്ങണോ?
+Archived History ⇒ പഴയ കണക്ക്
+No archived months yet ⇒ ഇതുവരെ പഴയ മാസങ്ങളില്ല
+Add Expense ⇒ ചെലവ് ചേർക്കുക
+Edit Expense ⇒ ചെലവ് മാറ്റുക
+Item / Expense Name ⇒ സാധനം / ചെലവിന്റെ പേര്
+e.g. Ration, Sabzi, Rent ⇒ ഉദാ: റേഷൻ, പച്ചക്കറി, വാടക
+Amount (₹) ⇒ തുക (₹)
+Paid By ⇒ ആര് പണം കൊടുത്തു
+Split Among ⇒ ആരുടെ ഇടയിൽ പങ്കിടണം
+Uncheck any member who is away ⇒ ഇല്ലാത്ത അംഗത്തിന്റെ ടിക്ക് മാറ്റുക
+Bill Photo (Optional) ⇒ ബില്ലിന്റെ ഫോട്ടോ (ഐച്ഛികം)
+Expenses List ⇒ ചെലവുകളുടെ ലിസ്റ്റ്
+No expenses added yet. Tap "+ Add Expense" above. ⇒ ഇതുവരെ ചെലവുകൾ ചേർത്തിട്ടില്ല. മുകളിൽ "+ ചെലവ് ചേർക്കുക" അമർത്തുക.
+Create Your First Room ⇒ നിങ്ങളുടെ ആദ്യ റൂം ഉണ്ടാക്കുക
+Track ration, vegetables, gas, electricity & rent with roommates automatically. ⇒ റൂംമേറ്റുകളുമായി റേഷൻ, പച്ചക്കറി, ഗ്യാസ്, കറന്റ്, വാടക എന്നിവയുടെ കണക്ക് സ്വയം സൂക്ഷിക്കുക.
+1. Create room & add roommates ⇒ 1. റൂം ഉണ്ടാക്കി റൂംമേറ്റുകളെ ചേർക്കുക
+2. Log expenses (exclude anyone away) ⇒ 2. ചെലവ് എഴുതുക (ഇല്ലാത്തവരെ ഒഴിവാക്കുക)
+3. See exact transfers & settle up ⇒ 3. ആര് ആർക്ക് കൊടുക്കണമെന്ന് കണ്ട് കണക്ക് തീർക്കുക
+Switch / Manage Room ⇒ റൂം മാറ്റുക / നിയന്ത്രിക്കുക
+Rename Room ⇒ പേര് മാറ്റുക
+Delete Room ⇒ റൂം ഇല്ലാതാക്കുക
+Delete Room Permanently? ⇒ റൂം എന്നെന്നേക്കുമായി ഇല്ലാതാക്കണോ?
+Room "{0}", all its members, and {1} expenses will be permanently deleted. This cannot be undone. ⇒ "{0}" റൂം, അതിലെ എല്ലാ അംഗങ്ങളും {1} ചെലവുകളും എന്നെന്നേക്കുമായി ഇല്ലാതാകും. ഇത് തിരികെ കൊണ്ടുവരാനാവില്ല.
+Deleted room "{0}" ⇒ "{0}" റൂം ഇല്ലാതാക്കി
+Renamed room to "{0}" ⇒ റൂമിന്റെ പേര് "{0}" ആക്കി
+Edit Member ⇒ അംഗത്തിന്റെ പേര് / നമ്പർ മാറ്റുക
+Updated "{0}" ✓ ⇒ "{0}" അപ്‌ഡേറ്റ് ചെയ്തു ✓
+Removed "{0}" ⇒ "{0}"-നെ റൂമിൽ നിന്ന് മാറ്റി
+Remove Member? ⇒ അംഗത്തെ മാറ്റണോ?
+Remove "{0}" permanently from this room? ⇒ "{0}"-നെ ഈ റൂമിൽ നിന്ന് എന്നെന്നേക്കുമായി മാറ്റണോ?
+"{0}" has {1} expense(s){2}.\n\n• Pause: Keeps old ledger intact.\n• Delete: Removes member & recalculates splits. ⇒ "{0}"-മായി {1} ചെലവുകൾ ബന്ധപ്പെട്ടിരിക്കുന്നു{2}.\n\n• നിർത്തിവയ്ക്കുക: പഴയ കണക്ക് അതേപടി നിലനിൽക്കും.\n• എന്നെന്നേക്കുമായി മാറ്റുക: അംഗത്തെ മാറ്റി ബാക്കിയുള്ളവർക്കിടയിൽ വീണ്ടും പങ്കിടും.
+Pause Instead ⇒ നിർത്തിവയ്ക്കുക
+Delete Forever ⇒ എന്നെന്നേക്കുമായി മാറ്റുക
+Paused ⇒ നിർത്തിവച്ചു
+Generate new invite code ⇒ പുതിയ 6 അക്ക കോഡ് ഉണ്ടാക്കുക
+New room code: {0} ⇒ പുതിയ റൂം കോഡ്: {0}
+Add at least 1 member first ⇒ ആദ്യം ഒരു അംഗത്തെയെങ്കിലും ചേർക്കുക
+Room Code ⇒ റൂം കോഡ്
+Member Balances ⇒ അംഗങ്ങളുടെ ബാലൻസ്
+Gets ⇒ കിട്ടാനുണ്ട്
+Owes ⇒ കൊടുക്കാനുണ്ട്
+Settled ⇒ തീർന്നു
+Select at least 1 member to split ⇒ ഒരു അംഗത്തെയെങ്കിലും തിരഞ്ഞെടുക്കുക
+Enter a valid amount ⇒ ശരിയായ തുക നൽകുക
+Enter item name ⇒ സാധനത്തിന്റെ പേര് നൽകുക
+Ration ⇒ റേഷൻ
+Sabzi ⇒ പച്ചക്കറി
+Gas ⇒ ഗ്യാസ്
+Electricity ⇒ കറന്റ്
+Rent ⇒ വാടക
+Milk ⇒ പാൽ
+Water ⇒ വെള്ളം
+Other ⇒ മറ്റുള്ളവ
+{0} pays {1} {2} ⇒ {0} ➔ {1}-ന് {2} കൊടുക്കണം
+Split all ({0}) ⇒ എല്ലാവർക്കും പങ്കിട്ടു ({0})
+Split {0}/{1} ⇒ {0}/{1} പേർക്ക് പങ്കിട്ടു
+Settings ⇒ സെറ്റിംഗ്സ്
+Attendance ⇒ ഹാജർ നിരക്ക്
+Streak ⇒ തുടർച്ചയായ ജോലി
+Best ⇒ മികച്ചത്
+Activity Heatmap ⇒ ഹാജർ ഹീറ്റ്മാപ്പ്
+Net Saved ⇒ സമ്പാദ്യം (നെറ്റ്)
+Avg / Day ⇒ ശരാശരി / ദിവസം
+Shift Hrs ⇒ സാധാരണ മണിക്കൂർ
+Month Breakdown ⇒ മാസത്തെ മുഴുവൻ കണക്ക്
+1M ⇒ 1 മാസം
+3M ⇒ 3 മാസം
+6M ⇒ 6 മാസം
+1Y ⇒ 1 വർഷം
+Cashflow Trend ⇒ വരുമാനം vs ചെലവ്
+Earnings ⇒ വരുമാനം
+Room Spend ⇒ റൂം ചെലവ്
+Reports & Sharing ⇒ കോൺട്രാക്ടർ, വാട്സ്ആപ്പ് റിപ്പോർട്ട്
+Contractor Attendance PDF ⇒ കോൺട്രാക്ടർക്കുള്ള PDF റിപ്പോർട്ട്
+Attendance WhatsApp Card ⇒ ഹാജർ വാട്സ്ആപ്പ് ഇമേജ് കാർഡ്
+Salary & Rate Setup ⇒ ശമ്പളവും നിരക്കും സെറ്റപ്പ്
+Preferences & Security ⇒ ആപ്പ് സെറ്റിംഗ്സും സുരക്ഷയും
+App Language ⇒ ആപ്പിന്റെ ഭാഷ
+Currency ⇒ കറൻസി
+Choose Your Currency ⇒ നിങ്ങളുടെ കറൻസി തിരഞ്ഞെടുക്കുക
+Pick the currency you are paid in. Only the symbol changes — amounts are not converted. ⇒ ശമ്പളം കിട്ടുന്ന കറൻസി തിരഞ്ഞെടുക്കുക. ചിഹ്നം മാത്രമേ മാറൂ — തുക മാറ്റില്ല.
+Language & Currency ⇒ ഭാഷയും കറൻസിയും
+Theme ⇒ തീം (ഡാർക്ക് / ലൈറ്റ്)
+System ⇒ സിസ്റ്റം
+Dark ⇒ ഡാർക്ക്
+Light ⇒ ലൈറ്റ്
+Accent Color ⇒ ആപ്പിന്റെ നിറം
+Daily Attendance Reminder ⇒ വൈകുന്നേരത്തെ ഹാജർ ഓർമ്മപ്പെടുത്തൽ
+Offline evening alert ⇒ ഇന്റർനെറ്റ് ഇല്ലാതെ വൈകുന്നേര അലർട്ട്
+Lebar Book • Daily Check-in ⇒ ലേബർ ബുക്ക് • ഇന്നത്തെ ഹാജർ
+Don't forget to mark today's attendance, OT & expenses. ⇒ ഇന്നത്തെ ഹാജർ, OT, ചെലവുകൾ എഴുതാൻ മറക്കരുത്.
+Test ⇒ ടെസ്റ്റ്
+Fingerprint / PIN Lock ⇒ ഫിംഗർപ്രിന്റ് / പിൻ ലോക്ക്
+Protect ledger with device lock or PIN ⇒ ഫോൺ ലോക്ക് അല്ലെങ്കിൽ പിൻ ഉപയോഗിച്ച് കണക്ക് സുരക്ഷിതമാക്കുക
+Set 4-Digit Backup PIN ⇒ 4 അക്ക പിൻ സെറ്റ് ചെയ്യുക
+Unlock Lebar Book ⇒ ലേബർ ബുക്ക് തുറക്കുക
+Incorrect PIN, try again ⇒ തെറ്റായ പിൻ, വീണ്ടും ശ്രമിക്കുക
+Unlock with Biometric ⇒ ഫിംഗർപ്രിന്റ് ഉപയോഗിച്ച് തുറക്കുക
+Backup & Restore (.zip) ⇒ ഡാറ്റ, ഫോട്ടോ ബാക്കപ്പ് (.zip)
+Export Full Backup (.zip) ⇒ മുഴുവൻ ബാക്കപ്പ് (.zip) സേവ്/ഷെയർ ചെയ്യുക
+All attendance, rooms & proof photos in one .zip ⇒ എല്ലാ ഹാജറും റൂമുകളും തെളിവ് ഫോട്ടോകളും ഒരു .zip-ൽ
+Restore from Backup (.zip) ⇒ ബാക്കപ്പിൽ (.zip) നിന്ന് തിരികെ കൊണ്ടുവരിക
+Import an exported .zip archive ⇒ മുമ്പ് സേവ് ചെയ്ത .zip ഫയലിൽ നിന്ന് ഡാറ്റ എടുക്കുക
+Backup restored successfully! ⇒ ബാക്കപ്പ് വിജയകരമായി തിരികെ വന്നു!
+Could not restore backup file ⇒ ബാക്കപ്പ് ഫയൽ വായിക്കാനായില്ല
+Backup archive ready ⇒ ബാക്കപ്പ് ഫയൽ തയ്യാർ
+Generating PDF report... ⇒ PDF റിപ്പോർട്ട് ഉണ്ടാക്കുന്നു...
+Made with Lebar Book App ⇒ ലേബർ ബുക്ക് ആപ്പ് ഉപയോഗിച്ച് തയ്യാറാക്കിയത്
+Lebar Book • Free on Google Play ⇒ ലേബർ ബുക്ക് • Google Play-യിൽ സൗജന്യം
+Lebar Book v{0} • 100% Offline & Private ⇒ ലേബർ ബുക്ക് v{0} • 100% ഓഫ്‌ലൈൻ, സ്വകാര്യം
+Check for App Updates ⇒ പുതിയ അപ്‌ഡേറ്റ് നോക്കുക
+Current version: v{0} • Google Play Updates ⇒ നിലവിലെ പതിപ്പ്: v{0} • Google Play അപ്‌ഡേറ്റുകൾ
+Checking for updates... ⇒ അപ്‌ഡേറ്റ് നോക്കുന്നു...
+You are already on the latest Play Store version! ⇒ നിങ്ങളുടെ കയ്യിൽ ഏറ്റവും പുതിയ Play Store പതിപ്പ് ഉണ്ട്!
+Could not check Play Store updates — verify internet and Google Play. ⇒ Play Store അപ്‌ഡേറ്റ് നോക്കാനായില്ല — ഇന്റർനെറ്റും Google Play-യും പരിശോധിക്കുക.
+Update Required! ⇒ പുതിയ അപ്‌ഡേറ്റ് ആവശ്യമാണ്!
+Update Ready to Install! ⇒ അപ്‌ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാർ!
+Please install the latest update from Google Play Store to continue using Lebar Book. ⇒ ലേബർ ബുക്ക് തുടർന്ന് ഉപയോഗിക്കാൻ Google Play Store-ൽ നിന്ന് ഏറ്റവും പുതിയ അപ്‌ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യുക.
+The latest update has finished downloading. Tap below to restart and finish installing. ⇒ ഏറ്റവും പുതിയ അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ആയി. താഴെ അമർത്തിയാൽ ആപ്പ് റീസ്റ്റാർട്ട് ചെയ്ത് ഇൻസ്റ്റാൾ പൂർത്തിയാകും.
+Restart & Install ⇒ റീസ്റ്റാർട്ട് ചെയ്ത് ഇൻസ്റ്റാൾ
+Update Now ⇒ ഇപ്പോൾ അപ്‌ഡേറ്റ് ചെയ്യുക
+Open Play Store ⇒ Play Store തുറക്കുക
+Google Play Store ⇒ Google Play Store
+Direct APK Install ⇒ നേരിട്ടുള്ള APK ഇൻസ്റ്റാൾ
+This build was not installed from Google Play Store — Play auto-updates only run on Play Store installs. ⇒ ഈ ആപ്പ് Google Play Store-ൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്തതല്ല — Play-യുടെ ഓട്ടോ അപ്‌ഡേറ്റ് Play Store ഇൻസ്റ്റാളിൽ മാത്രമേ പ്രവർത്തിക്കൂ.
+Google Play Store could not be reached on this device. Open Play Store link below or retry. ⇒ ഈ ഫോണിൽ Google Play Store ലഭ്യമായില്ല. താഴെയുള്ള Play Store ലിങ്ക് തുറക്കുക അല്ലെങ്കിൽ വീണ്ടും ശ്രമിക്കുക.
+Retry ⇒ വീണ്ടും ശ്രമിക്കുക
+Home Widgets & Quick Actions ⇒ ഹോം സ്ക്രീൻ വിജറ്റുകളും ക്വിക്ക് ടൂളുകളും
+Add Attendance & Salary Widget ⇒ ഹാജർ, ശമ്പള വിജറ്റ് ചേർക്കുക
+Mark P, HD & +1h OT right from your home screen ⇒ ഹോം സ്ക്രീനിൽ നിന്ന് തന്നെ P, HD, +1 മണിക്കൂർ OT
+Add Room Expense Widget ⇒ റൂം ചെലവ് വിജറ്റ് ചേർക്കുക
+See room spend & add expenses directly from home screen ⇒ ഹോം സ്ക്രീനിൽ നിന്ന് തന്നെ റൂം ചെലവ് കാണുക, ചേർക്കുക
+App Icon Quick Shortcuts Active ⇒ ആപ്പ് ഐക്കൺ ഷോർട്ട്കട്ടുകൾ സജീവം
+Long-press app icon on home screen for instant Attendance, Advance, Room Expense & Widgets ⇒ ഹോം സ്ക്രീനിൽ ആപ്പ് ഐക്കൺ അമർത്തിപ്പിടിക്കുക — ഹാജർ, അഡ്വാൻസ്, റൂം ചെലവ്, വിജറ്റുകൾ
+Widget pin prompt sent — tap Add on your home screen! ⇒ വിജറ്റ് അഭ്യർത്ഥന അയച്ചു — ഹോം സ്ക്രീനിൽ Add അമർത്തുക!
+Long-press the Lebar Book icon on your home screen and tap Widgets. ⇒ ഹോം സ്ക്രീനിൽ ലേബർ ബുക്ക് ഐക്കൺ അമർത്തിപ്പിടിച്ച് Widgets തിരഞ്ഞെടുക്കുക.
+Scan Room QR ⇒ QR സ്കാൻ ചെയ്ത് റൂം ചേർക്കുക
+Scan QR ⇒ QR സ്കാൻ
+Room QR & Live Sync ⇒ QR ഷെയറും ലൈവ് സിങ്കും
+Offline QR ⇒ ഓഫ്‌ലൈൻ QR
+Live Sync (Wi-Fi) ⇒ ലൈവ് സിങ്ക് (Wi-Fi/ഹോട്ട്‌സ്പോട്ട്)
+Share QR Image ⇒ വാട്സ്ആപ്പിൽ QR അയയ്ക്കുക
+Copy Sync Code ⇒ കോഡ് കോപ്പി ചെയ്യുക
+Room sync code copied ✓ ⇒ റൂം സിങ്ക് കോഡ് കോപ്പി ചെയ്തു ✓
+Pick QR Photo ⇒ ഗാലറിയിൽ നിന്ന് QR ഫോട്ടോ എടുക്കുക
+Paste Code ⇒ സിങ്ക് കോഡ് പേസ്റ്റ് ചെയ്യുക
+Paste LBROOM1:... or LBSYNC1:... code ⇒ LBROOM1:... അല്ലെങ്കിൽ LBSYNC1:... കോഡ് പേസ്റ്റ് ചെയ്യുക
+Import & Sync ⇒ ഡാറ്റ ചേർക്കുക / സിങ്ക് ചെയ്യുക
+Roommates scan this QR to copy & merge all room members & expenses completely offline. ⇒ റൂംമേറ്റുകൾ ഈ QR സ്കാൻ ചെയ്താൽ എല്ലാ അംഗങ്ങളും ചെലവുകളും ഇന്റർനെറ്റ് ഇല്ലാതെ അവരുടെ ഫോണിൽ എത്തും.
+Connect phones to the same Wi-Fi or Hotspot. Scanning merges expenses 2-way across both phones. ⇒ രണ്ട് ഫോണുകളും ഒരേ Wi-Fi അല്ലെങ്കിൽ ഹോട്ട്‌സ്പോട്ടിൽ ബന്ധിപ്പിക്കുക. സ്കാൻ ചെയ്താൽ രണ്ട് ഫോണിലും ചെലവുകൾ ഒന്നാകും.
+No active Wi-Fi or Hotspot network found. ⇒ സജീവമായ Wi-Fi അല്ലെങ്കിൽ ഹോട്ട്‌സ്പോട്ട് കണ്ടെത്തിയില്ല.
+1. Turn on Mobile Hotspot or Wi-Fi\n2. Connect roommates to the same network\n3. Tap Retry below ⇒ 1. മൊബൈൽ ഹോട്ട്‌സ്പോട്ട് അല്ലെങ്കിൽ Wi-Fi ഓണാക്കുക\n2. റൂംമേറ്റുകളെ അതേ നെറ്റ്‌വർക്കിൽ ബന്ധിപ്പിക്കുക\n3. താഴെ വീണ്ടും ശ്രമിക്കുക അമർത്തുക
+Live Sync Active ⇒ ലൈവ് സിങ്ക് സജീവം
+Syncing room data with roommate... ⇒ റൂംമേറ്റുമായി റൂം ഡാറ്റ സിങ്ക് ചെയ്യുന്നു...
+Not a valid Lebar Book room QR ⇒ ഇത് ലേബർ ബുക്ക് റൂം QR അല്ല
+Could not connect — check both phones share Wi-Fi or Hotspot. ⇒ ബന്ധിപ്പിക്കാനായില്ല — രണ്ട് ഫോണും ഒരേ Wi-Fi/ഹോട്ട്‌സ്പോട്ടിലാണോ എന്ന് നോക്കുക.
+Sync ⇒ സിങ്ക്
+Point camera at a roommate’s Room QR code ⇒ റൂംമേറ്റിന്റെ റൂം QR കോഡിലേക്ക് ക്യാമറ പിടിക്കുക
+No QR code found in selected image ⇒ തിരഞ്ഞെടുത്ത ഫോട്ടോയിൽ QR കോഡ് കണ്ടെത്തിയില്ല
+Showing latest {0} of {1} expenses in QR. Use Live Sync or Copy Code for full history. ⇒ QR-ൽ {1}-ൽ ഏറ്റവും പുതിയ {0} ചെലവുകൾ മാത്രം. മുഴുവൻ കണക്കിന് ലൈവ് സിങ്ക് അല്ലെങ്കിൽ കോഡ് കോപ്പി ഉപയോഗിക്കുക.
+"{0}" synced: +{1} new, {2} total expenses ✓ ⇒ "{0}" സിങ്ക് ആയി: +{1} പുതിയത്, ആകെ {2} ചെലവുകൾ ✓
+"{0}" synced: +{1} new members, {2} expenses ✓ ⇒ "{0}" സിങ്ക് ആയി: +{1} പുതിയ അംഗങ്ങൾ, ആകെ {2} ചെലവുകൾ ✓
+"{0}" already up to date ({1} expenses) ✓ ⇒ "{0}" ഇതിനകം അപ്‌ടുഡേറ്റ് ആണ് ({1} ചെലവുകൾ) ✓
+Tools & Budget ⇒ ടൂളുകളും ബജറ്റും
+Udhaar · Checklist · Budget ⇒ കടം · ചെക്ക്‌ലിസ്റ്റ് · ബജറ്റ്
+Udhaar ⇒ കടം
+Checklist ⇒ ചെക്ക്‌ലിസ്റ്റ്
+Budget ⇒ ബജറ്റ്
+Shopping Checklist ⇒ ഷോപ്പിംഗ് ചെക്ക്‌ലിസ്റ്റ്
+Checklist is empty — add items above or tap quick picks. ⇒ ലിസ്റ്റ് ഇപ്പോൾ ശൂന്യമാണ് — മുകളിൽ സാധനങ്ങൾ എഴുതുക അല്ലെങ്കിൽ ക്വിക്ക് ടാഗ് അമർത്തുക.
+Item (e.g. Atta, Cement) ⇒ സാധനം (ഉദാ: ആട്ട, സിമന്റ്)
+Qty (2kg) ⇒ അളവ് (2 കിലോ)
+₹ Est. ⇒ ₹ ഏകദേശം
+Quick Add Picks: ⇒ വേഗത്തിൽ ചേർക്കുക:
+Bought ⇒ വാങ്ങി
+Est. ⇒ ഏകദേശം
+Clear Done ⇒ വാങ്ങിയത് മായ്ക്കുക
+Add to Room Book ⇒ റൂം ചെലവിൽ ചേർക്കുക
+Added bought items to Room Book ✓ ⇒ വാങ്ങിയ സാധനങ്ങൾ റൂം ബുക്കിൽ ചേർത്തു ✓
+Card ⇒ കാർഡ്
+Text ⇒ ടെക്സ്റ്റ്
+Copy ⇒ കോപ്പി
+On Track ⇒ ബജറ്റിനുള്ളിൽ
+Near Cap ⇒ ശ്രദ്ധിക്കുക
+Over Cap ⇒ പരിധി കടന്നു
+Remaining ⇒ ബാക്കി ബജറ്റ്
+Spent ⇒ ആകെ ചെലവ്
+Income ⇒ ആകെ വരുമാനം
+Daily Safe ⇒ ദിവസ പരിധി
+Saved ⇒ നെറ്റ് സമ്പാദ്യം
++ Expense ⇒ + ചെലവ്
++ Income ⇒ + വരുമാനം
+Budget Setup ⇒ ബജറ്റ് സെറ്റപ്പ്
+Monthly Cap (₹) ⇒ മാസ പരിധി (₹)
+Savings Goal (₹) ⇒ സമ്പാദ്യ ലക്ഷ്യം (₹)
+Auto-sync Work Pay ⇒ ജോലി വരുമാനം സ്വയം ചേർക്കുക
+Auto-sync Room Share ⇒ റൂം പങ്ക് സ്വയം ചേർക്കുക
+My Room Profile ⇒ റൂമിൽ ഞാൻ ആര്
+Category Caps (₹) ⇒ വിഭാഗം തിരിച്ചുള്ള പരിധി (₹)
+Spend Breakdown ⇒ ചെലവിന്റെ വിഭജനം
+Fixed Bills ⇒ സ്ഥിര ബില്ലുകൾ
++ Bill ⇒ + ബിൽ
+Paid ✓ ⇒ അടച്ചു ✓
+Due ⇒ ബാക്കി
+Savings Goals ⇒ സമ്പാദ്യ ലക്ഷ്യങ്ങൾ
++ Goal ⇒ + ലക്ഷ്യം
+Transactions ⇒ ഇടപാടുകൾ
+Auto ⇒ ഓട്ടോ
+Note (e.g. Ration) ⇒ കുറിപ്പ് (ഉദാ: റേഷൻ)
+Goal (e.g. Bike, Fund) ⇒ ലക്ഷ്യം (ഉദാ: ബൈക്ക്, ഫണ്ട്)
+Bill (e.g. Rent, WiFi) ⇒ ബിൽ (ഉദാ: വാടക, വൈഫൈ)
+Target (₹) ⇒ ലക്ഷ്യം (₹)
+Saved (₹) ⇒ സമ്പാദിച്ചത് (₹)
+Day ⇒ ദിവസം
+Expense ⇒ ചെലവ്
+No entries yet ⇒ ഇതുവരെ എൻട്രി ഇല്ല
+Add rent or recurring bills ⇒ വാടകയോ മാസ ബില്ലുകളോ ചേർക്കുക
+Create a savings goal ⇒ ഒരു സമ്പാദ്യ ലക്ഷ്യം ഉണ്ടാക്കുക
+Personal Budget ⇒ വ്യക്തിഗത ബജറ്റ്
+Food ⇒ ഭക്ഷണം
+Room ⇒ റൂം
+Travel ⇒ യാത്ര
+Bills ⇒ ബില്ലുകൾ
+Health ⇒ ആരോഗ്യം
+Family ⇒ കുടുംബം
+Shop ⇒ ഷോപ്പിംഗ്
+Savings ⇒ സമ്പാദ്യം
+Salary ⇒ ശമ്പളം
+Bonus ⇒ മറ്റ് വരുമാനം
+Atta ⇒ ആട്ട
+Rice ⇒ അരി
+Dal ⇒ പരിപ്പ്
+Oil ⇒ എണ്ണ
+Vegetables ⇒ പച്ചക്കറി
+Tea/Sugar ⇒ ചായ/പഞ്ചസാര
+Cement ⇒ സിമന്റ്
+Nails ⇒ ആണി/കമ്പി
+Veg ⇒ പച്ചക്കറി
+Site ⇒ സൈറ്റ് സാധനം
+To Receive (+) ⇒ കിട്ടാനുള്ളത് (+)
+To Give (−) ⇒ കൊടുക്കാനുള്ളത് (−)
++ Gave Udhaar ⇒ + കടം കൊടുത്തു
++ Got Money ⇒ + പണം കിട്ടി
+Gave ⇒ കൊടുത്തു
+Got ⇒ കിട്ടി
+Will Get ⇒ കിട്ടും
+Will Give ⇒ കൊടുക്കും
+Settled ✓ ⇒ കണക്ക് തീർന്നു ✓
+No Udhaar ledger entries yet ⇒ ഇതുവരെ കടക്കണക്ക് ഇല്ല
+Record money lent or borrowed with workers, roommates or shops using the buttons above. ⇒ തൊഴിലാളികൾ, റൂംമേറ്റുകൾ, കടകൾ എന്നിവരുമായുള്ള കടം കൊടുക്കലും വാങ്ങലും മുകളിലെ ബട്ടണുകൾ വഴി എഴുതുക.
+Person / Worker Name ⇒ ആളുടെ / തൊഴിലാളിയുടെ പേര്
+Quick Contacts: ⇒ വേഗത്തിലുള്ള പേരുകൾ:
+Note (e.g. food, advance) ⇒ കുറിപ്പ് (ഉദാ: ഭക്ഷണം, അഡ്വാൻസ്)
+Search name... ⇒ പേര് തിരയുക...
+To Get ⇒ കിട്ടാനുള്ളത്
+To Give ⇒ കൊടുക്കാനുള്ളത്
+Settle Full ⇒ മുഴുവൻ കണക്ക് തീർക്കുക
+Record full clearing payment to settle this ledger to ₹0? ⇒ മുഴുവൻ തുകയും അടച്ചതായി രേഖപ്പെടുത്തി ഈ കണക്ക് ₹0 ആക്കണോ?
+Total Given ⇒ ആകെ കൊടുത്തത്
+Total Got ⇒ ആകെ കിട്ടിയത്
+Entry saved ✓ ⇒ എൻട്രി സേവ് ചെയ്തു ✓
+Support & Legal ⇒ സഹായവും നിയമ വിവരങ്ങളും
+Rate on Play Store ⇒ Play Store-ൽ റേറ്റിംഗ് നൽകുക
+Enjoying Lebar Book? Leave a quick rating ⇒ ലേബർ ബുക്ക് ഇഷ്ടമായോ? ഒരു റേറ്റിംഗ് നൽകൂ
+Share App with Friends ⇒ സുഹൃത്തുക്കളുമായി ആപ്പ് ഷെയർ ചെയ്യുക
+Invite roommates, coworkers & contractors ⇒ റൂംമേറ്റുകളെയും സഹപ്രവർത്തകരെയും കോൺട്രാക്ടർമാരെയും ക്ഷണിക്കുക
+Scan QR or send the Google Play link via WhatsApp ⇒ QR സ്കാൻ ചെയ്യിക്കുക അല്ലെങ്കിൽ വാട്സ്ആപ്പിൽ Google Play ലിങ്ക് അയയ്ക്കുക
+Scan with a friend's camera to open Google Play ⇒ സുഹൃത്തിന്റെ ക്യാമറയിൽ സ്കാൻ ചെയ്താൽ Google Play തുറക്കും
+For Workers ⇒ തൊഴിലാളികൾക്ക്
+Roommates ⇒ റൂംമേറ്റുകൾ
+Contractors ⇒ കോൺട്രാക്ടർമാർ
+Copy Link ⇒ ലിങ്ക് കോപ്പി ചെയ്യുക
+Enjoying Lebar Book? ⇒ ലേബർ ബുക്ക് ഇഷ്ടമായോ?
+Your quick rating on Google Play keeps Lebar Book free and improving. ⇒ Google Play-യിലെ നിങ്ങളുടെ റേറ്റിംഗ് ലേബർ ബുക്കിനെ സൗജന്യമായും മെച്ചപ്പെട്ടതായും നിലനിർത്താൻ സഹായിക്കുന്നു.
+Rate on Google Play ⇒ Google Play-യിൽ റേറ്റിംഗ് നൽകുക
+Send Feedback ⇒ അഭിപ്രായം അയയ്ക്കുക
+Later ⇒ പിന്നീട്
+Support Email ⇒ സഹായ ഇമെയിൽ
+Help & Website ⇒ സഹായവും വെബ്സൈറ്റും
+Privacy Policy ⇒ സ്വകാര്യതാ നയം
+Terms of Use ⇒ ഉപയോഗ നിബന്ധനകൾ
+Copied: {0} ⇒ കോപ്പി ചെയ്തു: {0}
+Salary Account ⇒ ശമ്പള കണക്ക്
+Previous Pending ⇒ മുമ്പത്തെ ബാക്കി
+Previous Extra Paid ⇒ മുമ്പ് കൂടുതൽ കൊടുത്തത്
+This Month (after advance) ⇒ ഈ മാസം (അഡ്വാൻസ് കഴിച്ച്)
+Salary Paid ⇒ ശമ്പളം കൊടുത്തു
+Salary Received ⇒ ശമ്പളം കിട്ടി
+Still Pending ⇒ ഇനിയും ബാക്കി
+Paid Extra (Advance) ⇒ കൂടുതൽ കിട്ടി (അഡ്വാൻസ്)
+Fully Settled ✓ ⇒ മുഴുവൻ തീർന്നു ✓
++ Paid Salary ⇒ + ശമ്പളം കൊടുത്തു
++ Got Salary ⇒ + ശമ്പളം കിട്ടി
+Salary for Month ⇒ ഏത് മാസത്തെ ശമ്പളം
+Paid On ⇒ കിട്ടിയ തീയതി
+e.g. Cash, UPI, Bank ⇒ ഉദാ: ക്യാഷ്, എക്സ്ചേഞ്ച്, ബാങ്ക്
+Salary recorded ⇒ ശമ്പളം രേഖപ്പെടുത്തി
+Entry deleted ⇒ എൻട്രി ഇല്ലാതാക്കി
+Delete this salary entry? ⇒ ഈ ശമ്പള എൻട്രി ഇല്ലാതാക്കണോ?
+Pending balance carries forward from the first month you record a salary payment. ⇒ ആദ്യമായി ശമ്പളം രേഖപ്പെടുത്തുന്ന മാസം മുതൽ ബാക്കി തുക അടുത്ത മാസത്തിലേക്ക് കൂടിവരും.
+No backup taken yet ⇒ ഇതുവരെ ബാക്കപ്പ് എടുത്തിട്ടില്ല
+Last backup: today ⇒ അവസാന ബാക്കപ്പ്: ഇന്ന്
+Last backup: yesterday ⇒ അവസാന ബാക്കപ്പ്: ഇന്നലെ
+Last backup: {0} days ago ⇒ അവസാന ബാക്കപ്പ്: {0} ദിവസം മുമ്പ്
+Keep your records safe ⇒ നിങ്ങളുടെ കണക്കുകൾ സുരക്ഷിതമാക്കൂ
+If your phone is lost, all attendance & photos are gone. Send a backup to yourself on WhatsApp or Google Drive. ⇒ ഫോൺ നഷ്ടപ്പെട്ടാൽ എല്ലാ ഹാജറും ഫോട്ടോകളും പോകും. സ്വന്തം വാട്സ്ആപ്പിലോ Google Drive-ലോ ഒരു ബാക്കപ്പ് അയച്ചുവയ്ക്കുക.
+No backup for {0} days. Send a fresh backup to WhatsApp (yourself) or Google Drive. ⇒ {0} ദിവസമായി ബാക്കപ്പ് ഇല്ല. സ്വന്തം വാട്സ്ആപ്പിലോ Google Drive-ലോ പുതിയ ബാക്കപ്പ് അയയ്ക്കുക.
+Backup Now ⇒ ഇപ്പോൾ ബാക്കപ്പ് എടുക്കുക
+In 3 days ⇒ 3 ദിവസം കഴിഞ്ഞ്
+Backup Password ⇒ ബാക്കപ്പിന് പാസ്‌വേഡ്
+On: backup file needs this password to open ⇒ ഓൺ: ബാക്കപ്പ് ഫയൽ തുറക്കാൻ ഈ പാസ്‌വേഡ് വേണം
+Off: anyone with the file can see your records & photos ⇒ ഓഫ്: ഫയൽ കിട്ടുന്ന ആർക്കും നിങ്ങളുടെ കണക്കും ഫോട്ടോകളും കാണാം
+Write this password down. If you forget it, the backup can never be opened. ⇒ ഈ പാസ്‌വേഡ് എഴുതിവയ്ക്കുക. മറന്നാൽ ബാക്കപ്പ് ഒരിക്കലും തുറക്കാനാവില്ല.
+Password ⇒ പാസ്‌വേഡ്
+Enter Backup Password ⇒ ബാക്കപ്പ് പാസ്‌വേഡ് നൽകുക
+This backup file is password protected. ⇒ ഈ ബാക്കപ്പ് ഫയലിന് പാസ്‌വേഡ് ഉണ്ട്.
+Wrong password, try again ⇒ തെറ്റായ പാസ്‌വേഡ്, വീണ്ടും ശ്രമിക്കുക
+Enter the password ⇒ പാസ്‌വേഡ് എഴുതുക
+Use at least 4 characters ⇒ കുറഞ്ഞത് 4 അക്ഷരങ്ങൾ വേണം
+Remove ⇒ മാറ്റുക
+Backups will now be password protected ⇒ ഇനി ബാക്കപ്പുകൾക്ക് പാസ്‌വേഡ് ഉണ്ടാകും
+Backup password removed ⇒ ബാക്കപ്പ് പാസ്‌വേഡ് മാറ്റി
+Voice entry ⇒ സംസാരിച്ച് എൻട്രി ചെയ്യുക
+Say: "Present, 2 hours overtime, 500 advance" ⇒ ഇംഗ്ലീഷിൽ പറയുക: "Present, 2 hours overtime, 500 advance"
+Save today's entry? ⇒ ഇന്നത്തെ എൻട്രി ശരിയാണോ?
+Could not understand: "{0}". Try "present", "2 hours overtime" or "500 advance". ⇒ മനസ്സിലായില്ല: "{0}". ഇംഗ്ലീഷിൽ "present", "2 hours overtime" അല്ലെങ്കിൽ "500 advance" എന്ന് പറയുക.
+Speech recognition (Google) is not available on this phone ⇒ ഈ ഫോണിൽ സംസാരിച്ച് എഴുതാനുള്ള സൗകര്യം (Google) ലഭ്യമല്ല
+Match Attendance (QR) ⇒ ഹാജർ ഒത്തുനോക്കുക (QR)
+Contractor & worker compare records to avoid month-end disputes. ⇒ മാസാവസാനം തർക്കം ഒഴിവാക്കാൻ കോൺട്രാക്ടറും തൊഴിലാളിയും ഹാജർ ഒത്തുനോക്കുക.
+Match ⇒ ഒത്തുനോക്കുക
+My QR ⇒ എന്റെ QR
+Scan & Compare ⇒ സ്കാൻ ചെയ്ത് ഒത്തുനോക്കുക
+days ⇒ ദിവസം
+The other person scans this from "Scan & Compare" in their Lebar Book. ⇒ മറ്റേയാൾ അവരുടെ ലേബർ ബുക്കിലെ "സ്കാൻ ചെയ്ത് ഒത്തുനോക്കുക" വഴി ഇത് സ്കാൻ ചെയ്യണം.
+Send code on WhatsApp ⇒ വാട്സ്ആപ്പിൽ കോഡ് അയയ്ക്കുക
+Lebar Book attendance: {0} • {1}\nIn Lebar Book open "Match Attendance" → "Scan & Compare" → paste this code: ⇒ ലേബർ ബുക്ക് ഹാജർ: {0} • {1}\nലേബർ ബുക്കിൽ "ഹാജർ ഒത്തുനോക്കുക" → "സ്കാൻ ചെയ്ത് ഒത്തുനോക്കുക" തുറന്ന് ഈ കോഡ് പേസ്റ്റ് ചെയ്യുക:
+Your "{0}" ledger will be compared. Switch worker first if needed. ⇒ നിങ്ങളുടെ "{0}" കണക്ക് ഒത്തുനോക്കും. ആവശ്യമെങ്കിൽ ആദ്യം തൊഴിലാളിയെ മാറ്റുക.
+Compare ⇒ ഒത്തുനോക്കുക
+Not a Lebar Book attendance QR/code ⇒ ഇത് ലേബർ ബുക്ക് ഹാജർ QR/കോഡ് അല്ല
+Everything matches ✓ ({0} days) ⇒ എല്ലാം ഒത്തുവന്നു ✓ ({0} ദിവസം)
+{0} days differ, {1} days match ⇒ {0} ദിവസം വ്യത്യസ്തം, {1} ദിവസം ഒത്തു
+Mine ⇒ എന്റേത്
+Theirs ⇒ അവരുടേത്
+Not marked ⇒ രേഖപ്പെടുത്തിയിട്ടില്ല
+Scan again ⇒ വീണ്ടും സ്കാൻ ചെയ്യുക
+/day ⇒ /ദിവസം
+/mo ⇒ /മാസം
+d ⇒ ദി
+OT / Proof ⇒ OT / തെളിവ്
+Present ⇒ ഹാജർ
+Half ⇒ പകുതി
+Absent ⇒ അവധി
+₹ Advance ⇒ ₹ അഡ്വാൻസ്
+Bulk ⇒ ഒരുമിച്ച്
+Saved {0} days ⇒ {0} ദിവസത്തെ ഹാജർ സേവ് ചെയ്തു
+Save {0} Days ⇒ {0} ദിവസം സേവ് ചെയ്യുക
+Add site workers for fast daily roll-call ⇒ ടീമിലെ തൊഴിലാളികളെ ചേർത്ത് ദിവസവും ഹാജർ രേഖപ്പെടുത്തുക
+Rate: {0}/d • OT {1}/h ⇒ നിരക്ക്: {0}/ദിവസം • OT {1}/മണിക്കൂർ
+Base {0} + OT {1} − Advance {2} ⇒ അടിസ്ഥാനം {0} + OT {1} − അഡ്വാൻസ് {2}
+{0}/{1}d • {2} worked • Avg {3}/d ⇒ {0}/{1} ദിവസം • ആകെ {2} ജോലി • ശരാശരി {3}/ദിവസം
+Deducted ⇒ അഡ്വാൻസ് കുറച്ചു
+Base {0} + OT {1} − Advance {2} = {3} ⇒ അടിസ്ഥാനം {0} + OT {1} − അഡ്വാൻസ് {2} = {3}
+Paid Holiday (PH) ⇒ ശമ്പള അവധി (PH)
+PDF export failed ⇒ PDF റിപ്പോർട്ട് ഉണ്ടാക്കാനായില്ല
+12W ⇒ 12 ആഴ്ച
+Calculated Rates ({0}) ⇒ കണക്കാക്കിയ നിരക്ക് ({0})
+1 Day = {0} • 1 Hour = {1} • OT = {2}/hr ⇒ 1 ദിവസം = {0} • 1 മണിക്കൂർ = {1} • OT = {2}/മണിക്കൂർ
+31d: {0}/d (OT {1}/h) • 28d: {2}/d (OT {3}/h) ⇒ 31 ദിവസം: {0}/ദിവസം (OT {1}/മണിക്കൂർ) • 28 ദിവസം: {2}/ദിവസം (OT {3}/മണിക്കൂർ)
+{0}d ⇒ {0} ദിവസം
+ea ⇒ ഒരാൾക്ക്
+each ⇒ ഓരോരുത്തർക്കും
+Join our room "{0}" on Lebar Book.\nRoom Code: {1}\n\n{2} ⇒ ലേബർ ബുക്കിൽ ഞങ്ങളുടെ റൂം "{0}"-ൽ ചേരൂ.\nറൂം കോഡ്: {1}\n\n{2}
++{0} new • {1} expenses ⇒ +{0} പുതിയത് • ആകെ {1} ചെലവുകൾ
+Scan in Lebar Book to join "{0}" (Code: {1}) ⇒ ലേബർ ബുക്കിൽ സ്കാൻ ചെയ്ത് "{0}" റൂമിൽ ചേരൂ (കോഡ്: {1})
+Clear bought items from checklist after saving ⇒ സേവ് ചെയ്ത ശേഷം ചെക്ക്‌ലിസ്റ്റിൽ നിന്ന് വാങ്ങിയ സാധനങ്ങൾ മായ്ക്കുക
+Full Settlement ⇒ മുഴുവൻ കണക്ക് തീർപ്പ്
