@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:lebar_book/app/app_lock_gate.dart';
 import 'package:lebar_book/app/home_shell.dart';
 import 'package:lebar_book/app/theme/app_theme.dart';
+import 'package:lebar_book/core/i18n/app_languages.dart';
 import 'package:lebar_book/features/onboarding/pages/onboarding_page.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/services/app_review_service.dart';
@@ -38,7 +39,7 @@ class _LebarAppState extends State<LebarApp> {
       darkTheme: AppTheme.dark(settings.accentColor),
       themeMode: settings.themeMode,
       locale: Locale(settings.languageCode),
-      supportedLocales: const [Locale('hi'), Locale('en')],
+      supportedLocales: AppLanguages.locales,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

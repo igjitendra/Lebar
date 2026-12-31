@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
@@ -288,7 +289,7 @@ class _AddUdhaarSheetState extends State<AddUdhaarSheet> {
                       decoration: InputDecoration(
                         labelText: strings.udhaarAmountLabel,
                         hintText: '500',
-                        prefixText: '₹ ',
+                        prefixText: AppFormatters.currencyPrefix,
                       ),
                     ),
                   ),
@@ -312,7 +313,7 @@ class _AddUdhaarSheetState extends State<AddUdhaarSheet> {
                 children: [
                   for (final amt in const [100.0, 200.0, 500.0, 1000.0, 2000.0])
                     ActionChip(
-                      label: Text('+₹${amt.round()}'),
+                      label: Text('+${AppFormatters.currencySymbol}${amt.round()}'),
                       onPressed: () => _addQuickAmount(amt),
                     ),
                 ],

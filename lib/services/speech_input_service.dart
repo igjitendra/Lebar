@@ -9,12 +9,12 @@ class SpeechInputService {
   /// Returns the recognised text, `null` if the user cancelled, or throws
   /// [SpeechUnavailableException] when the phone has no speech recognizer.
   static Future<String?> listen({
-    required bool hindi,
+    required String locale,
     String prompt = '',
   }) async {
     try {
       final text = await _channel.invokeMethod<String>('listen', {
-        'locale': hindi ? 'hi-IN' : 'en-IN',
+        'locale': locale,
         'prompt': prompt,
       });
       final trimmed = text?.trim() ?? '';

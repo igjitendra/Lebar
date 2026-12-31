@@ -241,7 +241,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         labelText: strings.amountLabel,
-                        prefixText: '₹ ',
+                        prefixText: AppFormatters.currencyPrefix,
                       ),
                     ),
                   ),
@@ -302,7 +302,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        '${AppFormatters.formatInr(perShare)} / ${strings.hindi ? 'व्यक्ति' : 'each'}',
+                        '${AppFormatters.formatInr(perShare)} / ${strings.t('व्यक्ति', 'each')}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,

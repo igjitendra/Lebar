@@ -270,7 +270,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   labelText: _wageType == WageType.daily
                       ? strings.dailyRateLabel
                       : strings.monthlyRateLabel,
-                  prefixText: '₹ ',
+                  prefixText: AppFormatters.currencyPrefix,
                 ),
               ),
               if (_wageType == WageType.monthly) ...[
@@ -352,7 +352,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   ),
                   decoration: InputDecoration(
                     labelText: strings.otRateLabel,
-                    prefixText: '₹ ',
+                    prefixText: AppFormatters.currencyPrefix,
                   ),
                 ),
               ],
@@ -401,9 +401,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      strings.hindi
-                          ? 'लाइव रेट गणना ($monthLabel)'
-                          : 'Calculated Rates ($monthLabel)',
+                      strings.t('लाइव रेट गणना ($monthLabel)', 'Calculated Rates ($monthLabel)', 'Calculated Rates ({0})', [monthLabel]),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -412,13 +410,11 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      strings.hindi
-                          ? '1 दिन = ${AppFormatters.formatInr(previewDaily)} • '
+                      strings.t('1 दिन = ${AppFormatters.formatInr(previewDaily)} • '
                                 '1 घंटा = ${AppFormatters.formatInr(previewHourly)} • '
-                                'OT = ${AppFormatters.formatInr(previewOtRate)}/घं'
-                          : '1 Day = ${AppFormatters.formatInr(previewDaily)} • '
+                                'OT = ${AppFormatters.formatInr(previewOtRate)}/घं', '1 Day = ${AppFormatters.formatInr(previewDaily)} • '
                                 '1 Hour = ${AppFormatters.formatInr(previewHourly)} • '
-                                'OT = ${AppFormatters.formatInr(previewOtRate)}/hr',
+                                'OT = ${AppFormatters.formatInr(previewOtRate)}/hr', '1 Day = {0} • 1 Hour = {1} • OT = {2}/hr', [AppFormatters.formatInr(previewDaily), AppFormatters.formatInr(previewHourly), AppFormatters.formatInr(previewOtRate)]),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
@@ -467,9 +463,7 @@ class _SalarySetupSheetState extends State<SalarySetupSheet> {
                             month: 2,
                           );
                           return Text(
-                            strings.hindi
-                                ? '31 दिन: ${AppFormatters.formatInr(d31)}/द (OT ${AppFormatters.formatInr(ot31)}/h) • 28 दिन: ${AppFormatters.formatInr(d28)}/द (OT ${AppFormatters.formatInr(ot28)}/h)'
-                                : '31d: ${AppFormatters.formatInr(d31)}/d (OT ${AppFormatters.formatInr(ot31)}/h) • 28d: ${AppFormatters.formatInr(d28)}/d (OT ${AppFormatters.formatInr(ot28)}/h)',
+                            strings.t('31 दिन: ${AppFormatters.formatInr(d31)}/द (OT ${AppFormatters.formatInr(ot31)}/h) • 28 दिन: ${AppFormatters.formatInr(d28)}/द (OT ${AppFormatters.formatInr(ot28)}/h)', '31d: ${AppFormatters.formatInr(d31)}/d (OT ${AppFormatters.formatInr(ot31)}/h) • 28d: ${AppFormatters.formatInr(d28)}/d (OT ${AppFormatters.formatInr(ot28)}/h)', '31d: {0}/d (OT {1}/h) • 28d: {2}/d (OT {3}/h)', [AppFormatters.formatInr(d31), AppFormatters.formatInr(ot31), AppFormatters.formatInr(d28), AppFormatters.formatInr(ot28)]),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,

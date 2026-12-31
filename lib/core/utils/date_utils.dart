@@ -1,4 +1,32 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/date_symbols.dart';
 class AppDateUtils {
+  /// Active app language; set by SettingsController. Hindi/English use the
+  /// built-in tables below, other languages use intl's month/day names.
+  static String lang = 'hi';
+
+  static DateSymbols? get _symbols {
+    if (lang == 'hi' || lang == 'en') return null;
+    final map = dateTimeSymbolMap();
+    final sym = map[lang];
+    return sym is DateSymbols ? sym : null;
+  }
+
+  static String _monthFull(int idx, bool hindi) =>
+      _symbols?.STANDALONEMONTHS[idx] ??
+      (hindi ? _hiMonthsFull[idx] : _enMonthsFull[idx]);
+
+  static String _monthShort(int idx, bool hindi) =>
+      _symbols?.STANDALONESHORTMONTHS[idx] ??
+      (hindi ? _hiMonthsShort[idx] : _enMonthsShort[idx]);
+
+  /// [idx] is Monday-first (0 = Monday … 6 = Sunday).
+  static String _weekdayShort(int idx, bool hindi) {
+    final sym = _symbols;
+    if (sym != null) return sym.STANDALONESHORTWEEKDAYS[(idx + 1) % 7];
+    return hindi ? _hiWeekdaysShort[idx] : _enWeekdaysShort[idx];
+  }
+
   const AppDateUtils._();
 
   static const _enMonthsShort = [
@@ -114,24 +142,24 @@ class AppDateUtils {
 
   static String formatMonthYear(int year, int month, {bool hindi = false}) {
     final idx = (month - 1).clamp(0, 11);
-    final name = hindi ? _hiMonthsFull[idx] : _enMonthsFull[idx];
+    final name = _monthFull(idx, hindi);
     return '$name $year';
   }
 
   static String formatMonthShort(int month, {bool hindi = false}) {
     final idx = (month - 1).clamp(0, 11);
-    return hindi ? _hiMonthsShort[idx] : _enMonthsShort[idx];
+    return _monthShort(idx, hindi);
   }
 
   static String formatShortDate(DateTime date, {bool hindi = false}) {
     final idx = (date.month - 1).clamp(0, 11);
-    final m = hindi ? _hiMonthsShort[idx] : _enMonthsShort[idx];
+    final m = _monthShort(idx, hindi);
     return '${date.day.toString().padLeft(2, '0')} $m ${date.year}';
   }
 
   static String formatDayMonth(DateTime date, {bool hindi = false}) {
     final idx = (date.month - 1).clamp(0, 11);
-    final m = hindi ? _hiMonthsShort[idx] : _enMonthsShort[idx];
+    final m = _monthShort(idx, hindi);
     return '${date.day} $m';
   }
 
@@ -149,12 +177,12 @@ class AppDateUtils {
     required bool hindi,
     int weekStart = DateTime.monday,
   }) {
-    final src = hindi ? _hiWeekdaysShort : _enWeekdaysShort;
-    return [for (var i = 0; i < 7; i++) src[(weekStart - 1 + i) % 7]];
+    return [
+      for (var i = 0; i < 7; i++) _weekdayShort((weekStart - 1 + i) % 7, hindi),
+    ];
   }
 
   static String weekdayShort(DateTime date, {bool hindi = false}) {
-    final src = hindi ? _hiWeekdaysShort : _enWeekdaysShort;
-    return src[(date.weekday - 1).clamp(0, 6)];
+    return _weekdayShort((date.weekday - 1).clamp(0, 6), hindi);
   }
 }

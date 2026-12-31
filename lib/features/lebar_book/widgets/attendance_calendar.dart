@@ -334,7 +334,7 @@ class _AttendanceCalendarState extends State<AttendanceCalendar>
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            strings.hindi ? 'एक साथ' : 'Bulk',
+                            strings.t('एक साथ', 'Bulk'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,

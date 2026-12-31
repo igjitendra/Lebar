@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lebar_book/core/i18n/app_languages.dart';
+import 'package:lebar_book/core/widgets/locale_pickers.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
@@ -122,7 +124,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       languageCode: settings.languageCode,
                       skipLabel: strings.skipForNow,
                       onToggleLang: () =>
-                          settings.setLanguage(settings.isHindi ? 'en' : 'hi'),
+                          LocalePickerSheet.show(context, settings),
                       onSkip: () => _finish(skip: true),
                     ),
                     Expanded(
@@ -384,7 +386,7 @@ class _TopProgressBar extends StatelessWidget {
           ActionChip(
             avatar: const Icon(LucideIcons.languages, size: 17),
             label: Text(
-              languageCode == 'hi' ? 'EN' : 'हिंदी',
+              AppLanguages.byCode(languageCode).nativeName,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -946,9 +948,9 @@ class _RoomSplitPreview extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Text(
-                    '₹900',
-                    style: TextStyle(
+                  Text(
+                    AppFormatters.formatInr(900),
+                    style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w900,
                     ),
@@ -984,9 +986,9 @@ class _RoomSplitPreview extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Text(
-                    '₹200',
-                    style: TextStyle(
+                  Text(
+                    AppFormatters.formatInr(200),
+                    style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1015,8 +1017,8 @@ class _RoomSplitPreview extends StatelessWidget {
                   Expanded(
                     child: Text(
                       hindi
-                          ? 'अमित ➔ राहुल को ₹200 देगा'
-                          : 'Amit pays Rahul ₹200',
+                          ? 'अमित ➔ राहुल को ${AppFormatters.formatInr(200)} देगा'
+                          : 'Amit pays Rahul ${AppFormatters.formatInr(200)}',
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w900,
@@ -1327,7 +1329,7 @@ class _SalarySetupStep extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${strings.onbLiveExample(AppFormatters.formatInr(liveExampleTotal))} • '
-                    '${AppFormatters.formatInr(calcDaily)}/${strings.hindi ? 'द' : 'd'} • '
+                    '${AppFormatters.formatInr(calcDaily)}/${strings.t('द', 'd')} • '
                     'OT ${AppFormatters.formatInr(calcOt)}/h',
                     style: TextStyle(
                       fontSize: 12.5,

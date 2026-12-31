@@ -276,7 +276,7 @@ class _SalaryPaymentSheetState extends State<SalaryPaymentSheet> {
                 decoration: InputDecoration(
                   labelText: strings.paymentAmountLabel,
                   hintText: '5000',
-                  prefixText: '₹ ',
+                  prefixText: AppFormatters.currencyPrefix,
                 ),
               ),
               const SizedBox(height: 8),
@@ -295,7 +295,7 @@ class _SalaryPaymentSheetState extends State<SalaryPaymentSheet> {
                     ),
                   for (final amt in const [1000.0, 2000.0, 5000.0])
                     ActionChip(
-                      label: Text('+₹${amt.round()}'),
+                      label: Text('+${AppFormatters.currencySymbol}${amt.round()}'),
                       onPressed: () {
                         final cur =
                             double.tryParse(_amountCtrl.text.trim()) ?? 0;

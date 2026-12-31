@@ -519,9 +519,7 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                         minHeight: 34,
                       ),
                       onPressed: () {
-                        final msg = strings.hindi
-                            ? 'हमारा रूम "${currentRoom.roomName}" Lebar Book पर है।\nरूम कोड: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: true)}'
-                            : 'Join our room "${currentRoom.roomName}" on Lebar Book.\nRoom Code: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: false)}';
+                        final msg = strings.t('हमारा रूम "${currentRoom.roomName}" Lebar Book पर है।\nरूम कोड: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: true)}', 'Join our room "${currentRoom.roomName}" on Lebar Book.\nRoom Code: ${currentRoom.roomCode}\n\n${AppShareService.textShareFooter(hindi: false)}', 'Join our room "{0}" on Lebar Book.\nRoom Code: {1}\n\n{2}', [currentRoom.roomName, currentRoom.roomCode, AppShareService.textShareFooter(hindi: false)]);
                         Share.share(msg);
                       },
                       icon: const Icon(LucideIcons.share2, size: 17),
@@ -608,7 +606,7 @@ class _ManageRoomSheetState extends State<ManageRoomSheet> {
                         ? context.tokens.present
                         : (neg ? context.tokens.absent : context.tokens.muted);
                     final balLabel = net.abs() <= 0.5
-                        ? '₹0'
+                        ? AppFormatters.formatInr(0)
                         : '${pos ? '+' : '−'}${AppFormatters.formatInr(net.abs(), decimalIfNeeded: false)}';
                     return ExpressCard(
                       padding: const EdgeInsets.symmetric(

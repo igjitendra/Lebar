@@ -4,7 +4,11 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:lebar_book/core/calc/salary_calculator.dart';
 import 'package:lebar_book/core/database/local_store.dart';
+import 'package:lebar_book/core/i18n/app_languages.dart';
 import 'package:lebar_book/core/i18n/app_strings.dart';
+import 'package:lebar_book/core/utils/app_currency.dart';
+import 'package:lebar_book/core/utils/date_utils.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/lebar_book/data/attendance_entry.dart';
 import 'package:lebar_book/services/reminder_service.dart';
 
@@ -22,6 +26,7 @@ class SettingsController extends ChangeNotifier {
   double _shiftHours = 8.0;
   bool _sundayPaidOff = false;
   String _languageCode = 'hi';
+  String _currencyCode = 'INR';
   int _themeModeIndex = 0; // 0 = system, 1 = light, 2 = dark
   int _accentColorValue = 0xFF16A34A;
   bool _appLockEnabled = false;
@@ -46,6 +51,15 @@ class SettingsController extends ChangeNotifier {
   String get languageCode => _languageCode;
   bool get isHindi => _languageCode == 'hi';
   AppStrings get strings => AppStrings.fromCode(_languageCode);
+  AppLanguage get language => AppLanguages.byCode(_languageCode);
+  String get currencyCode => _currencyCode;
+  AppCurrency get currency => AppCurrencies.byCode(_currencyCode);
+
+  /// Pushes language/currency into the static helpers used for formatting.
+  void _applyLocaleGlobals() {
+    AppFormatters.currency = AppCurrencies.byCode(_currencyCode);
+    AppDateUtils.lang = _languageCode;
+  }
   int get themeModeIndex => _themeModeIndex;
   ThemeMode get themeMode => switch (_themeModeIndex) {
     1 => ThemeMode.light,
@@ -99,7 +113,12 @@ class SettingsController extends ChangeNotifier {
     );
     _shiftHours = LocalStore.setting('shiftHours', 8.0);
     _sundayPaidOff = LocalStore.setting('sundayPaidOff', false);
-    _languageCode = LocalStore.setting('languageCode', 'hi');
+    _languageCode = AppLanguages.normalize(
+      LocalStore.setting('languageCode', 'hi'),
+    );
+    _currencyCode = AppCurrencies.byCode(
+      LocalStore.setting('currencyCode', 'INR'),
+    ).code;
     _themeModeIndex = LocalStore.setting('themeModeIndex', 0);
     _accentColorValue = LocalStore.setting('accentColorValue', 0xFF16A34A);
     _appLockEnabled = LocalStore.setting('appLockEnabled', false);
@@ -112,6 +131,7 @@ class SettingsController extends ChangeNotifier {
     _lastBackupAtMs = LocalStore.setting('lastBackupAtMs', 0);
     _backupSnoozeUntilMs = LocalStore.setting('backupSnoozeUntilMs', 0);
     _backupPassword = LocalStore.setting('backupPassword', '');
+    _applyLocaleGlobals();
     notifyListeners();
   }
 
@@ -141,9 +161,17 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> setLanguage(String code) async {
-    _languageCode = code;
-    await LocalStore.writeSetting('languageCode', code);
+    _languageCode = AppLanguages.normalize(code);
+    _applyLocaleGlobals();
     notifyListeners();
+    await LocalStore.writeSetting('languageCode', _languageCode);
+  }
+
+  Future<void> setCurrency(String code) async {
+    _currencyCode = AppCurrencies.byCode(code).code;
+    _applyLocaleGlobals();
+    notifyListeners();
+    await LocalStore.writeSetting('currencyCode', _currencyCode);
   }
 
   Future<void> setThemeModeIndex(int idx) async {
@@ -201,7 +229,8 @@ class SettingsController extends ChangeNotifier {
     double shiftHours = 8.0,
     bool sundayPaidOff = false,
   }) async {
-    _languageCode = languageCode;
+    _languageCode = AppLanguages.normalize(languageCode);
+    _applyLocaleGlobals();
     _userName = userName.trim();
     _wageType = wageType;
     _baseRate = baseRate;

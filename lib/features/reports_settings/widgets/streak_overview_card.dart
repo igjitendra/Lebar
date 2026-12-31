@@ -107,9 +107,7 @@ class StreakOverviewCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                strings.hindi
-                                    ? '${insights.currentStreak} दिन'
-                                    : '${insights.currentStreak}d',
+                                strings.t('${insights.currentStreak} दिन', '${insights.currentStreak}d', '{0}d', [insights.currentStreak]),
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w900,

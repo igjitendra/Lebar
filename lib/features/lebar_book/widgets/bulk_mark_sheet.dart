@@ -109,7 +109,7 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
     final s = settings.strings;
     AppToast.show(
       context,
-      s.hindi ? '$count दिनों की हाजिरी सेव हुई' : 'Saved $count days',
+      s.t('$count दिनों की हाजिरी सेव हुई', 'Saved $count days', 'Saved {0} days', [count]),
     );
   }
 
@@ -344,9 +344,7 @@ class _BulkMarkSheetState extends State<BulkMarkSheet> {
                     : null,
                 icon: const Icon(LucideIcons.check, size: 18),
                 label: Text(
-                  strings.hindi
-                      ? '$effectiveCount दिन सेव करें'
-                      : 'Save $effectiveCount Days',
+                  strings.t('$effectiveCount दिन सेव करें', 'Save $effectiveCount Days', 'Save {0} Days', [effectiveCount]),
                 ),
               ),
             ],

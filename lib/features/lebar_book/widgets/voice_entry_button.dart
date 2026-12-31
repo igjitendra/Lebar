@@ -20,12 +20,12 @@ class VoiceEntryButton extends StatelessWidget {
 
   static String _statusLabel(AttendanceStatus s, AppStrings strings) =>
       switch (s) {
-        AttendanceStatus.present => strings.hindi ? 'हाजिर (P)' : 'Present (P)',
+        AttendanceStatus.present => strings.t('हाजिर (P)', 'Present (P)'),
         AttendanceStatus.halfDay =>
-          strings.hindi ? 'आधा दिन (HD)' : 'Half Day (HD)',
-        AttendanceStatus.absent => strings.hindi ? 'छुट्टी (A)' : 'Absent (A)',
+          strings.t('आधा दिन (HD)', 'Half Day (HD)'),
+        AttendanceStatus.absent => strings.t('छुट्टी (A)', 'Absent (A)'),
         AttendanceStatus.paidHoliday =>
-          strings.hindi ? 'पेड छुट्टी (PH)' : 'Paid Holiday (PH)',
+          strings.t('पेड छुट्टी (PH)', 'Paid Holiday (PH)'),
       };
 
   Future<void> _start(BuildContext context) async {
@@ -36,7 +36,7 @@ class VoiceEntryButton extends StatelessWidget {
     String? heard;
     try {
       heard = await SpeechInputService.listen(
-        hindi: strings.hindi,
+        locale: strings.language.speechLocale,
         prompt: strings.voicePrompt,
       );
     } on SpeechUnavailableException {
@@ -102,7 +102,7 @@ class VoiceEntryButton extends StatelessWidget {
               ),
               const Divider(height: 20),
               row(
-                strings.hindi ? 'हाजिरी' : 'Attendance',
+                strings.t('हाजिरी', 'Attendance'),
                 _statusLabel(status, strings),
                 changed: draft.status != null,
               ),
@@ -112,7 +112,7 @@ class VoiceEntryButton extends StatelessWidget {
                 changed: draft.otHours != null,
               ),
               row(
-                strings.hindi ? 'खर्ची' : 'Advance',
+                strings.t('खर्ची', 'Advance'),
                 AppFormatters.formatInr(advance),
                 changed: draft.advanceAmount != null,
               ),

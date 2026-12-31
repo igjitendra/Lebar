@@ -1,0 +1,2522 @@
+[
+ {
+  "key": "Lebar Book",
+  "hi": "लेबर बुक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room Book",
+  "hi": "रूम बुक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Tools",
+  "hi": "टूल्स",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Reports",
+  "hi": "रिपोर्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Save",
+  "hi": "सेव करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Cancel",
+  "hi": "रद्द करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Delete",
+  "hi": "हटाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Edit",
+  "hi": "बदलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add",
+  "hi": "जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Clear",
+  "hi": "साफ़ करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Close",
+  "hi": "बंद करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Confirm",
+  "hi": "पक्का करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today",
+  "hi": "आज",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Optional",
+  "hi": "वैकल्पिक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Done",
+  "hi": "हो गया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share",
+  "hi": "शेयर करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "OK",
+  "hi": "ठीक है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Next",
+  "hi": "आगे बढ़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "YOUR OFFLINE WORK LEDGER",
+  "hi": "आपका डिजिटल हाजिरी रजिस्टर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Attendance, overtime, proofs & room expenses.",
+  "hi": "हाजिरी, ओवरटाइम और रूम खर्च का पक्का हिसाब।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "100% Free, No Subscription",
+  "hi": "100% फ्री, कोई सब्सक्रिप्शन नहीं",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Core features unlocked without subscriptions",
+  "hi": "सभी कोर फीचर्स बिना किसी मासिक चार्ज के",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "100% Offline & Private",
+  "hi": "100% ऑफ़लाइन और प्राइवेट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Works offline, saved on phone",
+  "hi": "बिना इंटरनेट भी चले, सारा डेटा फोन में",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup & PDF Share",
+  "hi": "बैकअप और PDF शेयर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share timestamped PDFs on WhatsApp",
+  "hi": "ठेकेदार को WhatsApp पर प्रूफ रिपोर्ट भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "STEP {0} OF {1}",
+  "hi": "स्टेप {0} / {1}",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1-Tap Attendance & Photo Proof",
+  "hi": "हाजिरी, OT और पक्का फोटो प्रूफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1-tap attendance with auto date-time photo proofs.",
+  "hi": "1 टैप में हाजिरी लगाएँ — फोटो पर तारीख व समय खुद छपता है।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Smart Room Expense Auto-Split",
+  "hi": "रूम का राशन और किराया, बराबर हिसाब",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Split ration & rent fairly, settle in 1 tap.",
+  "hi": "राशन-किराया ऑटो बंटे — कौन किसको देगा तुरंत जानें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Set Your Wage & OT Rate",
+  "hi": "अपनी दिहाड़ी या सैलरी सेट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Update anytime in Settings.",
+  "hi": "सेटिंग्स से कभी भी बदलें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Your Name (Optional)",
+  "hi": "आपका नाम (वैकल्पिक)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Rahul Kumar",
+  "hi": "जैसे: राहुल कुमार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Select Salary Mode",
+  "hi": "सैलरी का तरीका चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Start Lebar Book",
+  "hi": "लेबर बुक शुरू करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Skip",
+  "hi": "अभी छोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Example (26d + 10h OT): {0}",
+  "hi": "उदाहरण (26 दिन + 10h OT): {0}",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Daily",
+  "hi": "दिहाड़ी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Monthly",
+  "hi": "मासिक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Daily Wage Rate (₹)",
+  "hi": "रोज़ की दिहाड़ी (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Monthly Salary (₹)",
+  "hi": "महीने की सैलरी (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "OT Rate (₹ / Hour)",
+  "hi": "ओवरटाइम रेट (₹ / घंटा)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Overtime (OT) Calculation Mode",
+  "hi": "ओवरटाइम (OT) हिसाब का तरीका",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Normal Duty Shift Hours",
+  "hi": "सामान्य ड्यूटी घंटे (Shift)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Fixed ₹/hr",
+  "hi": "फिक्स ₹/घंटा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1x Single",
+  "hi": "1x सामान्य",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1.5x Rate",
+  "hi": "1.5x रेट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "2x Double",
+  "hi": "2x डबल OT",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Apply new rate to this month's entries",
+  "hi": "इस महीने की पुरानी एंट्रीज़ अपडेट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Recalculate {0} saved days in {1} with this rate",
+  "hi": "{0} की {1} दर्ज हाजिरी नए रेट से जुड़ेंगी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Updated rates for {0} entries",
+  "hi": "{0} दिनों की कमाई नए रेट पर अपडेट हुई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Monthly Days Basis",
+  "hi": "मासिक दिन गणना",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Calendar Days (28–31)",
+  "hi": "महीने के दिन (28–31)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "26 Working Days",
+  "hi": "26 काम के दिन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "30 Fixed Days",
+  "hi": "30 दिन फिक्स",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Net Payable",
+  "hi": "बकाया सैलरी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Gross Earned",
+  "hi": "कुल कमाई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Base Pay",
+  "hi": "बेस कमाई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "OT Pay",
+  "hi": "ओवरटाइम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Days",
+  "hi": "दिन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Overtime",
+  "hi": "ओवरटाइम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Advance",
+  "hi": "एडवांस",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Kharchi / Advance (₹)",
+  "hi": "खर्ची / एडवांस (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Present (P)",
+  "hi": "हाजिर (P)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid Off (PH)",
+  "hi": "पेड छुट्टी (PH)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid Off",
+  "hi": "पेड ऑफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Half Day (HD)",
+  "hi": "आधा दिन (HD)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Absent (A)",
+  "hi": "छुट्टी (A)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bulk Mark",
+  "hi": "एक साथ हाजिरी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Only empty days",
+  "hi": "केवल खाली दिन भरें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Last 7d",
+  "hi": "पिछले 7 दिन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1st–Today",
+  "hi": "1 से आज तक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "All Sundays",
+  "hi": "सभी रविवार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid Sunday Off",
+  "hi": "रविवार पेड छुट्टी (Paid Sunday)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Sundays pay full day rate; hours worked on Sunday count as OT",
+  "hi": "रविवार छुट्टी का पूरा पैसा मिलेगा; कंपनी ड्यूटी जाने पर पूरे घंटे OT जुड़ेंगे",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Holiday / Sunday Duty (OT hrs)",
+  "hi": "कंपनी ड्यूटी / ओवरटाइम (OT घंटे)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Sunday Paid Off: base holiday rate is included; all hours worked add as OT.",
+  "hi": "रविवार पेड छुट्टी: छुट्टी का बेस रेट मिलेगा, और कंपनी जाने के सभी घंटे OT में जुड़ेंगे।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid Sunday (PH)",
+  "hi": "ऑटो रविवार छुट्टी (PH)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Contractor Team",
+  "hi": "ठेकेदार टीम रजिस्टर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "My Book",
+  "hi": "मेरी बुक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add Worker",
+  "hi": "मजदूर जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Edit Worker",
+  "hi": "मजदूर बदलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Ramesh Kumar",
+  "hi": "जैसे: रमेश कुमार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Role (e.g. Mason / Helper)",
+  "hi": "काम (जैसे: राजमिस्त्री)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Team Payroll",
+  "hi": "कुल टीम पगार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Mark Today's Attendance",
+  "hi": "आज की हाजिरी लगाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Pending",
+  "hi": "बाकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Attendance Status",
+  "hi": "हाजिरी स्टेटस",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Live Day Calculation",
+  "hi": "आज का कुल हिसाब (लाइव)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "All",
+  "hi": "सभी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Photos",
+  "hi": "फोटो",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Overtime Hours (OT)",
+  "hi": "ओवरटाइम घंटे (OT)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Custom hrs (e.g. 2.5)",
+  "hi": "कस्टम घंटे (जैसे 2.5)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Work Note (Optional)",
+  "hi": "काम का नोट (वैकल्पिक)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Site B - Shuttering work",
+  "hi": "जैसे: साइट B - शटरिंग काम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Photo Proof (Timestamp)",
+  "hi": "फोटो प्रूफ (Timestamp)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Take Photo",
+  "hi": "कैमरा खोलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Gallery",
+  "hi": "गैलरी से चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Stamping timestamp...",
+  "hi": "फोटो पर तारीख छप रही है...",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Timestamped proof saved",
+  "hi": "तारीख और समय के साथ प्रूफ सेव हुआ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Could not save photo",
+  "hi": "फोटो सेव नहीं हो पाई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "This Month Log",
+  "hi": "इस महीने का रिकॉर्ड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No entries yet — tap P, HD or PH above.",
+  "hi": "अभी कोई हाजिरी नहीं है — ऊपर P / HD / PH दबाएँ।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Clear This Day",
+  "hi": "रिकॉर्ड हटाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Proof",
+  "hi": "प्रूफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "New Room",
+  "hi": "नया रूम बनाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Create Room",
+  "hi": "रूम बनाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room Name",
+  "hi": "रूम का नाम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Noida Room - Sector 62",
+  "hi": "जैसे: नोएडा रूम - सेक्टर 62",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Members",
+  "hi": "सदस्य",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add Member",
+  "hi": "सदस्य जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Member Name",
+  "hi": "सदस्य का नाम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Phone (Optional)",
+  "hi": "मोबाइल नंबर (वैकल्पिक)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Total Spend",
+  "hi": "कुल खर्चा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Per Person",
+  "hi": "प्रति व्यक्ति",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Expenses",
+  "hi": "एंट्री",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Settlement (Who Owes Whom)",
+  "hi": "किसको कितना देना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "All Settled Up!",
+  "hi": "सब हिसाब बराबर है!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid",
+  "hi": "चुकता / Paid",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Recorded Payments",
+  "hi": "चुकता हो चुके भुगतान",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Undo",
+  "hi": "वापस लें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Select All",
+  "hi": "सभी चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share on WhatsApp",
+  "hi": "WhatsApp पर भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share Image Card",
+  "hi": "इमेज कार्ड भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Close Month",
+  "hi": "महीना क्लोज़ करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Archive this month's expenses to history and start a fresh month with the same members?",
+  "hi": "क्या इस रूम का चालू महीना हिस्ट्री में सेव करके नया महीना शुरू करें? (सभी सदस्य नए रूम में बने रहेंगे)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Archived History",
+  "hi": "पुराना हिसाब (History)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No archived months yet",
+  "hi": "अभी कोई पुराना महीना आर्काइव नहीं है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add Expense",
+  "hi": "खर्चा जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Edit Expense",
+  "hi": "खर्चा बदलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Item / Expense Name",
+  "hi": "सामान / खर्चे का नाम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Ration, Sabzi, Rent",
+  "hi": "जैसे: आटा, सब्ज़ी, रूम किराया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Amount (₹)",
+  "hi": "रकम (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid By",
+  "hi": "किसने पैसे दिए",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Split Among",
+  "hi": "किसके बीच बंटेगा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Uncheck any member who is away",
+  "hi": "जो सदस्य गांव गया हो उसे अनचेक करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bill Photo (Optional)",
+  "hi": "बिल की फोटो (वैकल्पिक)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Expenses List",
+  "hi": "खर्चों की लिस्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No expenses added yet. Tap \"+ Add Expense\" above.",
+  "hi": "अभी कोई खर्चा नहीं जुड़ा है। ऊपर \"+ खर्चा जोड़ें\" दबाएँ।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Create Your First Room",
+  "hi": "अपना पहला रूम बुक बनाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Track ration, vegetables, gas, electricity & rent with roommates automatically.",
+  "hi": "रूममेट्स के साथ राशन, सब्ज़ी, गैस, बिजली और किराए का बराबर हिसाब रखें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1. Create room & add roommates",
+  "hi": "1. रूम और रूममेट्स जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "2. Log expenses (exclude anyone away)",
+  "hi": "2. राशन/खर्चा लिखें (गांव जाने वाले को छोड़ें)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "3. See exact transfers & settle up",
+  "hi": "3. जानें किसको कितना देना है व चुकता करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Switch / Manage Room",
+  "hi": "रूम बदलें / मैनेज करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Rename Room",
+  "hi": "नाम बदलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Delete Room",
+  "hi": "रूम डिलीट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Delete Room Permanently?",
+  "hi": "रूम हमेशा के लिए डिलीट करें?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room \"{0}\", all its members, and {1} expenses will be permanently deleted. This cannot be undone.",
+  "hi": "\"{0}\" रूम, इसके सभी सदस्य और {1} खर्चे हमेशा के लिए हट जाएंगे। इसे वापस नहीं लाया जा सकेगा।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Deleted room \"{0}\"",
+  "hi": "\"{0}\" रूम डिलीट हो गया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Renamed room to \"{0}\"",
+  "hi": "रूम का नाम \"{0}\" हो गया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Edit Member",
+  "hi": "सदस्य का नाम / नंबर बदलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Updated \"{0}\" ✓",
+  "hi": "\"{0}\" अपडेट हो गया ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Removed \"{0}\"",
+  "hi": "\"{0}\" रूम से हटा दिया गया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Remove Member?",
+  "hi": "सदस्य हटाएँ?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Remove \"{0}\" permanently from this room?",
+  "hi": "क्या \"{0}\" को इस रूम से हमेशा के लिए हटाएँ?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "\"{0}\" has {1} expense(s){2}.\n\n• Pause: Keeps old ledger intact.\n• Delete: Removes member & recalculates splits.",
+  "hi": "\"{0}\" के साथ {1} खर्चे{2} जुड़े हैं।\n\n• निष्क्रिय: पुराना हिसाब सुरक्षित रहेगा।\n• हमेशा हटाएँ: डेटा हटकर बाकी लोगों में बराबर बंटेगा।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Pause Instead",
+  "hi": "निष्क्रिय करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Delete Forever",
+  "hi": "हमेशा हटाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paused",
+  "hi": "निष्क्रिय",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Generate new invite code",
+  "hi": "नया 6-अंकों का कोड बनाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "New room code: {0}",
+  "hi": "नया रूम कोड: {0}",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add at least 1 member first",
+  "hi": "पहले कम से कम 1 सदस्य जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room Code",
+  "hi": "रूम कोड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Member Balances",
+  "hi": "सदस्यों का बैलेंस",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Gets",
+  "hi": "लेना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Owes",
+  "hi": "देना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Settled",
+  "hi": "बराबर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Select at least 1 member to split",
+  "hi": "कम से कम 1 सदस्य चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enter a valid amount",
+  "hi": "सही रकम दर्ज करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enter item name",
+  "hi": "सामान का नाम लिखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Ration",
+  "hi": "राशन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Sabzi",
+  "hi": "सब्ज़ी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Gas",
+  "hi": "गैस",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Electricity",
+  "hi": "बिजली",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Rent",
+  "hi": "किराया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Milk",
+  "hi": "दूध",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Water",
+  "hi": "पानी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Other",
+  "hi": "अन्य",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "{0} pays {1} {2}",
+  "hi": "{0} ➔ {1} को {2} देगा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Split all ({0})",
+  "hi": "सभी {0} में बंटा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Split {0}/{1}",
+  "hi": "{0}/{1} में बंटा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Settings",
+  "hi": "सेटिंग्स",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Attendance",
+  "hi": "हाजिरी दर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Streak",
+  "hi": "लगातार काम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Best",
+  "hi": "सर्वश्रेष्ठ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Activity Heatmap",
+  "hi": "हाजिरी हीटमैप",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Net Saved",
+  "hi": "बचत (नेट)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Avg / Day",
+  "hi": "औसत / दिन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Shift Hrs",
+  "hi": "नियमित घं",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Month Breakdown",
+  "hi": "महीने का पूरा लेखा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1M",
+  "hi": "1 माह",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "3M",
+  "hi": "3 माह",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "6M",
+  "hi": "6 माह",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1Y",
+  "hi": "1 साल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Cashflow Trend",
+  "hi": "कमाई बनाम खर्च",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Earnings",
+  "hi": "कमाई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room Spend",
+  "hi": "रूम खर्च",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Reports & Sharing",
+  "hi": "ठेकेदार और WhatsApp रिपोर्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Contractor Attendance PDF",
+  "hi": "ठेकेदार के लिए PDF रिपोर्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Attendance WhatsApp Card",
+  "hi": "हाजिरी WhatsApp इमेज कार्ड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary & Rate Setup",
+  "hi": "सैलरी और रेट सेटअप",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Preferences & Security",
+  "hi": "ऐप सेटिंग्स और सुरक्षा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "App Language",
+  "hi": "ऐप की भाषा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Currency",
+  "hi": "मुद्रा (करेंसी)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Choose Your Currency",
+  "hi": "अपनी करेंसी चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Pick the currency you are paid in. Only the symbol changes — amounts are not converted.",
+  "hi": "आप जिस देश में कमाते हैं उसकी करेंसी चुनें। सिर्फ़ चिन्ह बदलता है — रकम नहीं बदलती।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Language & Currency",
+  "hi": "भाषा और करेंसी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Theme",
+  "hi": "थीम (डार्क / लाइट)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "System",
+  "hi": "सिस्टम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Dark",
+  "hi": "डार्क",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Light",
+  "hi": "लाइट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Accent Color",
+  "hi": "ऐप रंग",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Daily Attendance Reminder",
+  "hi": "शाम हाजिरी रिमाइंडर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Offline evening alert",
+  "hi": "बिना इंटरनेट ऑफ़लाइन अलर्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Lebar Book • Daily Check-in",
+  "hi": "लेबर बुक • आज की हाजिरी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Don't forget to mark today's attendance, OT & expenses.",
+  "hi": "आज की हाजिरी, OT और खर्ची दर्ज करना न भूलें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Test",
+  "hi": "टेस्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Fingerprint / PIN Lock",
+  "hi": "फिंगरप्रिंट / पिन लॉक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Protect ledger with device lock or PIN",
+  "hi": "ऐप खोलते समय लॉक सुरक्षा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Set 4-Digit Backup PIN",
+  "hi": "4-अंकों का पिन सेट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Unlock Lebar Book",
+  "hi": "लेबर बुक अनलॉक करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Incorrect PIN, try again",
+  "hi": "गलत पिन, फिर से प्रयास करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Unlock with Biometric",
+  "hi": "फिंगरप्रिंट से खोलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup & Restore (.zip)",
+  "hi": "डेटा और फोटो बैकअप (.zip)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Export Full Backup (.zip)",
+  "hi": "पूरा बैकअप (.zip) सेव/शेयर करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "All attendance, rooms & proof photos in one .zip",
+  "hi": "सारा डेटा + सभी प्रूफ और बिल की फोटो एक ज़िप फाइल में",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Restore from Backup (.zip)",
+  "hi": "बैकअप (.zip) से रिस्टोर करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Import an exported .zip archive",
+  "hi": "पुरानी .zip बैकअप फाइल चुनकर डेटा वापस लाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup restored successfully!",
+  "hi": "बैकअप सफलतापूर्वक रिस्टोर हुआ!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Could not restore backup file",
+  "hi": "बैकअप फाइल पढ़ी नहीं जा सकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup archive ready",
+  "hi": "बैकअप फाइल तैयार है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Generating PDF report...",
+  "hi": "PDF रिपोर्ट बन रही है...",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Made with Lebar Book App",
+  "hi": "हिसाब बनाया गया: Lebar Book App से",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Lebar Book • Free on Google Play",
+  "hi": "Lebar Book • Google Play पर फ्री डाउनलोड करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Lebar Book v{0} • 100% Offline & Private",
+  "hi": "Lebar Book v{0} • 100% ऑफ़लाइन व सुरक्षित",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Check for App Updates",
+  "hi": "नया अपडेट जांचें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Current version: v{0} • Google Play Updates",
+  "hi": "मौजूदा वर्ज़न: v{0} • Play Store से जांचें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Checking for updates...",
+  "hi": "अपडेट जांचा जा रहा है...",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "You are already on the latest Play Store version!",
+  "hi": "आपका ऐप पहले से लेटेस्ट Play Store वर्ज़न पर है!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Could not check Play Store updates — verify internet and Google Play.",
+  "hi": "Play Store अपडेट जांच नहीं हो सकी — इंटरनेट व Google Play जांचें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Update Required!",
+  "hi": "नया अपडेट ज़रूरी है!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Update Ready to Install!",
+  "hi": "अपडेट इंस्टॉल करने को तैयार!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Please install the latest update from Google Play Store to continue using Lebar Book.",
+  "hi": "नए सुधार व सुरक्षा के लिए ऐप को आगे चलाने से पहले Google Play Store से अपडेट करना ज़रूरी है।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "The latest update has finished downloading. Tap below to restart and finish installing.",
+  "hi": "नया अपडेट डाउनलोड हो चुका है। बदलाव लागू करने के लिए रीस्टार्ट दबाएँ।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Restart & Install",
+  "hi": "रीस्टार्ट व इंस्टॉल करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Update Now",
+  "hi": "अभी अपडेट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Open Play Store",
+  "hi": "Play Store खोलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Google Play Store",
+  "hi": "Google Play Store",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Direct APK Install",
+  "hi": "डायरेक्ट APK इंस्टॉल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "This build was not installed from Google Play Store — Play auto-updates only run on Play Store installs.",
+  "hi": "यह बिल्ड Google Play Store से डाउनलोड नहीं हुआ है — Play ऑटो-अपडेट सिर्फ Play Store वर्ज़न पर काम करता है।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Google Play Store could not be reached on this device. Open Play Store link below or retry.",
+  "hi": "इस फोन में Google Play Store उपलब्ध नहीं मिला। नीचे से लिंक खोलें या बाद में प्रयास करें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Retry",
+  "hi": "दोबारा जांचें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Home Widgets & Quick Actions",
+  "hi": "होम स्क्रीन विजेट व क्विक टूल्स",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add Attendance & Salary Widget",
+  "hi": "हाजिरी व सैलरी विजेट जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Mark P, HD & +1h OT right from your home screen",
+  "hi": "होम स्क्रीन से 1-टैप P, HD, +1h OT और सैलरी देखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add Room Expense Widget",
+  "hi": "रूम खर्च व हिसाब विजेट जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "See room spend & add expenses directly from home screen",
+  "hi": "रूम का कुल खर्च व सेटलमेंट 1-टैप में देखें व जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "App Icon Quick Shortcuts Active",
+  "hi": "ऐप आइकन क्विक शॉर्टकट सक्रिय",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Long-press app icon on home screen for instant Attendance, Advance, Room Expense & Widgets",
+  "hi": "फोन की होम स्क्रीन पर ऐप आइकन को दबाकर रखें (Long Press) -> हाजिरी, खर्ची, रूम खर्चा व Widgets पाएं",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Widget pin prompt sent — tap Add on your home screen!",
+  "hi": "विजेट जोड़ने का पॉपअप भेजा गया — Add / जोड़ें दबाएँ!",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Long-press the Lebar Book icon on your home screen and tap Widgets.",
+  "hi": "होम स्क्रीन पर Lebar Book आइकन को दबाकर रखें और Widgets चुनें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan Room QR",
+  "hi": "QR स्कैन कर रूम जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan QR",
+  "hi": "QR स्कैन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room QR & Live Sync",
+  "hi": "QR शेयर व लाइव सिंक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Offline QR",
+  "hi": "ऑफ़लाइन QR",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Live Sync (Wi-Fi)",
+  "hi": "लाइव सिंक (Wi-Fi/Hotspot)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share QR Image",
+  "hi": "WhatsApp पर QR भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Copy Sync Code",
+  "hi": "कोड कॉपी करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room sync code copied ✓",
+  "hi": "रूम सिंक कोड कॉपी हो गया ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Pick QR Photo",
+  "hi": "गैलरी से QR फोटो चुनें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paste Code",
+  "hi": "सिंक कोड पेस्ट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paste LBROOM1:... or LBSYNC1:... code",
+  "hi": "LBROOM1:... या LBSYNC1:... कोड यहाँ पेस्ट करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Import & Sync",
+  "hi": "डेटा जोड़ें / सिंक करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Roommates scan this QR to copy & merge all room members & expenses completely offline.",
+  "hi": "कोई भी रूममेट कैमरा से इस QR को स्कैन करे — सारा रूम व खर्चा बिना इंटरनेट उनके फोन में खुल जाएगा।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Connect phones to the same Wi-Fi or Hotspot. Scanning merges expenses 2-way across both phones.",
+  "hi": "दोनों फोन एक ही Wi-Fi या Hotspot से जोड़ें। स्कैन करते ही दोनों फोन के नए खर्चे आपस में बराबर हो जाएंगे।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No active Wi-Fi or Hotspot network found.",
+  "hi": "कोई सक्रिय Wi-Fi या Hotspot नेटवर्क नहीं मिला।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "1. Turn on Mobile Hotspot or Wi-Fi\n2. Connect roommates to the same network\n3. Tap Retry below",
+  "hi": "1. अपने फोन का Hotspot या Wi-Fi चालू करें\n2. रूममेट को उसी नेटवर्क से जोड़ें\n3. नीचे \"दोबारा जांचें\" दबाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Live Sync Active",
+  "hi": "लाइव सिंक चालू है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Syncing room data with roommate...",
+  "hi": "रूममेट के फोन से डेटा सिंक हो रहा है...",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Not a valid Lebar Book room QR",
+  "hi": "यह मान्य Lebar Book रूम QR नहीं है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Could not connect — check both phones share Wi-Fi or Hotspot.",
+  "hi": "रूममेट के फोन से कनेक्ट नहीं हो सका — एक ही Wi-Fi / Hotspot जांचें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Sync",
+  "hi": "सिंक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Point camera at a roommate’s Room QR code",
+  "hi": "रूममेट के फोन पर दिख रहे QR कोड पर कैमरा रखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No QR code found in selected image",
+  "hi": "चुनी गई फोटो में कोई QR कोड नहीं मिला",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Showing latest {0} of {1} expenses in QR. Use Live Sync or Copy Code for full history.",
+  "hi": "QR सीमा के कारण ताज़ा {0}/{1} खर्चे शामिल हैं। पूरे डेटा के लिए लाइव सिंक या कोड कॉपी करें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "\"{0}\" synced: +{1} new, {2} total expenses ✓",
+  "hi": "\"{0}\" सिंक हुआ: +{1} नए खर्चे, कुल {2} खर्चे ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "\"{0}\" synced: +{1} new members, {2} expenses ✓",
+  "hi": "\"{0}\" सिंक हुआ: +{1} नए सदस्य, कुल {2} खर्चे ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "\"{0}\" already up to date ({1} expenses) ✓",
+  "hi": "\"{0}\" पहले से अप-टू-डेट है ({1} खर्चे) ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Tools & Budget",
+  "hi": "टूल्स व बजट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Udhaar · Checklist · Budget",
+  "hi": "उधार · चेकलिस्ट · पर्सनल बजट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Udhaar",
+  "hi": "उधार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Checklist",
+  "hi": "चेकलिस्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Budget",
+  "hi": "बजट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Shopping Checklist",
+  "hi": "खरीददारी चेकलिस्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Checklist is empty — add items above or tap quick picks.",
+  "hi": "अभी लिस्ट खाली है — ऊपर सामान लिखें या त्वरित टैग दबाएँ।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Item (e.g. Atta, Cement)",
+  "hi": "सामान (जैसे: आटा, सीमेंट)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Qty (2kg)",
+  "hi": "मात्रा (2kg)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "₹ Est.",
+  "hi": "₹ अनुमान",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Quick Add Picks:",
+  "hi": "झटपट जोड़ें (1-टैप):",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bought",
+  "hi": "खरीदा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Est.",
+  "hi": "अनुमान",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Clear Done",
+  "hi": "खरीदा साफ़",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add to Room Book",
+  "hi": "रूम खर्चा में जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Added bought items to Room Book ✓",
+  "hi": "खरीदे गए सामान रूम बुक खर्चे में जुड़े ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Card",
+  "hi": "पर्ची कार्ड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Text",
+  "hi": "टेक्स्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Copy",
+  "hi": "कॉपी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "On Track",
+  "hi": "बजट में",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Near Cap",
+  "hi": "ध्यान दें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Over Cap",
+  "hi": "लिमिट पार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Remaining",
+  "hi": "बचा बजट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Spent",
+  "hi": "कुल खर्च",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Income",
+  "hi": "कुल कमाई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Daily Safe",
+  "hi": "दैनिक सीमा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Saved",
+  "hi": "नेट बचत",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Expense",
+  "hi": "+ खर्च",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Income",
+  "hi": "+ आय",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Budget Setup",
+  "hi": "बजट सेटअप",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Monthly Cap (₹)",
+  "hi": "मासिक खर्च लिमिट (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Savings Goal (₹)",
+  "hi": "बचत लक्ष्य (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Auto-sync Work Pay",
+  "hi": "Lebar कमाई ऑटो-जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Auto-sync Room Share",
+  "hi": "Room हिस्सा ऑटो-जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "My Room Profile",
+  "hi": "रूम में मेरा नाम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Category Caps (₹)",
+  "hi": "कैटेगरी लिमिट (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Spend Breakdown",
+  "hi": "खर्च ब्रेकडाउन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Fixed Bills",
+  "hi": "तय बिल / EMI",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Bill",
+  "hi": "+ बिल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid ✓",
+  "hi": "पेड ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Due",
+  "hi": "बाकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Savings Goals",
+  "hi": "बचत गोल (गुल्लक)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Goal",
+  "hi": "+ गोल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Transactions",
+  "hi": "लेन-देन लॉग",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Auto",
+  "hi": "ऑटो",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Note (e.g. Ration)",
+  "hi": "विवरण (जैसे: सब्ज़ी, रिचार्ज)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Goal (e.g. Bike, Fund)",
+  "hi": "लक्ष्य (जैसे: बाइक, इमरजेंसी)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bill (e.g. Rent, WiFi)",
+  "hi": "बिल (जैसे: किराया, रिचार्ज)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Target (₹)",
+  "hi": "लक्ष्य (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Saved (₹)",
+  "hi": "जमा (₹)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Day",
+  "hi": "तारीख",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Expense",
+  "hi": "खर्च",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No entries yet",
+  "hi": "कोई एंट्री नहीं — \"+ खर्च / + आय\" दबाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add rent or recurring bills",
+  "hi": "किराया या रिचार्ज जैसा बिल जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Create a savings goal",
+  "hi": "नया बचत लक्ष्य जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Personal Budget",
+  "hi": "पर्सनल बजट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Food",
+  "hi": "राशन/खाना",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Room",
+  "hi": "कमरा/किराया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Travel",
+  "hi": "यात्रा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bills",
+  "hi": "बिल/रिचार्ज",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Health",
+  "hi": "दवाई/सेहत",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Family",
+  "hi": "परिवार/गांव",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Shop",
+  "hi": "खरीदारी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Savings",
+  "hi": "बचत",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary",
+  "hi": "वेतन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Bonus",
+  "hi": "अन्य आय",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Atta",
+  "hi": "आटा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Rice",
+  "hi": "चावल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Dal",
+  "hi": "दाल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Oil",
+  "hi": "सरसों तेल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Vegetables",
+  "hi": "सब्ज़ी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Tea/Sugar",
+  "hi": "चाय-चीनी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Cement",
+  "hi": "सीमेंट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Nails",
+  "hi": "कील/तार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Veg",
+  "hi": "सब्ज़ी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Site",
+  "hi": "साइट सामान",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "To Receive (+)",
+  "hi": "लेना है (+)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "To Give (−)",
+  "hi": "देना है (−)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Gave Udhaar",
+  "hi": "+ उधार दिया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Got Money",
+  "hi": "+ जमा / मिला",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Gave",
+  "hi": "दिया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Got",
+  "hi": "मिला",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Will Get",
+  "hi": "लेना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Will Give",
+  "hi": "देना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Settled ✓",
+  "hi": "बराबर ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No Udhaar ledger entries yet",
+  "hi": "अभी कोई उधार खाता दर्ज नहीं है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Record money lent or borrowed with workers, roommates or shops using the buttons above.",
+  "hi": "किसी लेबर, दोस्त या दुकानदार को उधार दिया या लिया हो तो ऊपर \"+ उधार दिया / मिला\" से लिखें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Person / Worker Name",
+  "hi": "व्यक्ति / लेबर का नाम",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Quick Contacts:",
+  "hi": "टीम / रूम / पुराने नाम:",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Note (e.g. food, advance)",
+  "hi": "नोट (जैसे: दवाई, नाश्ता, एडवांस)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Search name...",
+  "hi": "नाम खोजें...",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "To Get",
+  "hi": "लेना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "To Give",
+  "hi": "देना है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Settle Full",
+  "hi": "चुकता (हिसाब बराबर)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Record full clearing payment to settle this ledger to ₹0?",
+  "hi": "क्या बचा हुआ पूरा बैलेंस चुकता दर्ज करके हिसाब 0 कर दें?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Total Given",
+  "hi": "कुल दिया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Total Got",
+  "hi": "कुल मिला",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Entry saved ✓",
+  "hi": "एंट्री सेव हो गई ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Support & Legal",
+  "hi": "सहायता और कानूनी जानकारी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Rate on Play Store",
+  "hi": "Play Store पर रेटिंग दें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enjoying Lebar Book? Leave a quick rating",
+  "hi": "ऐप पसंद आया? रिव्यू देकर मदद करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Share App with Friends",
+  "hi": "मित्रों को ऐप शेयर करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Invite roommates, coworkers & contractors",
+  "hi": "रूममेट, वर्कर और ठेकेदार को Play Store लिंक भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan QR or send the Google Play link via WhatsApp",
+  "hi": "QR स्कैन करवाएँ या सीधे WhatsApp से Play Store लिंक भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan with a friend's camera to open Google Play",
+  "hi": "पास बैठे मित्र के फोन से QR स्कैन कर Play Store खोलें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "For Workers",
+  "hi": "सभी वर्कर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Roommates",
+  "hi": "रूममेट्स",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Contractors",
+  "hi": "ठेकेदार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Copy Link",
+  "hi": "लिंक कॉपी करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enjoying Lebar Book?",
+  "hi": "लेबर बुक कैसा लग रहा है?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Your quick rating on Google Play keeps Lebar Book free and improving.",
+  "hi": "Play Store पर आपकी 1 रेटिंग से हम ऐप को हमेशा मुफ़्त और बेहतर बनाए रख पाते हैं।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Rate on Google Play",
+  "hi": "Google Play पर रेटिंग दें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Send Feedback",
+  "hi": "सुझाव भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Later",
+  "hi": "बाद में",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Support Email",
+  "hi": "सपोर्ट ईमेल (Support)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Help & Website",
+  "hi": "सहायता और वेबसाइट (FAQ)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Privacy Policy",
+  "hi": "प्राइवेसी पॉलिसी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Terms of Use",
+  "hi": "नियम और शर्तें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Copied: {0}",
+  "hi": "कॉपी किया गया: {0}",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary Account",
+  "hi": "पगार का हिसाब",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Previous Pending",
+  "hi": "पिछला बाकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Previous Extra Paid",
+  "hi": "पिछला ज़्यादा मिला",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "This Month (after advance)",
+  "hi": "इस महीने की कमाई (खर्ची घटाकर)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary Paid",
+  "hi": "पगार दी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary Received",
+  "hi": "पगार मिली",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Still Pending",
+  "hi": "अभी बाकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid Extra (Advance)",
+  "hi": "ज़्यादा मिला (एडवांस)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Fully Settled ✓",
+  "hi": "पूरा चुकता ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Paid Salary",
+  "hi": "+ पगार दी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Got Salary",
+  "hi": "+ पगार मिली",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary for Month",
+  "hi": "किस महीने की पगार",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Paid On",
+  "hi": "पैसा मिलने की तारीख",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "e.g. Cash, UPI, Bank",
+  "hi": "जैसे: नकद, UPI, बैंक",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Salary recorded",
+  "hi": "पगार दर्ज हो गई",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Entry deleted",
+  "hi": "एंट्री हटा दी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Delete this salary entry?",
+  "hi": "यह पगार एंट्री हटानी है?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Pending balance carries forward from the first month you record a salary payment.",
+  "hi": "जिस महीने आप पहली बार पगार दर्ज करेंगे, उसी से आगे का बाकी अपने आप जुड़ता जाएगा।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No backup taken yet",
+  "hi": "अभी तक कोई बैकअप नहीं लिया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Last backup: today",
+  "hi": "आखिरी बैकअप: आज",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Last backup: yesterday",
+  "hi": "आखिरी बैकअप: कल",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Last backup: {0} days ago",
+  "hi": "आखिरी बैकअप: {0} दिन पहले",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Keep your records safe",
+  "hi": "अपना हिसाब सुरक्षित करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "If your phone is lost, all attendance & photos are gone. Send a backup to yourself on WhatsApp or Google Drive.",
+  "hi": "फोन खोया या खराब हुआ तो सारी हाजिरी और फोटो चली जाएगी। बैकअप फाइल WhatsApp (खुद को) या Google Drive पर भेज दें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "No backup for {0} days. Send a fresh backup to WhatsApp (yourself) or Google Drive.",
+  "hi": "{0} दिन से बैकअप नहीं लिया। नया बैकअप WhatsApp (खुद को) या Google Drive पर भेज दें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup Now",
+  "hi": "अभी बैकअप लें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "In 3 days",
+  "hi": "3 दिन बाद",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup Password",
+  "hi": "बैकअप पर पासवर्ड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "On: backup file needs this password to open",
+  "hi": "चालू: बैकअप फाइल बिना पासवर्ड के नहीं खुलेगी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Off: anyone with the file can see your records & photos",
+  "hi": "बंद: कोई भी बैकअप फाइल खोलकर हिसाब और फोटो देख सकता है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Write this password down. If you forget it, the backup can never be opened.",
+  "hi": "यह पासवर्ड कहीं लिखकर रखें। पासवर्ड भूल गए तो बैकअप फाइल कभी नहीं खुलेगी।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Password",
+  "hi": "पासवर्ड",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enter Backup Password",
+  "hi": "बैकअप का पासवर्ड डालें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "This backup file is password protected.",
+  "hi": "यह बैकअप फाइल पासवर्ड से लॉक है।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Wrong password, try again",
+  "hi": "पासवर्ड गलत है, फिर से कोशिश करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Enter the password",
+  "hi": "पासवर्ड लिखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Use at least 4 characters",
+  "hi": "कम से कम 4 अक्षर/अंक रखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Remove",
+  "hi": "पासवर्ड हटाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backups will now be password protected",
+  "hi": "अब हर बैकअप पासवर्ड से लॉक होगा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Backup password removed",
+  "hi": "बैकअप पासवर्ड हटा दिया",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Voice entry",
+  "hi": "बोलकर एंट्री करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Say: \"Present, 2 hours overtime, 500 advance\"",
+  "hi": "बोलें: \"आज हाजिर, 2 घंटे ओवरटाइम, 500 खर्ची\"",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Save today's entry?",
+  "hi": "आज की एंट्री सही है?",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Could not understand: \"{0}\". Try \"present\", \"2 hours overtime\" or \"500 advance\".",
+  "hi": "समझ नहीं आया: \"{0}\"। \"हाजिर\", \"2 घंटे ओवरटाइम\" या \"500 खर्ची\" जैसा बोलें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Speech recognition (Google) is not available on this phone",
+  "hi": "इस फोन में बोलकर लिखने की सुविधा (Google) नहीं मिली",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Match Attendance (QR)",
+  "hi": "हाजिरी मिलान (QR)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Contractor & worker compare records to avoid month-end disputes.",
+  "hi": "ठेकेदार और मज़दूर अपनी-अपनी हाजिरी मिलाएँ, ताकि महीने के अंत में झगड़ा न हो।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Match",
+  "hi": "मिलान",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "My QR",
+  "hi": "मेरा QR",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan & Compare",
+  "hi": "स्कैन करके मिलाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "days",
+  "hi": "दिन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "The other person scans this from \"Scan & Compare\" in their Lebar Book.",
+  "hi": "सामने वाला अपने Lebar Book में \"स्कैन करके मिलाएँ\" से इसे स्कैन करे।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Send code on WhatsApp",
+  "hi": "कोड WhatsApp पर भेजें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Lebar Book attendance: {0} • {1}\nIn Lebar Book open \"Match Attendance\" → \"Scan & Compare\" → paste this code:",
+  "hi": "Lebar Book हाजिरी: {0} • {1}\nLebar Book में \"हाजिरी मिलान\" → \"स्कैन करके मिलाएँ\" → \"कोड पेस्ट करें\" में यह कोड डालें:",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Your \"{0}\" ledger will be compared. Switch worker first if needed.",
+  "hi": "आपका \"{0}\" वाला हिसाब मिलाया जाएगा। दूसरा मज़दूर चुनना हो तो पहले उसे ऊपर से चुनें।",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Compare",
+  "hi": "मिलाएँ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Not a Lebar Book attendance QR/code",
+  "hi": "यह Lebar Book का हाजिरी QR/कोड नहीं है",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Everything matches ✓ ({0} days)",
+  "hi": "सब मेल खाता है ✓ ({0} दिन)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "{0} days differ, {1} days match",
+  "hi": "{0} दिन में फ़र्क है, {1} दिन मेल खाते हैं",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Mine",
+  "hi": "मेरा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Theirs",
+  "hi": "उनका",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Not marked",
+  "hi": "दर्ज नहीं",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Scan again",
+  "hi": "फिर से स्कैन करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "/day",
+  "hi": "/दिन",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "/mo",
+  "hi": "/माह",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "d",
+  "hi": "द",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "OT / Proof",
+  "hi": "OT / प्रूफ",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "Present",
+  "hi": "हाजिर",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "Half",
+  "hi": "आधा",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "Absent",
+  "hi": "छुट्टी",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "₹ Advance",
+  "hi": "₹ खर्ची",
+  "file": "lebar_book_page.dart"
+ },
+ {
+  "key": "Bulk",
+  "hi": "एक साथ",
+  "file": "attendance_calendar.dart"
+ },
+ {
+  "key": "Saved {0} days",
+  "hi": "{0} दिनों की हाजिरी सेव हुई",
+  "file": "bulk_mark_sheet.dart"
+ },
+ {
+  "key": "Save {0} Days",
+  "hi": "{0} दिन सेव करें",
+  "file": "bulk_mark_sheet.dart"
+ },
+ {
+  "key": "Add site workers for fast daily roll-call",
+  "hi": "टीम के मजदूर जोड़ें व रोज़ की हाजिरी लगाएँ",
+  "file": "contractor_team_sheet.dart"
+ },
+ {
+  "key": "Rate: {0}/d • OT {1}/h",
+  "hi": "रेट: {0}/दिन • OT {1}/घं",
+  "file": "day_entry_sheet.dart"
+ },
+ {
+  "key": "Base {0} + OT {1} − Advance {2}",
+  "hi": "बेस {0} + OT {1} − एडवांस {2}",
+  "file": "day_entry_sheet.dart"
+ },
+ {
+  "key": "{0}/{1}d • {2} worked • Avg {3}/d",
+  "hi": "{0}/{1} दिन • कुल {2} काम • औसत {3}/दिन",
+  "file": "summary_card.dart"
+ },
+ {
+  "key": "Deducted",
+  "hi": "खर्ची कटौती",
+  "file": "summary_card.dart"
+ },
+ {
+  "key": "Base {0} + OT {1} − Advance {2} = {3}",
+  "hi": "बेस {0} + OT {1} − एडवांस {2} = {3}",
+  "file": "summary_card.dart"
+ },
+ {
+  "key": "Paid Holiday (PH)",
+  "hi": "पेड छुट्टी (PH)",
+  "file": "voice_entry_button.dart"
+ },
+ {
+  "key": "PDF export failed",
+  "hi": "PDF रिपोर्ट नहीं बन पाई",
+  "file": "reports_settings_page.dart"
+ },
+ {
+  "key": "12W",
+  "hi": "12 सप्ताह",
+  "file": "attendance_heatmap_card.dart"
+ },
+ {
+  "key": "Calculated Rates ({0})",
+  "hi": "लाइव रेट गणना ({0})",
+  "file": "salary_setup_sheet.dart"
+ },
+ {
+  "key": "1 Day = {0} • 1 Hour = {1} • OT = {2}/hr",
+  "hi": "1 दिन = {0} • 1 घंटा = {1} • OT = {2}/घं",
+  "file": "salary_setup_sheet.dart"
+ },
+ {
+  "key": "31d: {0}/d (OT {1}/h) • 28d: {2}/d (OT {3}/h)",
+  "hi": "31 दिन: {0}/द (OT {1}/h) • 28 दिन: {2}/द (OT {3}/h)",
+  "file": "salary_setup_sheet.dart"
+ },
+ {
+  "key": "{0}d",
+  "hi": "{0} दिन",
+  "file": "streak_overview_card.dart"
+ },
+ {
+  "key": "ea",
+  "hi": "व्यक्ति",
+  "file": "room_book_page.dart"
+ },
+ {
+  "key": "each",
+  "hi": "व्यक्ति",
+  "file": "add_expense_sheet.dart"
+ },
+ {
+  "key": "Join our room \"{0}\" on Lebar Book.\nRoom Code: {1}\n\n{2}",
+  "hi": "हमारा रूम \"{0}\" Lebar Book पर है।\nरूम कोड: {1}\n\n{2}",
+  "file": "manage_room_sheet.dart"
+ },
+ {
+  "key": "+{0} new • {1} expenses",
+  "hi": "+{0} नए • कुल {1} खर्चे",
+  "file": "room_qr_sync_sheet.dart"
+ },
+ {
+  "key": "Scan in Lebar Book to join \"{0}\" (Code: {1})",
+  "hi": "Lebar Book में रूम \"{0}\" स्कैन कर जुड़ें (कोड: {1})",
+  "file": "room_qr_sync_sheet.dart"
+ },
+ {
+  "key": "Clear bought items from checklist after saving",
+  "hi": "रूम में जोड़ने के बाद खरीदे आइटम लिस्ट से हटाएँ",
+  "file": "checklist_view.dart"
+ },
+ {
+  "key": "Full Settlement",
+  "hi": "हिसाब चुकता",
+  "file": "person_khata_sheet.dart"
+ }
+]

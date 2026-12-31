@@ -363,9 +363,7 @@ class _ChecklistViewState extends State<ChecklistView> {
                     onChanged: (v) =>
                         setModalState(() => clearAfter = v ?? true),
                     title: Text(
-                      strings.hindi
-                          ? 'रूम में जोड़ने के बाद खरीदे आइटम लिस्ट से हटाएँ'
-                          : 'Clear bought items from checklist after saving',
+                      strings.t('रूम में जोड़ने के बाद खरीदे आइटम लिस्ट से हटाएँ', 'Clear bought items from checklist after saving'),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),

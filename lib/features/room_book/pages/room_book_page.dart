@@ -497,7 +497,7 @@ class _RoomBookPageState extends State<RoomBookPage> {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '${AppFormatters.formatInr(summary.perPersonAverage)} / ${strings.hindi ? 'व्यक्ति' : 'ea'}',
+                                      '${AppFormatters.formatInr(summary.perPersonAverage)} / ${strings.t('व्यक्ति', 'ea')}',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800,

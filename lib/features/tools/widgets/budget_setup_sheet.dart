@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/features/reports_settings/state/settings_controller.dart';
 import 'package:lebar_book/features/room_book/data/room_member.dart';
@@ -177,7 +178,7 @@ class _BudgetSetupSheetState extends State<BudgetSetupSheet> {
                 children: [
                   for (final preset in const [5000, 8000, 10000, 15000])
                     ActionChip(
-                      label: Text('₹$preset'),
+                      label: Text('${AppFormatters.currencySymbol}$preset'),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         _limitCtrl.text = '$preset';

@@ -82,7 +82,7 @@ class _AttendanceHeatmapCardState extends State<AttendanceHeatmapCard> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  strings.hindi ? '12 सप्ताह' : '12W',
+                  strings.t('12 सप्ताह', '12W'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,

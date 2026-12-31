@@ -87,9 +87,7 @@ class _ReportsSettingsPageState extends State<ReportsSettingsPage> {
       if (mounted) {
         AppToast.show(
           context,
-          settings.strings.hindi
-              ? 'PDF रिपोर्ट नहीं बन पाई'
-              : 'PDF export failed',
+          settings.strings.t('PDF रिपोर्ट नहीं बन पाई', 'PDF export failed'),
           isError: true,
         );
       }

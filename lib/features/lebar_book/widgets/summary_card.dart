@@ -184,13 +184,11 @@ class LebarSummaryCard extends StatelessWidget {
           if (summary.equivalentDays > 0 || summary.totalOtHours > 0) ...[
             const SizedBox(height: 6),
             Text(
-              strings.hindi
-                  ? '${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays} दिन • '
+              strings.t('${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays} दिन • '
                         'कुल ${AppFormatters.formatHours(summary.totalWorkedHours)} काम • '
-                        'औसत $avgText/दिन'
-                  : '${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays}d • '
+                        'औसत $avgText/दिन', '${summary.equivalentDays.toStringAsFixed(1)}/${summary.targetDays}d • '
                         '${AppFormatters.formatHours(summary.totalWorkedHours)} worked • '
-                        'Avg $avgText/d',
+                        'Avg $avgText/d', '{0}/{1}d • {2} worked • Avg {3}/d', [summary.equivalentDays.toStringAsFixed(1), summary.targetDays, AppFormatters.formatHours(summary.totalWorkedHours), avgText]),
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
@@ -251,7 +249,7 @@ class LebarSummaryCard extends StatelessWidget {
                   tint: tokens.halfDay,
                   label: strings.advance,
                   value: summary.totalAdvance > 0 ? '-$advText' : advText,
-                  sublabel: strings.hindi ? 'खर्ची कटौती' : 'Deducted',
+                  sublabel: strings.t('खर्ची कटौती', 'Deducted'),
                 ),
               ),
             ],
@@ -269,9 +267,7 @@ class LebarSummaryCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  strings.hindi
-                      ? 'बेस $baseText + OT $otText − एडवांस $advText = ${AppFormatters.formatInr(net)}'
-                      : 'Base $baseText + OT $otText − Advance $advText = ${AppFormatters.formatInr(net)}',
+                  strings.t('बेस $baseText + OT $otText − एडवांस $advText = ${AppFormatters.formatInr(net)}', 'Base $baseText + OT $otText − Advance $advText = ${AppFormatters.formatInr(net)}', 'Base {0} + OT {1} − Advance {2} = {3}', [baseText, otText, advText, AppFormatters.formatInr(net)]),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,

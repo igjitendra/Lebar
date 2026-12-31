@@ -232,9 +232,7 @@ class ContractorTeamSheet extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                strings.hindi
-                                    ? 'टीम के मजदूर जोड़ें व रोज़ की हाजिरी लगाएँ'
-                                    : 'Add site workers for fast daily roll-call',
+                                strings.t('टीम के मजदूर जोड़ें व रोज़ की हाजिरी लगाएँ', 'Add site workers for fast daily roll-call'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 13.5,
@@ -720,7 +718,7 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
                         labelText: _wageType == WageType.daily
                             ? strings.dailyRateLabel
                             : strings.monthlyRateLabel,
-                        prefixText: '₹ ',
+                        prefixText: AppFormatters.currencyPrefix,
                       ),
                     ),
                   ),
@@ -734,7 +732,7 @@ class _WorkerEditorSheetState extends State<_WorkerEditorSheet> {
                         ),
                         decoration: InputDecoration(
                           labelText: strings.otRateLabel,
-                          prefixText: '₹ ',
+                          prefixText: AppFormatters.currencyPrefix,
                         ),
                       ),
                     ),

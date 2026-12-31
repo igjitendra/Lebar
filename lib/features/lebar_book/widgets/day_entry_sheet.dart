@@ -379,9 +379,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          strings.hindi
-                              ? 'रेट: ${AppFormatters.formatInr(activeDaily)}/दिन • OT ${AppFormatters.formatInr(activeOtRate)}/घं'
-                              : 'Rate: ${AppFormatters.formatInr(activeDaily)}/d • OT ${AppFormatters.formatInr(activeOtRate)}/h',
+                          strings.t('रेट: ${AppFormatters.formatInr(activeDaily)}/दिन • OT ${AppFormatters.formatInr(activeOtRate)}/घं', 'Rate: ${AppFormatters.formatInr(activeDaily)}/d • OT ${AppFormatters.formatInr(activeOtRate)}/h', 'Rate: {0}/d • OT {1}/h', [AppFormatters.formatInr(activeDaily), AppFormatters.formatInr(activeOtRate)]),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -419,7 +417,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                     ),
                                 decoration: InputDecoration(
                                   labelText: strings.dailyRateLabel,
-                                  prefixText: '₹ ',
+                                  prefixText: AppFormatters.currencyPrefix,
                                 ),
                               ),
                             ),
@@ -434,7 +432,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                                     ),
                                 decoration: InputDecoration(
                                   labelText: strings.otRateLabel,
-                                  prefixText: '₹ ',
+                                  prefixText: AppFormatters.currencyPrefix,
                                 ),
                               ),
                             ),
@@ -603,7 +601,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                 decoration: InputDecoration(
                   labelText: strings.advanceKharchi,
                   hintText: '0',
-                  prefixText: '₹ ',
+                  prefixText: AppFormatters.currencyPrefix,
                 ),
               ),
               const SizedBox(height: 8),
@@ -612,7 +610,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                 children: [
                   for (final amt in [100.0, 200.0, 500.0, 1000.0])
                     ActionChip(
-                      label: Text('+₹${amt.round()}'),
+                      label: Text('+${AppFormatters.currencySymbol}${amt.round()}'),
                       onPressed: () => _addAdvance(amt),
                     ),
                 ],
@@ -812,9 +810,7 @@ class _DayEntrySheetState extends State<DayEntrySheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      strings.hindi
-                          ? 'बेस ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − एडवांस ${AppFormatters.formatInr(preview.advanceAmount)}'
-                          : 'Base ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − Advance ${AppFormatters.formatInr(preview.advanceAmount)}',
+                      strings.t('बेस ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − एडवांस ${AppFormatters.formatInr(preview.advanceAmount)}', 'Base ${AppFormatters.formatInr(preview.basePay)} + OT ${AppFormatters.formatInr(preview.otPay)} − Advance ${AppFormatters.formatInr(preview.advanceAmount)}', 'Base {0} + OT {1} − Advance {2}', [AppFormatters.formatInr(preview.basePay), AppFormatters.formatInr(preview.otPay), AppFormatters.formatInr(preview.advanceAmount)]),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,

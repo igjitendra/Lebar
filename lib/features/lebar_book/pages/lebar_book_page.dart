@@ -104,8 +104,8 @@ class _LebarBookPageState extends State<LebarBookPage> {
       settings,
     );
     final rateSuffix = rates.wageType == WageType.daily
-        ? (strings.hindi ? '/दिन' : '/day')
-        : (strings.hindi ? '/माह' : '/mo');
+        ? (strings.t('/दिन', '/day'))
+        : (strings.t('/माह', '/mo'));
     final modeDetail = rates.wageType == WageType.daily
         ? '${strings.dailyWageShort} • ${AppFormatters.formatHours(rates.shiftHours)}'
         : '${strings.monthlySalaryShort} (${divisor}d${rates.sundayPaidOff ? ' • Sun✓' : ''})';
@@ -123,7 +123,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
         '${AppFormatters.formatInr(currentOtRate)}/h${otBadge.isNotEmpty ? ' ($otBadge)' : ''}';
     final rateHeadline = rates.wageType == WageType.daily
         ? '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • OT $otRateDisplay'
-        : '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • ${AppFormatters.formatInr(currentDailyRate)}/${strings.hindi ? 'द' : 'd'} • OT $otRateDisplay';
+        : '${AppFormatters.formatInr(rates.baseRate)}$rateSuffix • ${AppFormatters.formatInr(currentDailyRate)}/${strings.t('द', 'd')} • OT $otRateDisplay';
 
     final todayStatusColor = todayEntry == null
         ? tokens.muted
@@ -458,7 +458,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    strings.hindi ? 'OT / प्रूफ' : 'OT / Proof',
+                                    strings.t('OT / प्रूफ', 'OT / Proof'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
@@ -477,7 +477,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                           Expanded(
                             child: _QuickStatusBtn(
                               label: 'P',
-                              sublabel: strings.hindi ? 'हाजिर' : 'Present',
+                              sublabel: strings.t('हाजिर', 'Present'),
                               color: tokens.present,
                               selected:
                                   todayEntry?.status ==
@@ -496,7 +496,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                           Expanded(
                             child: _QuickStatusBtn(
                               label: 'HD',
-                              sublabel: strings.hindi ? 'आधा' : 'Half',
+                              sublabel: strings.t('आधा', 'Half'),
                               color: tokens.halfDay,
                               selected:
                                   todayEntry?.status ==
@@ -534,7 +534,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                           Expanded(
                             child: _QuickStatusBtn(
                               label: 'A',
-                              sublabel: strings.hindi ? 'छुट्टी' : 'Absent',
+                              sublabel: strings.t('छुट्टी', 'Absent'),
                               color: tokens.absent,
                               selected:
                                   todayEntry?.status == AttendanceStatus.absent,
@@ -613,9 +613,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                       const SizedBox(width: 6),
                                       _QuickActionChip(
                                         icon: LucideIcons.handCoins,
-                                        label: strings.hindi
-                                            ? '₹ खर्ची'
-                                            : '₹ Advance',
+                                        label: strings.t('₹ खर्ची', '₹ Advance'),
                                         tint: tokens.halfDay,
                                         onTap: () => DayEntrySheet.show(
                                           context,
@@ -626,7 +624,7 @@ class _LebarBookPageState extends State<LebarBookPage> {
                                       const SizedBox(width: 6),
                                       _QuickActionChip(
                                         icon: LucideIcons.camera,
-                                        label: strings.hindi ? 'फोटो' : 'Proof',
+                                        label: strings.t('फोटो', 'Proof'),
                                         tint: tokens.proof,
                                         onTap: () => DayEntrySheet.show(
                                           context,

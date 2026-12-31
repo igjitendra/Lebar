@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/app/theme/app_tokens.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
@@ -240,7 +241,7 @@ class _AddBudgetTxSheetState extends State<AddBudgetTxSheet> {
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: ActionChip(
-                          label: Text('+₹$amt'),
+                          label: Text('+${AppFormatters.currencySymbol}$amt'),
                           onPressed: () {
                             HapticFeedback.selectionClick();
                             final curr =

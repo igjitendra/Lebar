@@ -1437,7 +1437,7 @@ class _GoalCard extends StatelessWidget {
             children: [
               ActionChip(
                 avatar: Icon(LucideIcons.plus, size: 13, color: color),
-                label: const Text('₹500'),
+                label: Text('${AppFormatters.currencySymbol}500'),
                 visualDensity: VisualDensity.compact,
                 onPressed: onQuickDeposit,
               ),

@@ -7,6 +7,7 @@ import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/motion/express_motion.dart';
 import 'package:lebar_book/core/utils/backup_reminder.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
+import 'package:lebar_book/core/widgets/locale_pickers.dart';
 import 'package:lebar_book/core/widgets/backup_password_dialog.dart';
 import 'package:lebar_book/core/widgets/express_card.dart';
 import 'package:lebar_book/core/widgets/share_app_sheet.dart';
@@ -412,16 +413,9 @@ class _SettingsPageState extends State<SettingsPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        SegmentedButton<String>(
-                          showSelectedIcon: false,
-                          segments: const [
-                            ButtonSegment(value: 'hi', label: Text('हिंदी')),
-                            ButtonSegment(value: 'en', label: Text('English')),
-                          ],
-                          selected: {settings.languageCode},
-                          onSelectionChanged: (v) =>
-                              settings.setLanguage(v.first),
-                        ),
+                        LanguageChips(settings: settings),
+                        const SizedBox(height: 12),
+                        CurrencyPickerTile(settings: settings),
                         const SizedBox(height: 14),
                         Row(
                           children: [

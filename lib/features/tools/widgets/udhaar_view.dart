@@ -362,7 +362,7 @@ class _PersonRowCard extends StatelessWidget {
             children: [
               Text(
                 person.netBalance.abs() <= 0.005
-                    ? '₹0'
+                    ? AppFormatters.formatInr(0)
                     : AppFormatters.formatInr(person.netBalance.abs()),
                 style: TextStyle(
                   fontSize: 15,

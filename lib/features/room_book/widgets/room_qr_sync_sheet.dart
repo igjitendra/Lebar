@@ -70,9 +70,7 @@ class _RoomQrSyncSheetState extends State<RoomQrSyncSheet> {
             activateRoom: false,
           );
           final refreshed = roomCtrl.exportRoomBundle(widget.room.roomId)!;
-          final summaryText = strings.hindi
-              ? '+${stats.addedExpenses} नए • कुल ${stats.totalExpenses} खर्चे'
-              : '+${stats.addedExpenses} new • ${stats.totalExpenses} expenses';
+          final summaryText = strings.t('+${stats.addedExpenses} नए • कुल ${stats.totalExpenses} खर्चे', '+${stats.addedExpenses} new • ${stats.totalExpenses} expenses', '+{0} new • {1} expenses', [stats.addedExpenses, stats.totalExpenses]);
           return (merged: refreshed, logSummary: summaryText);
         },
       );
@@ -125,9 +123,7 @@ class _RoomQrSyncSheetState extends State<RoomQrSyncSheet> {
       await Share.shareXFiles(
         [XFile(outFile.path, mimeType: 'image/png')],
         subject: '${widget.room.roomName} QR',
-        text: strings.hindi
-            ? 'Lebar Book में रूम "${widget.room.roomName}" स्कैन कर जुड़ें (कोड: ${widget.room.roomCode})'
-            : 'Scan in Lebar Book to join "${widget.room.roomName}" (Code: ${widget.room.roomCode})',
+        text: strings.t('Lebar Book में रूम "${widget.room.roomName}" स्कैन कर जुड़ें (कोड: ${widget.room.roomCode})', 'Scan in Lebar Book to join "${widget.room.roomName}" (Code: ${widget.room.roomCode})', 'Scan in Lebar Book to join "{0}" (Code: {1})', [widget.room.roomName, widget.room.roomCode]),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);

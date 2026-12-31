@@ -53,7 +53,7 @@ class PersonKhataSheet extends StatelessWidget {
       HapticFeedback.mediumImpact();
       await ctrl.settlePersonFull(
         person,
-        note: strings.hindi ? 'हिसाब चुकता' : 'Full Settlement',
+        note: strings.t('हिसाब चुकता', 'Full Settlement'),
       );
     }
   }
