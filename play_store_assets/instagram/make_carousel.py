@@ -13,7 +13,8 @@ Slide kinds (see carousels.py):
     point  - kicker, title, body (list of lines; "**x**" bold)
     table  - kicker, title, rows [[a, b], ...], note
     big    - kicker, big (huge number/text), title, body
-    cta    - title, body
+    cta    - title, body (guide link)
+    download - added automatically as the last slide (Play Store CTA + QR); set no_download=True to skip
 """
 from __future__ import annotations
 
@@ -31,6 +32,11 @@ ROOT = HERE.parent.parent
 FONTS = HERE / "fonts"
 ICON = ROOT / "website" / "assets" / "app-icon-192.png"
 OUT = HERE / "out"
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.procsctools.lebarbook"
+DOWNLOAD_SLIDE = {"kind": "download"}
+CAPTION_DOWNLOAD = (
+    "📲 Lebar Book फ्री डाउनलोड करें: Google Play Store में \"Lebar Book\" खोजें — या bio के link से।"
+)
 sys.path.insert(0, str(HERE))
 from carousels import POSTS  # noqa: E402
 
@@ -94,7 +100,36 @@ tr.total td:first-child {{ color: #fff; font-weight: 800; }}
 .btn {{ display: inline-block; margin-top: 40px; background: #22C55E; color: #041D0E; font-weight: 800;
   font-size: 40px; padding: 22px 44px; border-radius: 22px; }}
 .link {{ margin-top: 30px; font-size: 32px; color: #9FAEA4; }}
+.dl {{ text-align: center; display: flex; flex-direction: column; align-items: center; }}
+.dl-icon {{ width: 200px; height: 200px; border-radius: 48px;
+  box-shadow: 0 0 0 10px rgba(34,197,94,.12), 0 30px 80px rgba(34,197,94,.35); margin-bottom: 44px; }}
+.dl h1 {{ font-size: 76px; margin-bottom: 14px; }}
+.dl .free {{ font-size: 38px; color: #9FAEA4; font-weight: 600; margin-bottom: 40px; }}
+.ticks {{ display: flex; flex-direction: column; gap: 16px; margin-bottom: 46px; text-align: left; }}
+.ticks div {{ font-size: 38px; font-weight: 600; color: #D5DCD7; }}
+.ticks div::before {{ content: "✓"; color: #22C55E; font-weight: 900; margin-right: 18px; font-family: Rob; }}
+.play-btn {{ display: inline-flex; align-items: center; gap: 24px; background: #22C55E; color: #041D0E;
+  border-radius: 28px; padding: 26px 50px; box-shadow: 0 18px 50px rgba(34,197,94,.35); }}
+.play-btn svg {{ width: 64px; height: 64px; }}
+.play-btn .t1 {{ font-size: 26px; font-weight: 700; line-height: 1.1; text-align: left; }}
+.play-btn .t2 {{ font-size: 46px; font-weight: 900; line-height: 1.1; text-align: left; }}
+.dl-row {{ display: flex; align-items: center; gap: 34px; margin-top: 44px; }}
+.qr {{ width: 170px; height: 170px; border-radius: 18px; background: #fff; padding: 8px; }}
+.search {{ text-align: left; font-size: 32px; color: #9FAEA4; line-height: 1.45; }}
+.search b {{ font-size: 40px; }}
 """
+
+
+def qr_data_uri() -> str:
+    import segno
+
+    return segno.make(PLAY_URL, error="m").svg_data_uri(dark="#090C0A", light="#FFFFFF", scale=8, border=1)
+
+
+PLAY_SVG = (
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6 L50 32 L14 58 Z" fill="#041D0E"/>'
+    '<path d="M14 6 L36 32 L14 58 Z" fill="#0B3D1F" opacity=".55"/></svg>'
+)
 
 
 def fmt(text: str) -> str:
@@ -115,8 +150,7 @@ def body_html(lines: list[str]) -> str:
     return '<div class="body">' + "".join(out) + "</div>"
 
 
-def slide_html(post: dict, i: int, slide: dict) -> str:
-    n = len(post["slides"])
+def slide_html(post: dict, i: int, slide: dict, n: int) -> str:
     kind = slide["kind"]
     k = f'<div class="kicker">{fmt(slide["kicker"])}</div>' if slide.get("kicker") else ""
     if kind == "cover":
@@ -141,7 +175,19 @@ def slide_html(post: dict, i: int, slide: dict) -> str:
             + f"<h2>{fmt(slide['title'])}</h2>"
             + body_html(slide.get("body", []))
             + '<div class="btn">पूरा गाइड: link in bio</div>'
-            + '<div class="link">Lebar Book — Google Play पर फ्री · हिंदी + English</div>'
+            + "</div>"
+        )
+    elif kind == "download":
+        main = (
+            '<div class="dl">'
+            + f'<img class="dl-icon" src="file://{ICON}" alt="">'
+            + "<h1>लेबर बुक <span class=\"hl\">फ्री</span> डाउनलोड करें</h1>"
+            + '<div class="free">Google Play Store पर · हिंदी + English</div>'
+            + '<div class="ticks"><div>हाजिरी, OT, खर्ची का पक्का हिसाब</div>'
+            + "<div>बिना इंटरनेट चलता है</div><div>कोई सब्सक्रिप्शन नहीं</div></div>"
+            + f'<div class="play-btn">{PLAY_SVG}<div><div class="t1">अभी डाउनलोड करें</div><div class="t2">Google Play</div></div></div>'
+            + f'<div class="dl-row"><img class="qr" src="{qr_data_uri()}" alt="">'
+            + '<div class="search">Play Store में खोजें:<br><b>Lebar Book</b><br>या QR स्कैन करें</div></div>'
             + "</div>"
         )
     else:
@@ -159,15 +205,18 @@ def slide_html(post: dict, i: int, slide: dict) -> str:
 
 def render(post_id: str) -> list[Path]:
     post = POSTS[post_id]
+    slides = list(post["slides"])
+    if not post.get("no_download"):
+        slides.append(DOWNLOAD_SLIDE)
     out_dir = OUT / post_id
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
     files = []
     with tempfile.TemporaryDirectory() as tmp:
-        for i, slide in enumerate(post["slides"], 1):
+        for i, slide in enumerate(slides, 1):
             src = Path(tmp) / f"s{i}.html"
-            src.write_text(slide_html(post, i, slide), encoding="utf-8")
+            src.write_text(slide_html(post, i, slide, len(slides)), encoding="utf-8")
             png = out_dir / f"{post_id}_{i:02d}.png"
             subprocess.run(
                 ["chromium-browser", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
@@ -176,7 +225,11 @@ def render(post_id: str) -> list[Path]:
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90,
             )
             files.append(png)
-    (out_dir / f"{post_id}_caption.txt").write_text(post["caption"].strip() + "\n", encoding="utf-8")
+    caption = post["caption"].strip()
+    if not post.get("no_download"):
+        parts = caption.rsplit("\n\n", 1)  # keep hashtags as the last block
+        caption = parts[0] + "\n\n" + CAPTION_DOWNLOAD + ("\n\n" + parts[1] if len(parts) > 1 else "")
+    (out_dir / f"{post_id}_caption.txt").write_text(caption + "\n", encoding="utf-8")
     return files
 
 
