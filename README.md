@@ -19,7 +19,8 @@ Offline-first Android Flutter app for workers to track **Daily/Monthly Attendanc
 3. **Reports & Settings (रिपोर्ट, बैकअप और सेटिंग्स)**
    - 6-month Earnings vs Room Expense vs Advance bar chart (`fl_chart`).
    - Contractor Attendance PDF generator (`pdf` package) with embedded photo proofs + WhatsApp share (`share_plus`).
-   - Instant **हिंदी / English (Hinglish)** switch, Light/Dark/System theme, Fingerprint/PIN App Lock (`local_auth`), and full `.zip` backup & restore including all proof & bill images.
+   - **8 languages** — हिंदी, English, বাংলা, नेपाली, اردو (RTL), العربية (RTL), മലയാളം, தமிழ் — and a **currency picker** (₹, AED, SAR, QAR, KWD, OMR, BHD, NPR, BDT, PKR, LKR, MYR, SGD, USD, EUR, GBP). Translations live in `tool/i18n/tr/*.tsv` (see `tool/i18n/gen_translations.py`).
+   - Light/Dark/System theme, Light/Dark/System theme, Fingerprint/PIN App Lock (`local_auth`), and full `.zip` backup & restore including all proof & bill images.
    - Optional **AES password** on backups and a weekly **backup reminder** so records are not lost with the phone.
 
 ## Building Locally or via GitHub Actions
