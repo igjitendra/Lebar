@@ -1045,6 +1045,151 @@
   "file": "app_strings.dart"
  },
  {
+  "key": "Today marked Present (P) ✓",
+  "hi": "आज की हाजिरी P (हाजिर) दर्ज ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today marked Half Day (HD) ✓",
+  "hi": "आज की हाजिरी HD (आधा दिन) दर्ज ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Added +1h OT today (Total {0}h) ✓",
+  "hi": "आज +1h OT जोड़ा गया (कुल {0}h) ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: P +{0}h",
+  "hi": "आज: P +{0}h",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: Present (P)",
+  "hi": "आज: हाजिर (P)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: HD +{0}h",
+  "hi": "आज: HD +{0}h",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: Half (HD)",
+  "hi": "आज: आधा (HD)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: Paid Off",
+  "hi": "आज: पेड ऑफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: Absent (A)",
+  "hi": "आज: छुट्टी (A)",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Today: Pending",
+  "hi": "आज: बाकी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "{0} Days • {1}h OT\nAdvance {2}",
+  "hi": "{0} दिन • {1}h OT\nएडवांस {2}",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "P Mark",
+  "hi": "P हाजिर",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "HD Half",
+  "hi": "HD आधा",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Proof",
+  "hi": "+ प्रूफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "{0} members • {1} items",
+  "hi": "{0} सदस्य • {1} एंट्री",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Create a room group",
+  "hi": "नया रूम शुरू करें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "{0} / head",
+  "hi": "{0} / जन",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Split ration, rent & bills",
+  "hi": "राशन, किराया व बिल बांटें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "All settled up ✓",
+  "hi": "सब हिसाब बराबर है ✓",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Add Expense",
+  "hi": "+ खर्चा जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Open Room",
+  "hi": "हिसाब देखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Mark Today",
+  "hi": "+ आज की हाजिरी",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Today Attendance & OT",
+  "hi": "+ आज की हाजिरी / OT / प्रूफ",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Room Expense",
+  "hi": "+ रूम खर्चा जोड़ें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Add room ration or bill",
+  "hi": "रूम राशन, किराया या बिल लिखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "+ Udhaar Entry",
+  "hi": "+ उधार / खाता",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Record personal udhaar or advance notes",
+  "hi": "लेबर या दोस्त का उधार लिखें",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Shopping List",
+  "hi": "खरीददारी चेकलिस्ट",
+  "file": "app_strings.dart"
+ },
+ {
+  "key": "Manage shopping & site checklist",
+  "hi": "राशन व साइट सामान की लिस्ट बनाएँ",
+  "file": "app_strings.dart"
+ },
+ {
   "key": "Language & Currency",
   "hi": "भाषा और करेंसी",
   "file": "app_strings.dart"
@@ -2455,6 +2600,51 @@
   "file": "voice_entry_button.dart"
  },
  {
+  "key": "Mon",
+  "hi": "सोम",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Tue",
+  "hi": "मंगल",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Wed",
+  "hi": "बुध",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Thu",
+  "hi": "गुरु",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Fri",
+  "hi": "शुक्र",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Site Selfie / Attendance Register Proof",
+  "hi": "साइट की सेल्फी / हाजिरी रजिस्टर फोटो",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Ration • Paid by Rahul (Split 3)",
+  "hi": "राशन • राहुल ने दिए (3 में बंटा)",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Sabzi • Sonu away (Excluded)",
+  "hi": "सब्ज़ी • सोनू गांव गया (Excluded)",
+  "file": "onboarding_page.dart"
+ },
+ {
+  "key": "Amit pays Rahul {0}",
+  "hi": "अमित ➔ राहुल को {0} देगा",
+  "file": "onboarding_page.dart"
+ },
+ {
   "key": "PDF export failed",
   "hi": "PDF रिपोर्ट नहीं बन पाई",
   "file": "reports_settings_page.dart"
@@ -2510,6 +2700,61 @@
   "file": "room_qr_sync_sheet.dart"
  },
  {
+  "key": "💰 *Personal Budget ({0})*",
+  "hi": "💰 *पर्सनल बजट ({0})*",
+  "file": "budget_controller.dart"
+ },
+ {
+  "key": "Net Balance",
+  "hi": "नेट बचत",
+  "file": "budget_controller.dart"
+ },
+ {
+  "key": "🛒 *Pending Shopping List (Lebar Book)*",
+  "hi": "🛒 *खरीदना बाकी सामान (Lebar Book)*",
+  "file": "checklist_controller.dart"
+ },
+ {
+  "key": "🛒 *Shopping Checklist (Lebar Book)*",
+  "hi": "🛒 *खरीददारी चेकलिस्ट (Lebar Book)*",
+  "file": "checklist_controller.dart"
+ },
+ {
+  "key": "Estimated Total: {0}",
+  "hi": "कुल अनुमानित खर्च: {0}",
+  "file": "checklist_controller.dart"
+ },
+ {
+  "key": "📒 *Udhaar Ledger: {0}*",
+  "hi": "📒 *उधार खाता विवरण: {0}*",
+  "file": "udhaar_controller.dart"
+ },
+ {
+  "key": "• Total Given: {0}\n• Total Received: {1}",
+  "hi": "• कुल दिया: {0}\n• कुल जमा/मिला: {1}",
+  "file": "udhaar_controller.dart"
+ },
+ {
+  "key": "✅ *Balance To Receive: {0}*",
+  "hi": "✅ *बाकी लेना है: {0}*",
+  "file": "udhaar_controller.dart"
+ },
+ {
+  "key": "🔸 *Balance To Give: {0}*",
+  "hi": "🔸 *बाकी देना है: {0}*",
+  "file": "udhaar_controller.dart"
+ },
+ {
+  "key": "🎉 *All Settled Up*",
+  "hi": "🎉 *हिसाब बराबर है*",
+  "file": "udhaar_controller.dart"
+ },
+ {
+  "key": "Recent Entries:",
+  "hi": "ताज़ा एंट्री:",
+  "file": "udhaar_controller.dart"
+ },
+ {
   "key": "Clear bought items from checklist after saving",
   "hi": "रूम में जोड़ने के बाद खरीदे आइटम लिस्ट से हटाएँ",
   "file": "checklist_view.dart"
@@ -2518,5 +2763,35 @@
   "key": "Full Settlement",
   "hi": "हिसाब चुकता",
   "file": "person_khata_sheet.dart"
+ },
+ {
+  "key": "Track daily attendance, company salary (28–31d & Paid Sunday), overtime, timestamped proof photos, udhaar & monthly budget — 100% free & offline on *Lebar Book*!",
+  "hi": "रोज़ की हाजिरी, कंपनी सैलरी (28–31 दिन + Paid Sunday), ओवरटाइम, तारीख-समय वाली फोटो प्रूफ और बजट प्लानर — सब 100% फ्री व बिना इंटरनेट के *Lebar Book* में रखें!",
+  "file": "app_share_service.dart"
+ },
+ {
+  "key": "Split room ration, milk, gas & rent cleanly with *Lebar Book*! Exclude roommates away at home and sync across phones via QR scan without internet.",
+  "hi": "रूम के राशन, दूध, सब्जी, गैस और किराए का पक्का हिसाब अब *Lebar Book* पर रखें! गाँव जाने पर टिक हटाएँ और सिर्फ QR स्कैन करके सबके फोन में बराबर हिसाब देखें।",
+  "file": "app_share_service.dart"
+ },
+ {
+  "key": "Manage worker attendance, advances, overtime & photo-proof PDF reports for your whole crew in one offline app — *Lebar Book* (zero subscriptions)!",
+  "hi": "साइट के सभी मिस्त्री व मजदूरों की हाजिरी, खर्ची, ओवरटाइम और फोटो प्रूफ सहित PDF रिपोर्ट एक ही ऑफ़लाइन ऐप *Lebar Book* में संभालें — बिना किसी सब्सक्रिप्शन के!",
+  "file": "app_share_service.dart"
+ },
+ {
+  "key": "📲 Download on Google Play:",
+  "hi": "📲 Play Store से डाउनलोड करें:",
+  "file": "app_share_service.dart"
+ },
+ {
+  "key": "📲 Download free:",
+  "hi": "📲 डाउनलोड करें:",
+  "file": "app_share_service.dart"
+ },
+ {
+  "key": "Lebar Book - Offline Attendance & Room Split App",
+  "hi": "Lebar Book - हाजिरी, रूम खर्च व उधार ऐप",
+  "file": "app_share_service.dart"
  }
 ]

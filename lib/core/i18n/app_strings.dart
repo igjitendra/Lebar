@@ -15,6 +15,17 @@ class AppStrings {
   factory AppStrings.fromCode(String code) =>
       AppStrings(lang: AppLanguages.normalize(code));
 
+  static String _currentLang = 'hi';
+
+  /// Strings for the language currently selected in Settings. For helpers
+  /// that have no BuildContext (share texts, controllers). Updated by
+  /// SettingsController.
+  static AppStrings get current => AppStrings(lang: _currentLang);
+
+  static void setCurrentLanguage(String code) {
+    _currentLang = AppLanguages.normalize(code);
+  }
+
   /// True only for Hindi. Code that still branches on this shows English for
   /// every other language — prefer [t] for new text.
   bool get hindi => lang == 'hi';
@@ -383,6 +394,42 @@ class AppStrings {
     'आप जिस देश में कमाते हैं उसकी करेंसी चुनें। सिर्फ़ चिन्ह बदलता है — रकम नहीं बदलती।',
     'Pick the currency you are paid in. Only the symbol changes — amounts are not converted.',
   );
+  /// Texts for the native home-screen widgets and app-icon shortcuts. Sent
+  /// to Android with each widget sync; `{0}`… are filled in on the native side.
+  Map<String, String> get widgetLabels => {
+    'w_toast_p': t('आज की हाजिरी P (हाजिर) दर्ज ✓', 'Today marked Present (P) ✓'),
+    'w_toast_hd': t('आज की हाजिरी HD (आधा दिन) दर्ज ✓', 'Today marked Half Day (HD) ✓'),
+    'w_toast_ot': t('आज +1h OT जोड़ा गया (कुल {0}h) ✓', 'Added +1h OT today (Total {0}h) ✓'),
+    'w_app_title': t('लेबर बुक', 'Lebar Book'),
+    'w_today_p_ot': t('आज: P +{0}h', 'Today: P +{0}h'),
+    'w_today_p': t('आज: हाजिर (P)', 'Today: Present (P)'),
+    'w_today_hd_ot': t('आज: HD +{0}h', 'Today: HD +{0}h'),
+    'w_today_hd': t('आज: आधा (HD)', 'Today: Half (HD)'),
+    'w_today_ph': t('आज: पेड ऑफ', 'Today: Paid Off'),
+    'w_today_a': t('आज: छुट्टी (A)', 'Today: Absent (A)'),
+    'w_today_pending': t('आज: बाकी', 'Today: Pending'),
+    'w_stats': t('{0} दिन • {1}h OT\nएडवांस {2}', '{0} Days • {1}h OT\nAdvance {2}'),
+    'w_btn_p': t('P हाजिर', 'P Mark'),
+    'w_btn_hd': t('HD आधा', 'HD Half'),
+    'w_btn_proof': t('+ प्रूफ', '+ Proof'),
+    'w_room_title': t('रूम बुक', 'Room Book'),
+    'w_room_members': t('{0} सदस्य • {1} एंट्री', '{0} members • {1} items'),
+    'w_room_create': t('नया रूम शुरू करें', 'Create a room group'),
+    'w_room_per_person': t('{0} / जन', '{0} / head'),
+    'w_room_hint': t('राशन, किराया व बिल बांटें', 'Split ration, rent & bills'),
+    'w_room_settled': t('सब हिसाब बराबर है ✓', 'All settled up ✓'),
+    'w_room_add': t('+ खर्चा जोड़ें', '+ Add Expense'),
+    'w_room_open': t('हिसाब देखें', 'Open Room'),
+    'sc_att_short': t('+ आज की हाजिरी', '+ Mark Today'),
+    'sc_att_long': t('+ आज की हाजिरी / OT / प्रूफ', '+ Today Attendance & OT'),
+    'sc_room_short': t('+ रूम खर्चा जोड़ें', '+ Room Expense'),
+    'sc_room_long': t('रूम राशन, किराया या बिल लिखें', 'Add room ration or bill'),
+    'sc_udhaar_short': t('+ उधार / खाता', '+ Udhaar Entry'),
+    'sc_udhaar_long': t('लेबर या दोस्त का उधार लिखें', 'Record personal udhaar or advance notes'),
+    'sc_check_short': t('खरीददारी चेकलिस्ट', 'Shopping List'),
+    'sc_check_long': t('राशन व साइट सामान की लिस्ट बनाएँ', 'Manage shopping & site checklist'),
+  };
+
   String get languageAndCurrency => t('भाषा और करेंसी', 'Language & Currency');
   String get themeLabel => t('थीम (डार्क / लाइट)', 'Theme');
   String get themeSystem => t('सिस्टम', 'System');

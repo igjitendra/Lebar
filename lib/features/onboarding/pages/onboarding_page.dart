@@ -729,35 +729,35 @@ class _AttendanceProofPreview extends StatelessWidget {
     final tokens = context.tokens;
     final days = [
       (
-        label: hindi ? 'सोम' : 'Mon',
+        label: AppStrings.current.t('सोम', 'Mon'),
         code: 'P',
         ot: '',
         color: tokens.present,
         dot: false,
       ),
       (
-        label: hindi ? 'मंगल' : 'Tue',
+        label: AppStrings.current.t('मंगल', 'Tue'),
         code: 'P',
         ot: '+2h',
         color: tokens.present,
         dot: true,
       ),
       (
-        label: hindi ? 'बुध' : 'Wed',
+        label: AppStrings.current.t('बुध', 'Wed'),
         code: 'HD',
         ot: '',
         color: tokens.halfDay,
         dot: false,
       ),
       (
-        label: hindi ? 'गुरु' : 'Thu',
+        label: AppStrings.current.t('गुरु', 'Thu'),
         code: 'P',
         ot: '+4h',
         color: tokens.present,
         dot: true,
       ),
       (
-        label: hindi ? 'शुक्र' : 'Fri',
+        label: AppStrings.current.t('शुक्र', 'Fri'),
         code: 'A',
         ot: '',
         color: tokens.absent,
@@ -869,9 +869,7 @@ class _AttendanceProofPreview extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            hindi
-                                ? 'साइट की सेल्फी / हाजिरी रजिस्टर फोटो'
-                                : 'Site Selfie / Attendance Register Proof',
+                            AppStrings.current.t('साइट की सेल्फी / हाजिरी रजिस्टर फोटो', 'Site Selfie / Attendance Register Proof'),
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -915,7 +913,6 @@ class _RoomSplitPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final hindi = strings.hindi;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -939,9 +936,7 @@ class _RoomSplitPreview extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      hindi
-                          ? 'राशन • राहुल ने दिए (3 में बंटा)'
-                          : 'Ration • Paid by Rahul (Split 3)',
+                      AppStrings.current.t('राशन • राहुल ने दिए (3 में बंटा)', 'Ration • Paid by Rahul (Split 3)'),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -977,9 +972,7 @@ class _RoomSplitPreview extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      hindi
-                          ? 'सब्ज़ी • सोनू गांव गया (Excluded)'
-                          : 'Sabzi • Sonu away (Excluded)',
+                      AppStrings.current.t('सब्ज़ी • सोनू गांव गया (Excluded)', 'Sabzi • Sonu away (Excluded)'),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -1016,9 +1009,7 @@ class _RoomSplitPreview extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      hindi
-                          ? 'अमित ➔ राहुल को ${AppFormatters.formatInr(200)} देगा'
-                          : 'Amit pays Rahul ${AppFormatters.formatInr(200)}',
+                      AppStrings.current.t('अमित ➔ राहुल को ${AppFormatters.formatInr(200)} देगा', 'Amit pays Rahul ${AppFormatters.formatInr(200)}', 'Amit pays Rahul {0}', [AppFormatters.formatInr(200)]),
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w900,
@@ -1035,7 +1026,7 @@ class _RoomSplitPreview extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      hindi ? 'चुकता ✓' : 'Paid ✓',
+                      AppStrings.current.t('चुकता ✓', 'Paid ✓'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11.5,

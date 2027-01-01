@@ -59,6 +59,7 @@ class SettingsController extends ChangeNotifier {
   void _applyLocaleGlobals() {
     AppFormatters.currency = AppCurrencies.byCode(_currencyCode);
     AppDateUtils.lang = _languageCode;
+    AppStrings.setCurrentLanguage(_languageCode);
   }
   int get themeModeIndex => _themeModeIndex;
   ThemeMode get themeMode => switch (_themeModeIndex) {

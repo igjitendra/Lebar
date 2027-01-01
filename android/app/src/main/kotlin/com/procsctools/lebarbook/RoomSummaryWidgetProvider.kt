@@ -43,45 +43,48 @@ class RoomSummaryWidgetProvider : AppWidgetProvider() {
             val title = if (snap.hasRoom && snap.roomName.isNotBlank()) {
                 snap.roomName
             } else {
-                if (snap.hindi) "रूम बुक" else "Room Book"
+                WidgetDataStore.label(context, "w_room_title", if (snap.hindi) "रूम बुक" else "Room Book")
             }
             views.setTextViewText(R.id.tv_room_title, title)
 
             val membersText = if (snap.hasRoom) {
-                if (snap.hindi) {
-                    "${snap.membersCount} सदस्य • ${snap.expenseCount} एंट्री"
-                } else {
-                    "${snap.membersCount} members • ${snap.expenseCount} items"
-                }
+                WidgetDataStore.label(
+                    context,
+                    "w_room_members",
+                    if (snap.hindi) "{0} सदस्य • {1} एंट्री" else "{0} members • {1} items",
+                    snap.membersCount,
+                    snap.expenseCount,
+                )
             } else {
-                if (snap.hindi) "नया रूम शुरू करें" else "Create a room group"
+                WidgetDataStore.label(context, "w_room_create", if (snap.hindi) "नया रूम शुरू करें" else "Create a room group")
             }
             views.setTextViewText(R.id.tv_room_members, membersText)
 
-            val perPersonText = if (snap.hindi) {
-                "${WidgetDataStore.formatInr(snap.perPerson)} / जन"
-            } else {
-                "${WidgetDataStore.formatInr(snap.perPerson)} / head"
-            }
+            val perPersonText = WidgetDataStore.label(
+                context,
+                "w_room_per_person",
+                if (snap.hindi) "{0} / जन" else "{0} / head",
+                WidgetDataStore.formatInr(snap.perPerson),
+            )
             views.setTextViewText(R.id.tv_room_avg, perPersonText)
             views.setTextViewText(R.id.tv_room_total, WidgetDataStore.formatInr(snap.totalSpend))
 
             val settlementText = if (!snap.hasRoom) {
-                if (snap.hindi) "राशन, किराया व बिल बांटें" else "Split ration, rent & bills"
+                WidgetDataStore.label(context, "w_room_hint", if (snap.hindi) "राशन, किराया व बिल बांटें" else "Split ration, rent & bills")
             } else if (snap.topSettlement.isNotBlank()) {
                 snap.topSettlement
             } else {
-                if (snap.hindi) "सब हिसाब बराबर है ✓" else "All settled up ✓"
+                WidgetDataStore.label(context, "w_room_settled", if (snap.hindi) "सब हिसाब बराबर है ✓" else "All settled up ✓")
             }
             views.setTextViewText(R.id.tv_room_settlement, settlementText)
 
             views.setTextViewText(
                 R.id.btn_room_add,
-                if (snap.hindi) "+ खर्चा जोड़ें" else "+ Add Expense",
+                WidgetDataStore.label(context, "w_room_add", if (snap.hindi) "+ खर्चा जोड़ें" else "+ Add Expense"),
             )
             views.setTextViewText(
                 R.id.btn_room_open,
-                if (snap.hindi) "हिसाब देखें" else "Open Room",
+                WidgetDataStore.label(context, "w_room_open", if (snap.hindi) "हिसाब देखें" else "Open Room"),
             )
 
             val openRoomIntent = activityIntent(context, "open_room", 301)

@@ -214,6 +214,9 @@ class WidgetBridgeService {
       'roomTotal': roomTotal,
       'roomPerPerson': roomPerPerson,
       'roomSettlement': roomSettlement,
+      'labels': strings.widgetLabels,
+      'currencySymbol': AppFormatters.currencySymbol,
+      'currencyIndianGrouping': AppFormatters.currency.indianGrouping,
     };
 
     try {

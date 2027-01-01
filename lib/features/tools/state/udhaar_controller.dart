@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
@@ -213,44 +214,36 @@ class UdhaarController extends ChangeNotifier {
   }) {
     final buf = StringBuffer();
     buf.writeln(
-      hindi
-          ? '📒 *उधार खाता विवरण: ${person.displayName}*'
-          : '📒 *Udhaar Ledger: ${person.displayName}*',
+      AppStrings.current.t('📒 *उधार खाता विवरण: ${person.displayName}*', '📒 *Udhaar Ledger: ${person.displayName}*', '📒 *Udhaar Ledger: {0}*', [person.displayName]),
     );
     buf.writeln('');
     buf.writeln(
-      hindi
-          ? '• कुल दिया: ${AppFormatters.formatInr(person.givenTotal)}\n'
-                '• कुल जमा/मिला: ${AppFormatters.formatInr(person.receivedTotal)}'
-          : '• Total Given: ${AppFormatters.formatInr(person.givenTotal)}\n'
-                '• Total Received: ${AppFormatters.formatInr(person.receivedTotal)}',
+      AppStrings.current.t('• कुल दिया: ${AppFormatters.formatInr(person.givenTotal)}\n'
+                '• कुल जमा/मिला: ${AppFormatters.formatInr(person.receivedTotal)}', '• Total Given: ${AppFormatters.formatInr(person.givenTotal)}\n'
+                '• Total Received: ${AppFormatters.formatInr(person.receivedTotal)}', '• Total Given: {0}\n• Total Received: {1}', [AppFormatters.formatInr(person.givenTotal), AppFormatters.formatInr(person.receivedTotal)]),
     );
     if (person.netBalance > 0.005) {
       buf.writeln(
-        hindi
-            ? '✅ *बाकी लेना है: ${AppFormatters.formatInr(person.netBalance)}*'
-            : '✅ *Balance To Receive: ${AppFormatters.formatInr(person.netBalance)}*',
+        AppStrings.current.t('✅ *बाकी लेना है: ${AppFormatters.formatInr(person.netBalance)}*', '✅ *Balance To Receive: ${AppFormatters.formatInr(person.netBalance)}*', '✅ *Balance To Receive: {0}*', [AppFormatters.formatInr(person.netBalance)]),
       );
     } else if (person.netBalance < -0.005) {
       buf.writeln(
-        hindi
-            ? '🔸 *बाकी देना है: ${AppFormatters.formatInr(-person.netBalance)}*'
-            : '🔸 *Balance To Give: ${AppFormatters.formatInr(-person.netBalance)}*',
+        AppStrings.current.t('🔸 *बाकी देना है: ${AppFormatters.formatInr(-person.netBalance)}*', '🔸 *Balance To Give: ${AppFormatters.formatInr(-person.netBalance)}*', '🔸 *Balance To Give: {0}*', [AppFormatters.formatInr(-person.netBalance)]),
       );
     } else {
-      buf.writeln(hindi ? '🎉 *हिसाब बराबर है*' : '🎉 *All Settled Up*');
+      buf.writeln(AppStrings.current.t('🎉 *हिसाब बराबर है*', '🎉 *All Settled Up*'));
     }
     if (person.entries.isNotEmpty) {
       buf.writeln('');
-      buf.writeln(hindi ? 'ताज़ा एंट्री:' : 'Recent Entries:');
+      buf.writeln(AppStrings.current.t('ताज़ा एंट्री:', 'Recent Entries:'));
       for (final e in person.entries.take(6)) {
         final d = AppDateUtils.formatShortDate(
           AppDateUtils.parseDayKey(e.dateKey),
           hindi: hindi,
         );
         final tag = e.type == UdhaarType.given
-            ? (hindi ? 'दिया' : 'Gave')
-            : (hindi ? 'मिला' : 'Got');
+            ? (AppStrings.current.t('दिया', 'Gave'))
+            : (AppStrings.current.t('मिला', 'Got'));
         final noteSuffix = e.note.isNotEmpty ? ' (${e.note})' : '';
         buf.writeln(
           '- $d: $tag ${AppFormatters.formatInr(e.amount)}$noteSuffix',

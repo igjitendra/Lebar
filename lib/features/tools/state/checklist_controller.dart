@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
 import 'package:lebar_book/features/tools/data/checklist_item.dart';
@@ -107,13 +108,15 @@ class ChecklistController extends ChangeNotifier {
     final target = pendingOnly ? pendingItems : _items;
     final buf = StringBuffer();
     buf.writeln(
-      hindi
-          ? (pendingOnly
-                ? '🛒 *खरीदना बाकी सामान (Lebar Book)*'
-                : '🛒 *खरीददारी चेकलिस्ट (Lebar Book)*')
-          : (pendingOnly
-                ? '🛒 *Pending Shopping List (Lebar Book)*'
-                : '🛒 *Shopping Checklist (Lebar Book)*'),
+      pendingOnly
+          ? AppStrings.current.t(
+              '🛒 *खरीदना बाकी सामान (Lebar Book)*',
+              '🛒 *Pending Shopping List (Lebar Book)*',
+            )
+          : AppStrings.current.t(
+              '🛒 *खरीददारी चेकलिस्ट (Lebar Book)*',
+              '🛒 *Shopping Checklist (Lebar Book)*',
+            ),
     );
     buf.writeln('');
     for (final item in target) {
@@ -128,9 +131,7 @@ class ChecklistController extends ChangeNotifier {
     if (est > 0) {
       buf.writeln('');
       buf.writeln(
-        hindi
-            ? 'कुल अनुमानित खर्च: ${AppFormatters.formatInr(est)}'
-            : 'Estimated Total: ${AppFormatters.formatInr(est)}',
+        AppStrings.current.t('कुल अनुमानित खर्च: ${AppFormatters.formatInr(est)}', 'Estimated Total: ${AppFormatters.formatInr(est)}', 'Estimated Total: {0}', [AppFormatters.formatInr(est)]),
       );
     }
     buf.writeln('');

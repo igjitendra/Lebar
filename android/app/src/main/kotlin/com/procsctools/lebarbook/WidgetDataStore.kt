@@ -39,6 +39,13 @@ object WidgetDataStore {
     const val KEY_ROOM_SETTLEMENT = "room_top_settlement"
 
     const val KEY_PENDING_OPS = "pending_widget_ops"
+    const val KEY_UI_LABELS = "ui_labels_json"
+    const val KEY_CURRENCY_SYMBOL = "currency_symbol"
+    const val KEY_CURRENCY_INDIAN = "currency_indian_grouping"
+
+    /** Currency prefix used by [formatInr]; refreshed from prefs on every read. */
+    @Volatile private var currencySymbol: String = "₹"
+    @Volatile private var indianGrouping: Boolean = true
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -56,6 +63,32 @@ object WidgetDataStore {
     }
 
     fun isHindi(context: Context): Boolean = prefs(context).getBoolean(KEY_ATT_HINDI, true)
+
+    /** Loads the currency settings sent by Flutter so [formatInr] matches the app. */
+    fun loadCurrency(context: Context) {
+        val p = prefs(context)
+        currencySymbol = p.getString(KEY_CURRENCY_SYMBOL, "₹") ?: "₹"
+        indianGrouping = p.getBoolean(KEY_CURRENCY_INDIAN, true)
+    }
+
+    /**
+     * Returns the translated UI label sent by Flutter for [key], or [fallback]
+     * (the built-in Hindi/English text) for older snapshots. `{0}`, `{1}`…
+     * are replaced with [args].
+     */
+    fun label(context: Context, key: String, fallback: String, vararg args: Any): String {
+        val raw = prefs(context).getString(KEY_UI_LABELS, null)
+        var text = fallback
+        if (!raw.isNullOrBlank()) {
+            try {
+                val json = JSONObject(raw)
+                if (json.has(key)) text = json.getString(key)
+            } catch (_: Exception) {
+            }
+        }
+        args.forEachIndexed { i, a -> text = text.replace("{$i}", a.toString()) }
+        return text
+    }
 
     fun saveFromFlutter(context: Context, data: Map<*, *>) {
         val p = prefs(context)
@@ -85,6 +118,16 @@ object WidgetDataStore {
         editor.putDoubleCompat(KEY_ROOM_TOTAL, toDouble(data["roomTotal"], 0.0))
         editor.putDoubleCompat(KEY_ROOM_PER_PERSON, toDouble(data["roomPerPerson"], 0.0))
         editor.putString(KEY_ROOM_SETTLEMENT, (data["roomSettlement"] as? String) ?: "")
+
+        (data["labels"] as? Map<*, *>)?.let { labels ->
+            val json = JSONObject()
+            for ((k, v) in labels) {
+                if (k is String && v is String) json.put(k, v)
+            }
+            editor.putString(KEY_UI_LABELS, json.toString())
+        }
+        (data["currencySymbol"] as? String)?.let { editor.putString(KEY_CURRENCY_SYMBOL, it) }
+        (data["currencyIndianGrouping"] as? Boolean)?.let { editor.putBoolean(KEY_CURRENCY_INDIAN, it) }
 
         editor.apply()
     }
@@ -226,6 +269,7 @@ object WidgetDataStore {
     )
 
     fun readAttendance(context: Context): AttendanceSnapshot {
+        loadCurrency(context)
         val p = prefs(context)
         val hindi = p.getBoolean(KEY_ATT_HINDI, true)
         val today = todayDateKey()
@@ -262,6 +306,7 @@ object WidgetDataStore {
     )
 
     fun readRoom(context: Context): RoomSnapshot {
+        loadCurrency(context)
         val p = prefs(context)
         val hindi = p.getBoolean(KEY_ATT_HINDI, true)
         return RoomSnapshot(
@@ -282,7 +327,7 @@ object WidgetDataStore {
         val rounded = (absVal * 100.0).roundToLong() / 100.0
         val intPart = rounded.toLong()
         val frac = rounded - intPart
-        val formattedInt = formatIndianInt(intPart)
+        val formattedInt = if (indianGrouping) formatIndianInt(intPart) else formatWesternInt(intPart)
         val suffix = if (frac > 0.005) {
             val dec = String.format(Locale.US, "%.2f", rounded)
             val dot = dec.indexOf('.')
@@ -290,8 +335,10 @@ object WidgetDataStore {
         } else {
             ""
         }
-        return "${if (neg) "-" else ""}₹$formattedInt$suffix"
+        return "${if (neg) "-" else ""}$currencySymbol$formattedInt$suffix"
     }
+
+    private fun formatWesternInt(value: Long): String = String.format(Locale.US, "%,d", value)
 
     fun formatCompactDecimal(value: Double): String {
         val rounded = (value * 10.0).roundToLong() / 10.0

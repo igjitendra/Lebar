@@ -18,6 +18,7 @@ import 'package:lebar_book/features/room_book/state/room_controller.dart';
 import 'package:lebar_book/features/tools/state/budget_controller.dart';
 import 'package:lebar_book/features/tools/state/checklist_controller.dart';
 import 'package:lebar_book/features/tools/state/udhaar_controller.dart';
+import 'package:lebar_book/services/app_share_service.dart';
 import 'package:lebar_book/services/widget_bridge_service.dart';
 import 'package:provider/provider.dart';
 
@@ -58,6 +59,30 @@ void main() {
         expect(sentence, contains('Ravi'), reason: code);
         expect(sentence, isNot(contains('{')), reason: code);
       }
+    });
+
+    test('widget labels keep native placeholders in every language', () {
+      for (final code in ['hi', 'en', 'bn', 'ne', 'ur', 'ar', 'ml', 'ta']) {
+        final labels = AppStrings(lang: code).widgetLabels;
+        expect(labels['w_stats'], allOf(contains('{0}'), contains('{1}'), contains('{2}')), reason: code);
+        expect(labels['w_toast_ot'], contains('{0}'), reason: code);
+        expect(labels.length, 31, reason: code);
+      }
+      expect(const AppStrings(lang: 'ar').widgetLabels['w_room_add'], isNot('+ Add Expense'));
+    });
+
+    test('share texts follow AppStrings.current', () {
+      AppStrings.setCurrentLanguage('ur');
+      addTearDown(() => AppStrings.setCurrentLanguage('hi'));
+      final footer = AppShareService.textShareFooter(hindi: false);
+      expect(footer, isNot(contains('Made with')));
+      expect(footer, contains(AppStrings.playStoreUrl));
+      final invite = AppShareService.buildInviteMessage(
+        audience: ShareAudience.roommate,
+        hindi: false,
+      );
+      expect(invite, contains('Lebar Book'));
+      expect(invite, isNot(contains('Split room ration')));
     });
 
     test('unknown code falls back to Hindi', () {

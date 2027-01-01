@@ -281,7 +281,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val installer = installingPackage() ?: ""
                         result.success(
                             mapOf(
-                                "versionName" to (pkgInfo.versionName ?: "1.0.23"),
+                                "versionName" to (pkgInfo.versionName ?: "1.0.24"),
                                 "versionCode" to PackageInfoCompat.getLongVersionCode(pkgInfo).toInt(),
                                 "packageName" to packageName,
                                 "installerPackage" to installer,

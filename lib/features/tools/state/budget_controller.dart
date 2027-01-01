@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:lebar_book/core/i18n/app_strings.dart';
 import 'package:lebar_book/core/database/local_store.dart';
 import 'package:lebar_book/core/utils/date_utils.dart';
 import 'package:lebar_book/core/utils/formatters.dart';
@@ -605,20 +606,18 @@ class BudgetController extends ChangeNotifier {
   }) {
     final buf = StringBuffer();
     buf.writeln(
-      hindi
-          ? '💰 *पर्सनल बजट ($monthLabel)*'
-          : '💰 *Personal Budget ($monthLabel)*',
+      AppStrings.current.t('💰 *पर्सनल बजट ($monthLabel)*', '💰 *Personal Budget ($monthLabel)*', '💰 *Personal Budget ({0})*', [monthLabel]),
     );
     buf.writeln('');
     buf.writeln(
-      '${hindi ? 'कुल कमाई' : 'Income'}: ${AppFormatters.formatInr(snap.totalIncome)}',
+      '${AppStrings.current.t('कुल कमाई', 'Income')}: ${AppFormatters.formatInr(snap.totalIncome)}',
     );
     buf.writeln(
-      '${hindi ? 'कुल खर्च' : 'Spent'}: ${AppFormatters.formatInr(snap.totalSpent)}'
+      '${AppStrings.current.t('कुल खर्च', 'Spent')}: ${AppFormatters.formatInr(snap.totalSpent)}'
       '${snap.effectiveLimit > 0 ? ' / ${AppFormatters.formatInr(snap.effectiveLimit)}' : ''}',
     );
     buf.writeln(
-      '${hindi ? 'नेट बचत' : 'Net Balance'}: ${AppFormatters.formatInr(snap.netBalance)}',
+      '${AppStrings.current.t('नेट बचत', 'Net Balance')}: ${AppFormatters.formatInr(snap.netBalance)}',
     );
     if (snap.categoryBreakdowns.isNotEmpty) {
       buf.writeln('');

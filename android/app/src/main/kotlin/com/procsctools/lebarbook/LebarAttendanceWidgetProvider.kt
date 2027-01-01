@@ -34,11 +34,11 @@ class LebarAttendanceWidgetProvider : AppWidgetProvider() {
         updateAll(context)
 
         val msg = when (op) {
-            "mark_p" -> if (res.hindi) "आज की हाजिरी P (हाजिर) दर्ज ✓" else "Today marked Present (P) ✓"
-            "mark_hd" -> if (res.hindi) "आज की हाजिरी HD (आधा दिन) दर्ज ✓" else "Today marked Half Day (HD) ✓"
+            "mark_p" -> WidgetDataStore.label(context, "w_toast_p", if (res.hindi) "आज की हाजिरी P (हाजिर) दर्ज ✓" else "Today marked Present (P) ✓")
+            "mark_hd" -> WidgetDataStore.label(context, "w_toast_hd", if (res.hindi) "आज की हाजिरी HD (आधा दिन) दर्ज ✓" else "Today marked Half Day (HD) ✓")
             else -> {
                 val otStr = WidgetDataStore.formatCompactDecimal(res.otHours)
-                if (res.hindi) "आज +1h OT जोड़ा गया (कुल ${otStr}h) ✓" else "Added +1h OT today (Total ${otStr}h) ✓"
+                WidgetDataStore.label(context, "w_toast_ot", if (res.hindi) "आज +1h OT जोड़ा गया (कुल {0}h) ✓" else "Added +1h OT today (Total {0}h) ✓", otStr)
             }
         }
         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
@@ -70,7 +70,7 @@ class LebarAttendanceWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(
                 R.id.tv_att_app_title,
-                if (snap.hindi) "लेबर बुक" else "Lebar Book",
+                WidgetDataStore.label(context, "w_app_title", if (snap.hindi) "लेबर बुक" else "Lebar Book"),
             )
             val subtitle = if (snap.modeLabel.isNotBlank()) {
                 "${snap.ownerName} • ${snap.modeLabel} • ${snap.monthLabel}"
@@ -83,9 +83,9 @@ class LebarAttendanceWidgetProvider : AppWidgetProvider() {
                 "P" -> Triple(
                     if (snap.todayOtHours > 0) {
                         val ot = WidgetDataStore.formatCompactDecimal(snap.todayOtHours)
-                        if (snap.hindi) "आज: P +${ot}h" else "Today: P +${ot}h"
+                        WidgetDataStore.label(context, "w_today_p_ot", if (snap.hindi) "आज: P +{0}h" else "Today: P +{0}h", ot)
                     } else {
-                        if (snap.hindi) "आज: हाजिर (P)" else "Today: Present (P)"
+                        WidgetDataStore.label(context, "w_today_p", if (snap.hindi) "आज: हाजिर (P)" else "Today: Present (P)")
                     },
                     R.drawable.widget_pill_primary,
                     0xFF4ADE80.toInt(),
@@ -93,25 +93,25 @@ class LebarAttendanceWidgetProvider : AppWidgetProvider() {
                 "HD" -> Triple(
                     if (snap.todayOtHours > 0) {
                         val ot = WidgetDataStore.formatCompactDecimal(snap.todayOtHours)
-                        if (snap.hindi) "आज: HD +${ot}h" else "Today: HD +${ot}h"
+                        WidgetDataStore.label(context, "w_today_hd_ot", if (snap.hindi) "आज: HD +{0}h" else "Today: HD +{0}h", ot)
                     } else {
-                        if (snap.hindi) "आज: आधा (HD)" else "Today: Half (HD)"
+                        WidgetDataStore.label(context, "w_today_hd", if (snap.hindi) "आज: आधा (HD)" else "Today: Half (HD)")
                     },
                     R.drawable.widget_pill_amber,
                     0xFFFBBF24.toInt(),
                 )
                 "PH" -> Triple(
-                    if (snap.hindi) "आज: पेड ऑफ" else "Today: Paid Off",
+                    WidgetDataStore.label(context, "w_today_ph", if (snap.hindi) "आज: पेड ऑफ" else "Today: Paid Off"),
                     R.drawable.widget_pill_cyan,
                     0xFF22D3EE.toInt(),
                 )
                 "A" -> Triple(
-                    if (snap.hindi) "आज: छुट्टी (A)" else "Today: Absent (A)",
+                    WidgetDataStore.label(context, "w_today_a", if (snap.hindi) "आज: छुट्टी (A)" else "Today: Absent (A)"),
                     R.drawable.widget_pill_red,
                     0xFFF87171.toInt(),
                 )
                 else -> Triple(
-                    if (snap.hindi) "आज: बाकी" else "Today: Pending",
+                    WidgetDataStore.label(context, "w_today_pending", if (snap.hindi) "आज: बाकी" else "Today: Pending"),
                     R.drawable.widget_pill_muted,
                     0xFFD1D5DB.toInt(),
                 )
@@ -128,17 +128,20 @@ class LebarAttendanceWidgetProvider : AppWidgetProvider() {
             val daysStr = WidgetDataStore.formatCompactDecimal(snap.presentDays)
             val otStr = WidgetDataStore.formatCompactDecimal(snap.otHours)
             val advStr = WidgetDataStore.formatInr(snap.advance)
-            val statsText = if (snap.hindi) {
-                "$daysStr दिन • ${otStr}h OT\nएडवांस $advStr"
-            } else {
-                "$daysStr Days • ${otStr}h OT\nAdvance $advStr"
-            }
+            val statsText = WidgetDataStore.label(
+                context,
+                "w_stats",
+                if (snap.hindi) "{0} दिन • {1}h OT\nएडवांस {2}" else "{0} Days • {1}h OT\nAdvance {2}",
+                daysStr,
+                otStr,
+                advStr,
+            )
             views.setTextViewText(R.id.tv_att_stats, statsText)
 
-            views.setTextViewText(R.id.btn_quick_p, if (snap.hindi) "P हाजिर" else "P Mark")
-            views.setTextViewText(R.id.btn_quick_hd, if (snap.hindi) "HD आधा" else "HD Half")
+            views.setTextViewText(R.id.btn_quick_p, WidgetDataStore.label(context, "w_btn_p", if (snap.hindi) "P हाजिर" else "P Mark"))
+            views.setTextViewText(R.id.btn_quick_hd, WidgetDataStore.label(context, "w_btn_hd", if (snap.hindi) "HD आधा" else "HD Half"))
             views.setTextViewText(R.id.btn_quick_ot, "+1h OT")
-            views.setTextViewText(R.id.btn_quick_entry, if (snap.hindi) "+ प्रूफ" else "+ Proof")
+            views.setTextViewText(R.id.btn_quick_entry, WidgetDataStore.label(context, "w_btn_proof", if (snap.hindi) "+ प्रूफ" else "+ Proof"))
 
             val openHomeIntent = activityIntent(context, "open_home", 201)
             views.setOnClickPendingIntent(R.id.widget_att_header, openHomeIntent)

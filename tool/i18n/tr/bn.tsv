@@ -503,3 +503,60 @@ Join our room "{0}" on Lebar Book.\nRoom Code: {1}\n\n{2} ⇒ লেবার �
 Scan in Lebar Book to join "{0}" (Code: {1}) ⇒ লেবার বুকে স্ক্যান করে "{0}" রুমে যোগ দিন (কোড: {1})
 Clear bought items from checklist after saving ⇒ সেভ করার পর চেকলিস্ট থেকে কেনা জিনিস সরিয়ে দিন
 Full Settlement ⇒ পুরো হিসাব মেটানো
+
+# v1.0.24: widgets, shortcuts, share texts, onboarding demo
+Today marked Present (P) ✓ ⇒ আজকের হাজিরা P (উপস্থিত) লেখা হয়েছে ✓
+Today marked Half Day (HD) ✓ ⇒ আজকের হাজিরা HD (অর্ধেক দিন) লেখা হয়েছে ✓
+Added +1h OT today (Total {0}h) ✓ ⇒ আজ +১ ঘণ্টা OT যোগ হয়েছে (মোট {0}h) ✓
+Today: P +{0}h ⇒ আজ: P +{0}h
+Today: Present (P) ⇒ আজ: উপস্থিত (P)
+Today: HD +{0}h ⇒ আজ: HD +{0}h
+Today: Half (HD) ⇒ আজ: অর্ধেক (HD)
+Today: Paid Off ⇒ আজ: বেতনসহ ছুটি
+Today: Absent (A) ⇒ আজ: অনুপস্থিত (A)
+Today: Pending ⇒ আজ: বাকি
+{0} Days • {1}h OT\nAdvance {2} ⇒ {0} দিন • {1}h OT\nঅগ্রিম {2}
+P Mark ⇒ P উপস্থিত
+HD Half ⇒ HD অর্ধেক
++ Proof ⇒ + প্রমাণ
+{0} members • {1} items ⇒ {0} সদস্য • {1} এন্ট্রি
+Create a room group ⇒ নতুন রুম শুরু করুন
+{0} / head ⇒ {0} / জন
+Split ration, rent & bills ⇒ রেশন, ভাড়া ও বিল ভাগ করুন
+All settled up ✓ ⇒ সব হিসাব সমান ✓
++ Add Expense ⇒ + খরচ যোগ করুন
+Open Room ⇒ হিসাব দেখুন
++ Mark Today ⇒ + আজকের হাজিরা
++ Today Attendance & OT ⇒ + আজকের হাজিরা / OT / প্রমাণ
++ Room Expense ⇒ + রুমের খরচ
+Add room ration or bill ⇒ রুমের রেশন, ভাড়া বা বিল লিখুন
++ Udhaar Entry ⇒ + ধারের হিসাব
+Record personal udhaar or advance notes ⇒ শ্রমিক বা বন্ধুর ধার লিখুন
+Shopping List ⇒ কেনাকাটার তালিকা
+Manage shopping & site checklist ⇒ রেশন ও সাইটের জিনিসের তালিকা বানান
+Mon ⇒ সোম
+Tue ⇒ মঙ্গল
+Wed ⇒ বুধ
+Thu ⇒ বৃহঃ
+Fri ⇒ শুক্র
+Site Selfie / Attendance Register Proof ⇒ সাইটের সেলফি / হাজিরা খাতার ছবি
+Ration • Paid by Rahul (Split 3) ⇒ রেশন • রাহুল দিয়েছে (৩ জনে ভাগ)
+Sabzi • Sonu away (Excluded) ⇒ সবজি • সোনু বাড়িতে (বাদ)
+Amit pays Rahul {0} ⇒ অমিত ➔ রাহুলকে {0} দেবে
+💰 *Personal Budget ({0})* ⇒ 💰 *ব্যক্তিগত বাজেট ({0})*
+Net Balance ⇒ নেট ব্যালান্স
+🛒 *Pending Shopping List (Lebar Book)* ⇒ 🛒 *কেনা বাকি জিনিস (Lebar Book)*
+🛒 *Shopping Checklist (Lebar Book)* ⇒ 🛒 *কেনাকাটার চেকলিস্ট (Lebar Book)*
+Estimated Total: {0} ⇒ মোট আনুমানিক খরচ: {0}
+📒 *Udhaar Ledger: {0}* ⇒ 📒 *ধারের হিসাব: {0}*
+• Total Given: {0}\n• Total Received: {1} ⇒ • মোট দিয়েছি: {0}\n• মোট পেয়েছি: {1}
+✅ *Balance To Receive: {0}* ⇒ ✅ *পাওনা বাকি: {0}*
+🔸 *Balance To Give: {0}* ⇒ 🔸 *দেনা বাকি: {0}*
+🎉 *All Settled Up* ⇒ 🎉 *সব হিসাব সমান*
+Recent Entries: ⇒ সাম্প্রতিক এন্ট্রি:
+Track daily attendance, company salary (28–31d & Paid Sunday), overtime, timestamped proof photos, udhaar & monthly budget — 100% free & offline on *Lebar Book*! ⇒ রোজের হাজিরা, কোম্পানির বেতন (২৮–৩১ দিন + রবিবার ছুটি), ওভারটাইম, তারিখ-সময়সহ ছবির প্রমাণ, ধার ও মাসিক বাজেট — সব ১০০% ফ্রি ও ইন্টারনেট ছাড়া *Lebar Book*-এ রাখুন!
+Split room ration, milk, gas & rent cleanly with *Lebar Book*! Exclude roommates away at home and sync across phones via QR scan without internet. ⇒ রুমের রেশন, দুধ, গ্যাস ও ভাড়ার পরিষ্কার হিসাব *Lebar Book*-এ রাখুন! যে বাড়ি গেছে তাকে বাদ দিন, আর ইন্টারনেট ছাড়াই QR স্ক্যান করে সবার ফোনে একই হিসাব দেখুন।
+Manage worker attendance, advances, overtime & photo-proof PDF reports for your whole crew in one offline app — *Lebar Book* (zero subscriptions)! ⇒ সাইটের সব শ্রমিকের হাজিরা, অগ্রিম, ওভারটাইম ও ছবির প্রমাণসহ PDF রিপোর্ট একটাই অফলাইন অ্যাপে — *Lebar Book* (কোনো সাবস্ক্রিপশন নেই)!
+📲 Download on Google Play: ⇒ 📲 Google Play থেকে ডাউনলোড করুন:
+📲 Download free: ⇒ 📲 ফ্রি ডাউনলোড:
+Lebar Book - Offline Attendance & Room Split App ⇒ Lebar Book - অফলাইন হাজিরা ও রুমের খরচের অ্যাপ

@@ -49,6 +49,8 @@ class _LebarBookPageState extends State<LebarBookPage> {
     final month = attendance.selectedMonth;
     final today = AppDateUtils.dateOnly(DateTime.now());
     final todayEntry = attendance.entryForDate(today);
+    final workedToday =
+        todayEntry != null && todayEntry.status != AttendanceStatus.absent;
     final monthEntries = attendance.entriesForMonth(month.year, month.month);
     final autoPaidSundays = attendance.autoPaidSundayKeysForMonth(
       month.year,
@@ -553,90 +555,84 @@ class _LebarBookPageState extends State<LebarBookPage> {
                       AnimatedSize(
                         duration: Express.quick,
                         curve: Express.settle,
-                        child:
-                            todayEntry != null &&
-                                todayEntry.status != AttendanceStatus.absent
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 9),
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      _QuickActionChip(
-                                        icon: LucideIcons.clock,
-                                        label: '+1h OT',
-                                        tint: tokens.proof,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          attendance.quickAddTodayOt(
-                                            1,
-                                            settings,
-                                          );
-                                          AppReviewService.triggerFromContext(
-                                            context,
-                                          );
-                                        },
-                                      ),
-                                      const SizedBox(width: 6),
-                                      _QuickActionChip(
-                                        icon: LucideIcons.clock,
-                                        label: '+2h OT',
-                                        tint: tokens.proof,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          attendance.quickAddTodayOt(
-                                            2,
-                                            settings,
-                                          );
-                                          AppReviewService.triggerFromContext(
-                                            context,
-                                          );
-                                        },
-                                      ),
-                                      const SizedBox(width: 6),
-                                      _QuickActionChip(
-                                        icon: LucideIcons.zap,
-                                        label:
-                                            '+${AppFormatters.formatHours(halfShiftHours)} (½)',
-                                        tint: scheme.primary,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          attendance.quickAddTodayOt(
-                                            halfShiftHours,
-                                            settings,
-                                          );
-                                          AppReviewService.triggerFromContext(
-                                            context,
-                                          );
-                                        },
-                                      ),
-                                      const SizedBox(width: 6),
-                                      _QuickActionChip(
-                                        icon: LucideIcons.handCoins,
-                                        label: strings.t('₹ खर्ची', '₹ Advance'),
-                                        tint: tokens.halfDay,
-                                        onTap: () => DayEntrySheet.show(
-                                          context,
-                                          date: today,
-                                          existing: todayEntry,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      _QuickActionChip(
-                                        icon: LucideIcons.camera,
-                                        label: strings.t('फोटो', 'Proof'),
-                                        tint: tokens.proof,
-                                        onTap: () => DayEntrySheet.show(
-                                          context,
-                                          date: today,
-                                          existing: todayEntry,
-                                        ),
-                                      ),
-                                    ],
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 9),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                // OT buttons only make sense once today is marked as worked;
+                                // advance and proof can be added on any day.
+                                if (workedToday) ...[
+                                  _QuickActionChip(
+                                    icon: LucideIcons.clock,
+                                    label: '+1h OT',
+                                    tint: tokens.proof,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      attendance.quickAddTodayOt(1, settings);
+                                      AppReviewService.triggerFromContext(
+                                        context,
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 6),
+                                  _QuickActionChip(
+                                    icon: LucideIcons.clock,
+                                    label: '+2h OT',
+                                    tint: tokens.proof,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      attendance.quickAddTodayOt(2, settings);
+                                      AppReviewService.triggerFromContext(
+                                        context,
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 6),
+                                  _QuickActionChip(
+                                    icon: LucideIcons.zap,
+                                    label:
+                                        '+${AppFormatters.formatHours(halfShiftHours)} (½)',
+                                    tint: scheme.primary,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      attendance.quickAddTodayOt(
+                                        halfShiftHours,
+                                        settings,
+                                      );
+                                      AppReviewService.triggerFromContext(
+                                        context,
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                _QuickActionChip(
+                                  icon: LucideIcons.handCoins,
+                                  label: strings.t('₹ खर्ची', '₹ Advance'),
+                                  tint: tokens.halfDay,
+                                  onTap: () => DayEntrySheet.show(
+                                    context,
+                                    date: today,
+                                    existing: todayEntry,
                                   ),
                                 ),
-                              )
-                            : const SizedBox.shrink(),
+                                const SizedBox(width: 6),
+                                _QuickActionChip(
+                                  icon: LucideIcons.camera,
+                                  label: strings.t('फोटो', 'Proof'),
+                                  tint: tokens.proof,
+                                  onTap: () => DayEntrySheet.show(
+                                    context,
+                                    date: today,
+                                    existing: todayEntry,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
